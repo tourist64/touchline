@@ -1,15 +1,18 @@
 // Ball flight and roll in metres and seconds. Drag, spin (Magnus), bounce, grass friction, woodwork, net.
-export const HL = 52.5, HW = 34, GW = 3.66, GH = 2.44, BR = .11, G = 9.81, DRAG = .0135, MAG = .0052;
+export const HL = 52.5, HW = 34, GW = 3.66, GH = 2.44, BR = .11, G = 9.81, MAG = .0052;
 const C0 = .95, C1 = .135; // rolling: dv/dt = -(C0 + C1 v)
+// The air grips a slow ball far more than a fast one: past roughly 12 m/s the flow round it turns
+// turbulent and the drag falls away, so a driven shot carries and a floated pass dies.
+export const drag = (v) => { const u = Math.min(1, Math.max(0, (v - 9) / 6)); return .0235 - .0125 * u * u * (3 - 2 * u); };
 export class Ball {
   constructor() { this.x = this.z = 0; this.y = BR; this.vx = this.vy = this.vz = 0; this.sx = this.sy = this.sz = 0; this.net = 0; this.hit = null; }
   copy(b) { this.x = b.x; this.y = b.y; this.z = b.z; this.vx = b.vx; this.vy = b.vy; this.vz = b.vz; this.sx = b.sx; this.sy = b.sy; this.sz = b.sz; this.net = b.net; return this; }
   speed() { return Math.hypot(this.vx, this.vy, this.vz); }
   set(x, y, z) { this.x = x; this.y = y; this.z = z; this.vx = this.vy = this.vz = this.sx = this.sy = this.sz = 0; this.net = 0; }
   step(dt, ghost) {
-    this.hit = null; const air = this.y > BR + .015 || this.vy > .4;
+    this.hit = null; const air = this.y > BR + .015 || Math.abs(this.vy) > .4;
     if (air) {
-      const v = this.speed(), k = DRAG * v; let ax = -k * this.vx + MAG * (this.sy * this.vz - this.sz * this.vy), ay = -G - k * this.vy + MAG * (this.sz * this.vx - this.sx * this.vz), az = -k * this.vz + MAG * (this.sx * this.vy - this.sy * this.vx);
+      const v = this.speed(), k = drag(v) * v; let ax = -k * this.vx + MAG * (this.sy * this.vz - this.sz * this.vy), ay = -G - k * this.vy + MAG * (this.sz * this.vx - this.sx * this.vz), az = -k * this.vz + MAG * (this.sx * this.vy - this.sy * this.vx);
       this.vx += ax * dt; this.vy += ay * dt; this.vz += az * dt; const f = 1 - .25 * dt; this.sx *= f; this.sy *= f; this.sz *= f;
     } else { const v = Math.hypot(this.vx, this.vz); if (v > 0) { const c = Math.max(0, v - (C0 + C1 * v) * dt) / v; this.vx *= c; this.vz *= c; if (Math.abs(this.sy) > 1) { const a = this.sy * MAG * .5 * dt, x = this.vx; this.vx += a * this.vz; this.vz -= a * x; this.sy *= 1 - 1.2 * dt; } } this.vy = 0; this.y = BR; }
     const px = this.x, pz = this.z; this.x += this.vx * dt; this.y += this.vy * dt; this.z += this.vz * dt;

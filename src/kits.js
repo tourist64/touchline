@@ -5,7 +5,7 @@ export function crest(g, x, y, s, t) {
   if (t.shape === 1) g.arc(0, 0, 46, 0, 7); else if (t.shape === 2) { g.moveTo(0, -50); g.lineTo(44, -25); g.lineTo(44, 25); g.lineTo(0, 52); g.lineTo(-44, 25); g.lineTo(-44, -25); } else { g.moveTo(-42, -46); g.lineTo(42, -46); g.lineTo(42, 8); g.quadraticCurveTo(38, 38, 0, 54); g.quadraticCurveTo(-38, 38, -42, 8); }
   g.closePath(); g.fillStyle = t.c1; g.fill(); g.lineWidth = 6; g.strokeStyle = t.c3 || '#fff'; g.stroke(); g.clip();
   g.fillStyle = t.c2; if (t.mark === 0) { g.fillRect(-10, -60, 20, 120); } else if (t.mark === 1) { g.beginPath(); g.moveTo(-60, 40); g.lineTo(60, -40); g.lineTo(60, -10); g.lineTo(-60, 70); g.fill(); } else if (t.mark === 2) { for (let i = -2; i < 3; i++) { g.beginPath(); g.arc(0, 60, 40 + i * 14 + 20, Math.PI, 0); g.lineWidth = 6; g.strokeStyle = t.c2; g.stroke(); } } else { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 12 : 30; g.lineTo(Math.cos(a) * r, Math.sin(a) * r - 4); } g.fill(); }
-  g.fillStyle = t.c3 || '#fff'; g.font = '700 26px ' + F; g.textAlign = 'center'; g.fillText(t.abbr, 0, t.mark === 3 ? 42 : 8); g.restore();
+  g.fillStyle = t.c3 || '#fff'; g.font = '700 26px ' + F; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = t.c1; g.strokeText(t.abbr, 0, t.mark === 3 ? 34 : 9); g.fillText(t.abbr, 0, t.mark === 3 ? 34 : 9); g.restore();
 }
 export function drawKit(g, k, i, cv) {
   const W = cv.width / 2, H = cv.height / 5, y0 = i * H;
