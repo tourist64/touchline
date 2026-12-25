@@ -1,0 +1,3 @@
+const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
+const src = (f) => import('file://' + path.join(__dirname, '../src', f));
+test('every style of play gives a sound match', async () => { const M = await src('sim.js'), T = await src('teams.js'), { STYLE } = await src('tactics.js'); for (const k of Object.keys(STYLE)) { const m = new M.Match({ teams: [T.TEAMS[2], T.TEAMS[3]], diff: 2, half: 60, seed: 7 }); m.sides[0].style = k; let n = 0; while (m.state !== 'full' && n++ < 60 * 260) { m.step(); m.ev.length = 0; if (m.state === 'half') m.secondHalf(); if (m.state === 'goal' && m.st > 3) m.st = 99; for (const p of m.all) assert.ok(Number.isFinite(p.x + p.z), k); } assert.strictEqual(m.state, 'full', k); } });
