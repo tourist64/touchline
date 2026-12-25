@@ -482,6 +482,7 @@ void Humanoid::Process() {
 
         if (targetPlayer) {
           team->SelectPlayer(targetPlayer);
+          team->KeepSelected(2000);  // Touchline
 
         }
         float zcurve = 0.0f;
@@ -504,6 +505,17 @@ void Humanoid::Process() {
           zcurve = amount * -340;//-600;
 
           //SetRedDebugPilon(match->GetBall()->Predict(0).Get2D() + touchVec.Get2D() * 0.4f);
+        }
+
+        // Touchline: a keeper's long kick hangs in the air instead of being shot
+        if (currentAnim.functionType == e_FunctionType_HighPass &&
+            CastPlayer()->GetFormationEntry().role == e_PlayerRole_GK) {
+          const float speed = std::min(touchVec.GetLength() * 0.82f, 30.0f);
+          const float lift = 0.62f;  // of the speed, about 38 degrees
+          touchVec = touchVec.Get2D().GetNormalized(0) * speed * std::sqrt(1.0f - lift * lift) +
+                     Vector3(0, 0, speed * lift);
+        } else if (CastPlayer()->GetFormationEntry().role == e_PlayerRole_GK) {
+          touchVec = touchVec * 0.78f;  // and what he rolls out can be controlled
         }
 
         touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;

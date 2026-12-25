@@ -8,7 +8,7 @@ export class DB {
   async open() { try { this.edits = await load('edits') || {}; this.custom = await load('custom') || []; this.imp = await load('import') || null; this.reset(); this.all(); } catch (e) { console.warn('saved clubs could not be read', e); this.edits = {}; this.custom = []; this.imp = null; this.reset(); } }
   reset() { this.cache.clear(); this.list = null; this.pl = null; }
   all() { if (this.list) return this.list; const L = [...this.custom.map(t => ({ ...t, lg: 'My clubs' })), ...TEAMS.map(plain), ...(this.imp?.clubs || [])]; return this.list = L.map(t => { const d = dress({ ...(this.edits[t.id] || t), id: t.id, lg: t.lg }); this.cache.set(d.id, d); return d; }); }
-  get(id) { this.all(); return this.cache.get(id) || this.list.find(t => t.id === 'HBR') || this.list[0]; }
+  get(id) { this.all(); return this.cache.get(id) || this.list.find(t => t.id === 'RMA') || this.list[0]; }
   has(id) { this.all(); return this.cache.has(id); }
   leagues() { const m = new Map(); for (const t of this.all()) { if (!m.has(t.lg)) m.set(t.lg, []); m.get(t.lg).push(t); } return m; }
   pool() { if (this.pl) return this.pl; const seen = new Set(), out = []; const put = (d, c) => { if (!seen.has(d.id)) { seen.add(d.id); out.push({ d, club: c }); } }; for (const t of this.all()) if (!t.custom) t.players.forEach(d => put(d, t.name)); for (const d of this.imp?.players || []) put(d, d.club || 'No club'); return this.pl = out.sort((a, b) => b.d.ovr - a.d.ovr); }

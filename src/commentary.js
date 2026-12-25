@@ -10,7 +10,7 @@ export class Commentary {
   reset() { this.cur?.p?.stop?.(); this.cur = null; this.q = null; this.said = -9; this.cool = {}; this.who = null; this.tok = (this.tok || 0) + 1; this.an = 9; this.pen = 0; this.last = ''; }
   // The next line of a category, from a shuffled deck.
   line(k) { let D = this.deck[k]; if (!D?.length) { D = []; for (let i = 0; this.au.has(`${k}/${i}`); i++) D.push(`${k}/${i}`); for (let i = D.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [D[i], D[j]] = [D[j], D[i]]; } if (D.length > 1 && D[D.length - 1] === this.last) D.reverse(); this.deck[k] = D; } return this.last = D.pop(); }
-  name(p, m = 0) { const id = `n${m}/${p?.d.name}`; return this.au.has(id) ? id : null; }
+  name(p, m = 0) { const id = `n${m}/${p?.d.name}`, calm = `n0/${p?.d.name}`; return this.au.has(id) ? id : this.au.has(calm) ? calm : null; }
   team(t, m = 0) { const id = `t${m}/${t.name}`; return this.au.has(id) ? id : null; }
   ok(k, s) { if (this.t < (this.cool[k] || 0)) return false; this.cool[k] = this.t + s; return true; }
   // pri: 1 idle talk .. 10 a goal. wait: how long it may queue behind what is being said. after: a pause first.

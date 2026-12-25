@@ -130,6 +130,7 @@ class TeamAIController {
     Player *attackingRunPlayer;
     unsigned long endApplyTeamPressure_ms = 0;
     Player *teamPressurePlayer;
+    int heldStill = 0;  // Touchline
     unsigned long endApplyKeeperRush_ms = 0;
 
     Player *forwardSupportPlayer; // sort of like the attacking run player, but more for a forward offset for a player close to the action, to support the player in possession

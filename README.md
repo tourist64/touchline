@@ -1,6 +1,8 @@
 # Touchline
 
-An 11 v 11 football game for the browser. The football is played by Google's engine, Google Research Football (C++), compiled to WebAssembly; the stadium, players, clubs, cameras, menus, sound and career mode around it are this project's own.
+An 11 v 11 football game for the browser. The football is played by Google's engine, Google Research Football (C++), compiled to WebAssembly; the stadium, player models, cameras, menus, sound and career mode around it are this project's own. The clubs and players are real, with the ratings of EA SPORTS FC 27.
+
+This is an unofficial fan project. It is not connected with or endorsed by EA, Google, or any club, league or player. Badges, shirt sponsors and faces are our own designs, not the real ones.
 
 ## Run it
 
@@ -13,10 +15,11 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 
 ## What you can do
 
+- **Clubs**: 115 real clubs with 2,942 players: the Premier League, La Liga, Serie A, the Bundesliga, Ligue 1, and big clubs from the rest of the world.
 - **Kick Off**: any two clubs, five difficulty levels, a draw or extra time and penalties.
 - **Weather**: clear, rain or snow. It changes the look of the match, not how it plays.
 - **Accessibility**: high contrast colours, pitch colour, shadows, and commentary subtitles.
-- **Career**: two divisions of 16 with promotion and relegation, a cup, transfers, offers, injuries, fitness, ageing, board targets and new jobs. It saves in the browser.
+- **Career**: the 32 strongest clubs in two divisions of 16, with promotion and relegation, a cup, transfers, offers, injuries, fitness, ageing, board targets and new jobs. It saves in the browser.
 - **Cup**, **Training** (finishing, one on one, attack against defence, free kicks, penalties, corners), **Two players** (against each other or on the same side) and computer against computer.
 - **Clubs and squads**: change any line-up, formation, player or kit, or create a club with any players.
 - **Import squads** (under Clubs and squads): load a CSV or JSON player list from your own computer. One row per player with at least `name`, `club`, `position` and `rating`; detailed attributes are used when present. The file is read in the browser and never uploaded. No real clubs or players ship with the game.
@@ -44,6 +47,7 @@ Press J, L or K while the ball is in the air to head or volley it. Marking, cont
 - `engine/`: Google Research Football. `engine/src` is Google's C++ (the match, ball, players, animation, team AI, referee), with small changes marked `Touchline`; `engine/data` is its animations. `engine/bridge.cpp` is the thin layer the page talks to. `engine/build.sh` compiles it with Emscripten and `node tools/engine.mjs <output folder>` packs it into `site/engine.wasm`. Both results are in the repository, so the game builds without a C++ compiler.
 - `src/google.js`: loads the engine and passes numbers in and out. `src/match.js`: turns the keys into the engine's buttons and its state into score, clock, events, halves, shoot-outs and training. `src/tactics.js`: styles of play as settings of the engine's own team AI.
 - `src/view.js`, `src/anim.js`, `src/human.js`, `src/scene.js`, `src/pitchside.js`, `src/guides.js`: cameras and replays, the engine's joints fitted to our player models, the stadium and everything round the pitch, and the marks on the grass.
+- `src/clubs.js` holds the clubs and squads. `node tools/clubs.mjs <folder>` writes it from `tools/clubs.txt` (names, kits, grounds) and the player lists of EA's public ratings pages. `src/roster.js` packs players, `src/looks.js` picks skin and hair.
 - `src/teams.js`, `src/squads.js`, `src/db.js`, `src/store.js`: clubs and formations, the squad importer, and saving in the browser.
 - `src/career.js`: career mode, no graphics. `src/screens.js`: every menu outside a match. `src/style.js`: how the menus and the match overlay look.
 - `src/ui.js`, `src/input.js`, `src/audio.js`, `src/commentary.js`, `src/main.js`: menu parts, controls, sound, what the commentators say, game flow.
@@ -56,4 +60,4 @@ Press J, L or K while the ball is in the air to head or volley it. Marking, cont
 
 ## Credits
 
-three.js (MIT). Sofia Sans and Barlow Condensed (SIL Open Font License). Body shapes from MakeHuman (CC0). Standing in the menus from the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. The football itself (movement, animation, ball, tackles, keepers, team AI, referee) is Google Research Football (Copyright 2019 Google LLC & Bastiaan Konings, Apache 2.0), built on GameplayFootball by Bastiaan Konings Schuiling (public domain); see `NOTICE`. The feature list was guided by the public FC 26 gameplay notes; the game is not connected with EA. Commentary spoken by the Kokoro voice model (Apache 2.0) through sherpa-onnx (Apache 2.0). The crowd is synthesised.
+three.js (MIT). Player names, positions and ratings: EA SPORTS FC 27 ratings database (ea.com). Sofia Sans and Barlow Condensed (SIL Open Font License). Body shapes from MakeHuman (CC0). Standing in the menus from the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. The football itself (movement, animation, ball, tackles, keepers, team AI, referee) is Google Research Football (Copyright 2019 Google LLC & Bastiaan Konings, Apache 2.0), built on GameplayFootball by Bastiaan Konings Schuiling (public domain); see `NOTICE`. The feature list was guided by the public FC 26 gameplay notes; the game is not connected with EA. Commentary spoken by the Kokoro voice model (Apache 2.0) through sherpa-onnx (Apache 2.0). The crowd is synthesised.

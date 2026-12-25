@@ -153,6 +153,18 @@ void PlayerController::AddDefensiveComponent(Vector3 &desiredPosition,
         defendPosition += (goalPos - defendPosition).GetNormalized(0) * actualSlackedDistance * 0.7f;
       }
 
+      // Touchline: goal side of a winger is not enough, he would get the ball
+      // and turn. In our half the marker of a wide man stands close to him.
+      // Centre backs stay in the middle.
+      if (team->HasPeople() &&
+          CastPlayer()->GetDynamicFormationEntry().role != e_PlayerRole_CB) {
+        const float depth = oppPos.coords[0] * team->GetDynamicSide();
+        const float close = NormalizedClamp(fabs(oppPos.coords[1]), 13.0f, 20.0f) *
+                            NormalizedClamp(depth, -8.0f, 4.0f) * 0.85f;
+        const Vector3 near = oppPos + (goalPos - oppPos).GetNormalized(0) * 2.2f;
+        defendPosition = defendPosition * (1.0f - close) + near * close;
+      }
+
       desiredPosition = desiredPosition * (1.0f - bias) +
                         defendPosition  * bias;
     }

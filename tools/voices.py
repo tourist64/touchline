@@ -12,7 +12,7 @@ for k, L in json.load(open(HERE + '/lines.json')).items():
     m = next((x for x in HOT if k in HOT[x]), 0)
     for i, s in enumerate(L): jobs.append((f'{k}/{i}', s, ANALYST if k.startswith('a_') else LEAD, 0 if k.startswith('a_') else m))
 for s in json.load(open(OUT + '/names.json')):
-    for m, end in ((0, '.'), (1, '.'), (3, '!')): jobs.append((f'n{m}/{s}', s + end, LEAD, m))
+    for m, end in ((0, '.'), (3, '!')): jobs.append((f'n{m}/{s}', s + end, LEAD, m))
 for s in json.load(open(OUT + '/teams.json')):
     for m, end in ((0, '.'), (2, '!')): jobs.append((f't{m}/{s}', s + end, LEAD, m))
 for id, text, sid, m in jobs[sh::n]:

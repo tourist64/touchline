@@ -472,6 +472,7 @@ void Team::Process() {
         if (targetPlayer && targetPlayer->GetFormationEntry().controllable) {
           mainSelectedPlayer = targetPlayer;
           humanGamers[i]->SetSelectedPlayer(targetPlayer);
+          KeepSelected(1000);  // Touchline
         }
       }
     }
@@ -480,7 +481,8 @@ void Team::Process() {
     // make sure all human gamers don't have a player selected.
     // Don't do this for the very first step, as otherwise agent gets no player
     // controlled in the observations returned by reset().
-    if (match->GetActualTime_ms() >= 2000) {
+    // Touchline: was 2000, and a drill's free kick taker walked onto the ball.
+    if (match->GetActualTime_ms() >= 20) {
       if (GetScenarioConfig().DynamicPlayerSelection()) {
         for (unsigned int i = 0; i < humanGamers.size(); i++) {
           DO_VALIDATION;
@@ -612,6 +614,54 @@ void Team::UpdatePossessionStats() {
   }
 }
 
+// Touchline: people always get the man nearest to the ball
+void Team::KeepSelected(int ms) {
+  DO_VALIDATION;
+  keepSelectedUntil_ms = match->GetActualTime_ms() + ms;
+}
+
+void Team::SelectNearestToBall() {
+  DO_VALIDATION;
+  if (humanGamers.empty() || !match->IsInPlay() || match->IsInSetPiece() ||
+      match->GetBallRetainer() != 0) return;
+  Team *opponents = match->GetTeam(1 - id);
+  if (HasUniquePossession()) return;  // the man on the ball is given below
+  // a pass on its way, or a man just picked by hand, is left alone
+  if (match->GetActualTime_ms() < keepSelectedUntil_ms &&
+      !(opponents->HasUniquePossession() &&
+        match->GetActualTime_ms() + 700 < keepSelectedUntil_ms)) return;
+  // Someone on the ball: count metres to where it is about to be. Nobody on
+  // it: count who gets there first, as metres at a run.
+  bool loose = !opponents->HasPossession();
+  Vector3 ball = match->GetBall()->Predict(200).Get2D();
+  Player *best = 0;
+  float bestDistance = 1000.0f, mine = 1000.0f;
+  for (Player *player : players) {
+    if (!player->IsActive() ||
+        player->GetFormationEntry().role == e_PlayerRole_GK) continue;
+    float distance = (player->GetPosition() + player->GetMovement() * 0.2f - ball)
+                         .Get2D().GetLength();
+    if (loose) {
+      distance = distance * 0.3f +
+                 player->GetTimeNeededToGetToBall_ms() * 0.001f * 6.0f * 0.7f;
+    }
+    if (player->ExternalController()) mine = std::min(mine, distance);
+    else if (distance < bestDistance) {
+      bestDistance = distance;
+      best = player;
+    }
+  }
+  // clearly nearer, so that two men side by side do not swap to and fro
+  if (best && best->GetFormationEntry().controllable &&
+      bestDistance <
+          mine - (match->GetActualTime_ms() < selectedAt_ms + 2000 ? 3.5f
+                                                                   : 1.4f)) {
+    SelectPlayer(best);
+    KeepSelected(600);
+    selectedAt_ms = match->GetActualTime_ms();
+  }
+}
+
 void Team::UpdateSwitch() {
   DO_VALIDATION;
   // lose turn on ball possession
@@ -640,6 +690,8 @@ void Team::UpdateSwitch() {
       SelectPlayer(designatedTeamPossessionPlayer);
     }
   }
+
+  SelectNearestToBall();
 
   // team player in possession is not human selected
 
@@ -691,4 +743,6 @@ void Team::ProcessState(EnvState *state) {
   state->process(switchPriority);
   state->process(lastTouchPlayer);
   state->process(mainSelectedPlayer);
+  state->process(keepSelectedUntil_ms);
+  state->process(selectedAt_ms);
 }
