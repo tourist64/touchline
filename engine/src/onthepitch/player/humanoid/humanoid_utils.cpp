@@ -209,6 +209,9 @@ void GetDifficultyFactors(Match *match, Player *player,
   float skillPenaltyMultiplier =
       (1.0f - player->GetStat(technical_ballcontrol) * 0.5f) *
       boostrandom(0.5f, 1.0f);
+  if (player->ExternalControllerActive() && match->GetLastTouchTeamID() == player->GetTeam()->GetID() &&
+      ball->Predict(0).coords[2] < 0.5f)
+    skillPenaltyMultiplier *= 0.8f - 0.4f * player->GetStat(technical_ballcontrol);  // Touchline: a pass is killed, not bounced
   distanceFactor *= skillPenaltyMultiplier;
   heightFactor *= skillPenaltyMultiplier;
   ballMovementFactor *= skillPenaltyMultiplier;
@@ -236,7 +239,19 @@ Vector3 GetBallControlVector(Ball *ball, Player *player,
 
   if (FloatToEnumVelocity(currentAnim.anim->GetOutgoingVelocity()) == e_Velocity_Idle) physicsBias = 1.0f;
 
-  float explosivenessFactor = 0.6f;
+  // Touchline: with a person the ball goes more where the keys point, and stays
+  // closer in a turn or with an opponent about
+  const bool person = player->ExternalControllerActive() && player->HasPossession();
+  float tight = 1.0f;
+  if (person) {
+    const float turning = 1.0f - NormalizedClamp(spatialState.directionVec.GetDotProduct(currentAnim.originatingCommand.desiredDirection), 0.3f, 0.95f);
+    const float pressed = 1.0f - NormalizedClamp(player->GetClosestOpponentDistance(), 1.5f, 4.0f);
+    const float skill = NormalizedClamp(player->GetStat(technical_dribble), 0.35f, 0.95f);
+    tight = 1.0f - 0.2f * skill - (0.3f + 0.15f * skill) * std::max(turning, pressed);
+    if (physicsBias < 0.9f) physicsBias = 0.4f;
+  }
+
+  float explosivenessFactor = 0.6f * tight;
   float maximumOverdrive_mps = 1.0f * explosivenessFactor;
   if (currentAnim.originatingCommand.desiredVelocityFloat < dribbleWalkSwitch) maximumOverdrive_mps = 0.0f;
   if (currentAnim.originatingCommand.desiredVelocityFloat > walkSprintSwitch) maximumOverdrive_mps = 2.0f * explosivenessFactor;
@@ -291,6 +306,9 @@ Vector3 GetBallControlVector(Ball *ball, Player *player,
               // (remember: this is minus ffo time and current anim time)
   // printf("PHYSICS VELO: %f (desiredDelayTime: %f, physicsDelayTime: %f)\n",
   // physicsVelocity, desiredDelayTime, physicsDelayTime);
+  desiredDelayTime *= tight;
+  physicsDelayTime *= tight;
+  if (person) FFO *= 0.6f + 0.4f * tight;
   desiredPlannedBallPos += desiredMovement * desiredDelayTime + FFO;
   physicsPlannedBallPos += physicsMovement * physicsDelayTime + FFO;
 

@@ -418,7 +418,10 @@ void Humanoid::Process() {
 
     if (fullBallDistance < touchableDistance &&
         fabs(desiredBallHeight - match->GetBall()->Predict(0).coords[2]) <
-            1.0f) {
+            1.0f &&
+        (currentAnim.functionType == e_FunctionType_Deflect ||
+         currentAnim.functionType == e_FunctionType_Sliding ||
+         !match->Beaten(CastPlayer()))) {  // Touchline
       DO_VALIDATION;
 
       radian nextBodyAngle = startAngle + currentAnim.anim->GetOutgoingAngle() + currentAnim.anim->GetOutgoingBodyAngle() + currentAnim.rotationSmuggle.end;
@@ -511,6 +514,14 @@ void Humanoid::Process() {
 
         }  // else: just stick to original
 
+        // Touchline: a person's high ball from the wing is a cross
+        Vector3 crossVec;
+        Player *crossed = 0;
+        if (currentAnim.functionType == e_FunctionType_HighPass && CastPlayer()->ExternalControllerActive() &&
+            match->IsInPlay() && !match->IsInSetPiece())
+          crossed = match->Cross(CastPlayer(), inputDirection, crossVec);
+        if (crossed) targetPlayer = crossed;
+
         if (targetPlayer) {
           team->SelectPlayer(targetPlayer);
           team->KeepSelected(2000);  // Touchline
@@ -545,6 +556,10 @@ void Humanoid::Process() {
           const float lift = 0.68f;  // of the speed, about 43 degrees
           touchVec = touchVec.Get2D().GetNormalized(0) * speed * std::sqrt(1.0f - lift * lift) +
                      Vector3(0, 0, speed * lift);
+        } else if (currentAnim.functionType == e_FunctionType_HighPass && crossed) {
+          // Touchline: as skilled as he is
+          const float miss = 0.025f + 0.11f * (1.0f - CastPlayer()->GetStat(technical_highpass));
+          touchVec = crossVec.GetRotated2D(boostrandom(-miss, miss) * pi) * boostrandom(1.0f - miss, 1.0f + miss);
         } else if (currentAnim.functionType == e_FunctionType_HighPass) {
           // Touchline: lobs and crosses come down in the same place, but slower and higher
           const float speed = touchVec.GetLength() * 0.86f;
@@ -2332,6 +2347,12 @@ Vector3 Humanoid::GetBestPossibleTouch(const Vector3 &desiredTouch,
   // difficult balls may go into a more random orientation, or, if the anim has a default outgoing direction, it may converge towards that (since it is the easiest direction for that anim)
   radian randomRotation = 0.0f;
   randomRotation = distanceFactor * 0.15f + heightFactor * 0.15f + ballMovementFactor * 0.3f + difficultyFactor * 0.5f;
+  if (CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece() &&  // Touchline: a person's pass goes where it was meant to
+      (functionType == e_FunctionType_ShortPass || functionType == e_FunctionType_LongPass)) {
+    randomRotation *= 0.35f;
+    difficultyFactor *= 0.5f;
+    ballMovementFactor *= 0.5f;
+  }
   Vector3 animBallDirection = GetVectorFromString(currentAnim.anim->GetVariable("balldirection")).GetRotated2D(startAngle + currentAnim.rotationSmuggleOffset);
   if (animBallDirection.GetLength() > 0.01f) {
     DO_VALIDATION;

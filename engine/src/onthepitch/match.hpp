@@ -85,6 +85,10 @@ class Match {
     // Touchline: a dead ball that was aimed. The taker's next kick sends the ball this way (pitch axes).
     struct Strike { bool on = false; int blind_ms = 0; int team = 0; Vector3 v; float spinX = 0, spinY = 0, spinZ = 0; } strike;
     bool ApplyStrike(int teamID);
+    // Touchline: does this man fail to take the ball off a person's player?
+    bool Beaten(Player *by);
+    // Touchline: a cross onto the best spot in front of goal, if somebody can get there
+    Player *Cross(Player *by, const Vector3 &pointing, Vector3 &kick);
     int setPieceTaker[2] = {-1, -1};  // Touchline: who takes it, or -1
     // Touchline: the side a keeper goes to at a penalty (y of the pitch), and until when he is committed
     struct Guess { bool on = false; float y = 0; unsigned long until = 0; } guess[2];
