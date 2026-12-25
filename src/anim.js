@@ -1,6 +1,6 @@
-// Skeletal animation: motion captured clips blended by movement, with hand authored kicks,
-// tackles and saves on top. Poses are local quaternions; the result is world skin matrices.
-import { choose, clipTime, prepare, lowAt, bump } from './moves.js';
+// Skeletal animation. Running and dribbling (stride.js), kicks, tackles and saves (moves.js) are the clips of
+// Google Research Football; walking and standing are motion capture. Poses are local quaternions; the result is world skin matrices.
+import { choose, clipTime, prepare, lowAt, bump } from './moves.js'; import { Stride } from './stride.js';
 const NB = 21, IX = {}; let PAR, REST, OFF, CL;
 export function initAnim(pack) { PAR = pack.rig.parent; REST = pack.rig.pos; CL = pack.clips; pack.rig.bones.forEach((b, i) => IX[b] = i); OFF = REST.map((p, i) => PAR[i] < 0 ? [0, 0, 0] : [p[0] - REST[PAR[i]][0], p[1] - REST[PAR[i]][1], p[2] - REST[PAR[i]][2]]); setup(); }
 export const bones = IX; export const clips = () => CL;
@@ -57,7 +57,7 @@ const arm = (P, g, pitch, out, twist, elbow, w = 1) => { const m = g === 'L' ? 1
 const SWP = []; function setup() {
   for (const g of ['L', 'R']) { AL['uarm' + g] = turn(OFF[IX['farm' + g]], [0, -1, 0]); AL['farm' + g] = turn(OFF[IX['hand' + g]], [0, -1, 0]); }
   for (const b in IX) SWP[IX[b]] = b.length > 1 && /[LR]$/.test(b) ? IX[b.slice(0, -1) + (b.endsWith('L') ? 'R' : 'L')] : IX[b];
-  prepare(CL, (c) => { const o = new Float32Array(c.n), T = new Pose(); for (let f = 0; f < c.n; f++) { T.clear(); T.add(c, f, 1); T.norm(); o[f] = Math.min(leg(T, 'L').foot[1], leg(T, 'R').foot[1]) - REST[IX.footL][1]; } return o; });
+  prepare(CL, (c) => { const o = new Float32Array(c.n), T = new Pose(); for (let f = 0; f < c.n; f++) { T.clear(); T.add(c, f, 1); T.norm(); o[f] = Math.min(leg(T, 'L').foot[1], leg(T, 'R').foot[1]) - REST[IX.footL][1]; } return o; }); Stride.setup(CL, { Pose, flip, IX, NB });
 }
 const flip = (P) => { const q = P.q, o = flip.o = flip.o || new Float32Array(NB * 4); o.set(q); P.h[0] *= -1; for (let i = 0; i < NB; i++) { const a = i * 4, b = SWP[i] * 4; q[a] = o[b]; q[a + 1] = -o[b + 1]; q[a + 2] = -o[b + 2]; q[a + 3] = o[b + 3]; } };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], axq = (a, t) => { const l = len(a) || 1, s = Math.sin(t / 2) / l; return [a[0] * s, a[1] * s, a[2] * s, Math.cos(t / 2)]; };
@@ -69,24 +69,20 @@ const handTo = (P, g, T, w, most = .6) => {
   putq(P, 'farm' + g, qm(qc(c.qu), qm(axq(ax, want - now), c.qf))); c = chain(); putq(P, 'uarm' + g, qm(qc(c.qc), qm(turn(sub(c.ha, c.sh), sub(G, c.sh)), c.qu)));
 };
 export class Animator {
-  constructor(seed) { this.ph = seed % 1; this.idle = seed * 97 % 90; this.P = new Pose(); this.w = {}; this.lx = 0; this.lz = 0; this.vf = 0; this.vs = 0; this.look = [0, 0]; this.act = 0; this.seed = seed; if (!upMask) { upMask = new Float32Array(NB); armMask = new Float32Array(NB); for (const b of ['spine', 'chest', 'neck', 'head', 'clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) upMask[IX[b]] = 1; for (const b of ['clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) armMask[IX[b]] = 1; } }
+  constructor(seed) { this.idle = seed * 97 % 90; this.P = new Pose(); this.w = {}; this.lx = 0; this.lz = 0; this.vf = 0; this.vs = 0; this.look = [0, 0]; this.act = 0; this.seed = seed; this.go = new Stride(this); if (!upMask) { upMask = new Float32Array(NB); armMask = new Float32Array(NB); for (const b of ['spine', 'chest', 'neck', 'head', 'clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) upMask[IX[b]] = 1; for (const b of ['clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) armMask[IX[b]] = 1; } }
   // s: {x,y,z,face,vx,vz,stance,action:{type,t,dur,side,...},lookX,lookZ,scale,tired}
   update(s, dt) {
     const P = this.P, c = Math.cos(s.face), n = Math.sin(s.face); const vf = s.vx * n + s.vz * c, vs = s.vx * c - s.vz * n, k = 1 - Math.exp(-dt * 12);
     const af = (vf - this.pvf || 0) / Math.max(dt, .001), as = (vs - this.pvs || 0) / Math.max(dt, .001); this.pvf = vf; this.pvs = vs;
     this.vf += (vf - this.vf) * k; this.vs += (vs - this.vs) * k; const sp = Math.hypot(this.vf, this.vs), F = Math.max(0, this.vf), Bk = Math.max(0, -this.vf), S = Math.abs(this.vs);
-    // blend weights
-    const mv = sst(.12, .8, sp), dirF = sp > .01 ? F / sp : 1, dirB = sp > .01 ? Bk / sp : 0, dirS = Math.max(0, 1 - dirF - dirB); let W = { walk: 0, jog: 0, run: 0, sprint: 0, back: 0, left: 0, right: 0 };
-    const v = sp; let a; if (v < 1.5) W.walk = 1; else if (v < 3) { a = (v - 1.5) / 1.5; W.walk = 1 - a; W.jog = a; } else if (v < 4.8) { a = (v - 3) / 1.8; W.jog = 1 - a; W.run = a; } else { a = Math.min(1, (v - 4.8) / 2.0); W.run = 1 - a; W.sprint = a; }
-    const tot = dirF * dirF + dirB * dirB + dirS * dirS || 1, wf = dirF * dirF / tot, wb = dirB * dirB / tot, ws = dirS * dirS / tot; for (const q of ['walk', 'jog', 'run', 'sprint']) W[q] *= wf; W.back = wb; W[this.vs > 0 ? 'left' : 'right'] = ws;
-    let stride = 0; for (const q in W) stride += W[q] * CL[q].speed * CL[q].dur; const rate = clamp(sp / Math.max(stride, .5), 0, 2.35); this.ph = (this.ph + rate * dt) % 1; this.idle += dt * 30 * .8;
-    P.clear(); const idl = 1 - mv, stn = clamp(s.stance || 0, 0, 1); const pp = (c) => { const L = c.n - 1, t = this.idle % (2 * L); return t > L ? 2 * L - t : t; };
-    P.add(CL.idle, pp(CL.idle), idl * (1 - stn)); P.add(CL.stance, pp(CL.stance), idl * stn); for (const q in W) P.add(CL[q], this.ph * CL[q].n, W[q] * mv); P.norm(); { const a = .10 * idl * (1 - stn) - .04; P.rot('uarmL', 0, 0, -a); P.rot('uarmR', 0, 0, a); P.rot('clavL', 0, 0, -.13); P.rot('clavR', 0, 0, .13); }
-    { // Arms: hang loose when standing, and drive against the legs when running (the clips keep both hands in front).
-      const st = idl * (1 - stn) * .9, br = Math.sin(this.idle * .05) * .03, e = this.seed % .1; if (st > .01) { arm(P, 'L', .05 + br, .13 + e, .1, -.28 - e - br, st); arm(P, 'R', .05 - br, .13 + e, .1, -.28 - e + br, st); }
-      const dr = sst(2.6, 6.5, F) * .9; if (dr > .01) { const q = P.q, th = (b) => { const k = IX[b] * 4; return clamp(2 * Math.atan2(q[k], q[k + 3]), -1.6, 1.2); }, d = clamp((th('thighL') - th('thighR')) * .62, -.95, .95), pw = .55 + .45 * sst(4, 8, F); for (const [b, g] of [['L', 1], ['R', -1]]) { const w = -d * g * pw; arm(P, b, .22 + w * 1.05, .14 + Math.max(0, w) * .12, -.12 - Math.max(0, -w) * .35, -1.35 + w * .45, dr); } P.rot('chest', 0, d * .16 * dr, 0); P.rot('hips', 0, -d * .07 * dr, 0); } }
+    const mv = sst(.12, .8, sp), idl = 1 - mv, stn = clamp(s.stance || 0, 0, 1), pp = (c) => { const L = c.n - 1, t = this.idle % (2 * L); return t > L ? 2 * L - t : t; }; this.idle += dt * 30 * .8;
+    // standing, and walking pace
+    const W = this.go.walk(this.vf, this.vs, sp, dt); P.clear(); P.add(CL.idle, pp(CL.idle), idl * (1 - stn)); P.add(CL.stance, pp(CL.stance), idl * stn); for (const q in W) P.add(CL[q], (this.go.ph + this.go.lag) * CL[q].n, W[q] * mv); P.norm(); { const g = 1 - this.go.fast, a = .10 * idl * (1 - stn) - .04; P.rot('uarmL', 0, 0, -a * g); P.rot('uarmR', 0, 0, a * g); P.rot('clavL', 0, 0, -.13); P.rot('clavR', 0, 0, .13); }
+    { const st = idl * (1 - stn) * .9, br = Math.sin(this.idle * .05) * .03, e = this.seed % .1; if (st > .01) { arm(P, 'L', .05 + br, .13 + e, .1, -.28 - e - br, st); arm(P, 'R', .05 - br, .13 + e, .1, -.28 - e + br, st); } }
+    // everything quicker than that
+    this.go.run(P, s, dt);
     // weight and balance: lean into acceleration and turns
-    const tl = clamp(as * .026 * mv, -.36, .36), tf = clamp(af * .026, -.24, .26) + (sp > 5 ? .05 : 0); this.lz += (tl - this.lz) * k * .42; this.lx += (tf - this.lx) * k * .42; P.rot('hips', this.lx * .7, 0, -this.lz); P.rot('chest', this.lx * .4, 0, this.lz * .45);
+    const film = this.go.film ? .35 : 1, tl = clamp(as * .026 * mv, -.36, .36) * film, tf = clamp(af * .026, -.24, .26) + (sp > 5 ? .05 : 0); this.lz += (tl - this.lz) * k * .42; this.lx += (tf - this.lx) * k * .42; P.rot('hips', this.lx * .7, 0, -this.lz); P.rot('chest', this.lx * .4, 0, this.lz * .45);
     if (s.jockey) { const j = s.jockey; P.rot('uarmL', 0, 0, .25 * j); P.rot('uarmR', 0, 0, -.25 * j); P.h[1] -= .06 * j; P.rot('thighL', -.28 * j, 0, .06 * j); P.rot('thighR', -.28 * j, 0, -.06 * j); P.rot('shinL', .5 * j, 0, 0); P.rot('shinR', .5 * j, 0, 0); P.rot('spine', .16 * j, 0, 0); }
     if (s.shield) { P.rot('uarmL', 0, 0, .5 * s.shield); P.rot('uarmR', 0, 0, -.5 * s.shield); P.h[1] -= .05 * s.shield; }
     if (s.tired > .5 && sp < .6) { const q = (s.tired - .5) * 2; P.rot('spine', .35 * q, 0, 0); P.rot('chest', .2 * q, 0, 0); }
@@ -94,7 +90,7 @@ export class Animator {
     if (!this.layers(P, s, dt)) this.action(P, s, dt);
     this.plant(P, s, dt); this.meet(P, s);
     // eyes on the ball
-    if (s.lookX !== undefined && !(s.action && s.action.noLook)) { const dx = s.lookX - s.x, dz = s.lookZ - s.z; let y = Math.atan2(dx, dz) - s.face; while (y > Math.PI) y -= 2 * Math.PI; while (y < -Math.PI) y += 2 * Math.PI; const d = Math.hypot(dx, dz); const ty = Math.abs(y) > 2.2 ? 0 : clamp(y, -1.15, 1.15), tp = d < 6 ? clamp((6 - d) * .09, 0, .42) - clamp((s.lookY || 0) * .24, 0, .6) : -clamp((s.lookY || 0) * .025, 0, .4); this.look[0] += (ty - this.look[0]) * k * .5; this.look[1] += (tp - this.look[1]) * k * .5; P.rot('neck', this.look[1] * .4, this.look[0] * .4, 0); P.rot('head', this.look[1] * .6, this.look[0] * .45, 0); P.rot('chest', 0, this.look[0] * .15, 0); }
+    if (s.lookX !== undefined && !(s.action && s.action.noLook)) { const dx = s.lookX - s.x, dz = s.lookZ - s.z; let y = Math.atan2(dx, dz) - s.face; while (y > Math.PI) y -= 2 * Math.PI; while (y < -Math.PI) y += 2 * Math.PI; const d = Math.hypot(dx, dz); y -= this.go.yaw; const ty = Math.abs(y) > 2.2 ? 0 : clamp(y, -1.15, 1.15), tp = d < 6 ? clamp((6 - d) * .09, 0, .42) - clamp((s.lookY || 0) * .24, 0, .6) : -clamp((s.lookY || 0) * .025, 0, .4); this.look[0] += (ty - this.look[0]) * k * .5; this.look[1] += (tp - this.look[1]) * k * .5; P.rot('neck', this.look[1] * .4, this.look[0] * .4, 0); P.rot('head', this.look[1] * .6, this.look[0] * .45, 0); P.rot('chest', 0, this.look[0] * .15, 0); }
   }
   // Filmed-style movements are laid over the running, and fade out over whatever comes next.
   layers(P, s, dt) {

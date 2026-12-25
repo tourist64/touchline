@@ -2,7 +2,7 @@
 // Football (public domain, Unlicense), fits them to our skeleton and adds them to site/players.wasm.
 //   git clone https://github.com/google-research/football
 //   node tools/moves.mjs football/third_party/gfootball_engine/data/media/animations
-import fs from 'fs';
+import fs from 'fs'; import { STEPS } from '../src/steps.js';
 const DIR = process.argv[2], PACK = process.argv[3] || 'site/players.wasm', FD = .02; // seconds a stored frame
 // our name: [file, options]. Every clip is stored right-footed or diving to the right; the game mirrors it.
 export const LIST = {
@@ -47,10 +47,20 @@ function curve(K, quat) {
   return (t) => { if (t <= K[0].t || n < 2) return V[0].slice(); if (t >= K[n - 1].t) return V[n - 1].slice(); let i = 0; while (t > K[i + 1].t) i++; const h = K[i + 1].t - K[i].t, u = (t - K[i].t) / h, u2 = u * u, u3 = u2 * u; const o = V[i].map((a, j) => a * (2 * u3 - 3 * u2 + 1) + M[i][j] * h * (u3 - 2 * u2 + u) + V[i + 1][j] * (3 * u2 - 2 * u3) + M[i + 1][j] * h * (u3 - u2)); return quat ? norm(o) : o; };
 }
 const legL = Math.hypot(...dir('thighL', 'shinL')) + Math.hypot(...dir('shinL', 'footL')), SC = legL / (.42 + Math.hypot(.44, .04)), HIP0 = .96;
-function bake(name, file) {
-  const A = read(`${DIR}/${file}.anim`), C = {}; for (const k in A.N) C[k] = curve(A.N[k], k !== 'player'); const n = Math.max(2, Math.round(A.last / FD) + 1), Q = new Float32Array(n * NB * 4), H = new Float32Array(n * 3); let tp = A.touch && A.touch.p, end = C.player(A.last), flip = TO_RIGHT.has(name) && (tp ? tp[0] : end[0]) > 0;
+// How men run: one long stride (left foot, right foot) at each pace, with the body square to the way they
+// go, half turned from it, or turned most of the way round. The engine keeps single footfalls, the second of
+// which is the first in a mirror, and builds its running from those; here they are joined into a loop.
+export const GAIT = { r_drib: ['dribbleD000', 'dribbleD000'], r_walk: ['walkD000', 'walkD000'], r_sprint: ['sprintD000', 'sprintD000'], r_drib45: ['dribbleD045', 'dribbleD045_left'], r_walk45: ['walkD045', 'walkD045_left'], r_drib135: ['dribbleD135', 'dribbleD135_left'] };
+const LAP = .48, swap = (k) => k.replace(/left|right/, m => m === 'left' ? 'right' : 'left');
+function gait([a, b]) {
+  const A = read(`${DIR}/templates/${a}.anim`), B = read(`${DIR}/templates/${b}.anim`), N = {};
+  for (const k in A.N) { const one = A.N[k].filter(q => q.t < .235), two = B.N[swap(k)].filter(q => q.t < .235).map(q => ({ t: q.t + LAP / 2, v: k === 'player' ? [0, 0, q.v[2]] : [q.v[0], -q.v[1], -q.v[2], q.v[3]] })); if (k === 'player') one.forEach(q => { q.v = [0, 0, q.v[2]]; }); N[k] = [0, 1, 2].flatMap(i => [...one, ...two].map(q => ({ t: q.t + i * LAP, v: q.v }))); }
+  return { N, touch: null, O: {}, last: LAP - FD, t0: LAP };
+}
+function bake(name, file, step) {
+  const A = Array.isArray(file) ? gait(file) : read(`${DIR}/${file}.anim`), t0 = A.t0 || 0, C = {}; for (const k in A.N) C[k] = curve(A.N[k], k !== 'player'); const n = Math.max(2, Math.round(A.last / FD) + 1), Q = new Float32Array(n * NB * 4), H = new Float32Array(n * 3); let tp = A.touch && A.touch.p, end = C.player(A.last), flip = TO_RIGHT.has(name) && (tp ? tp[0] : end[0]) > 0;
   const p0 = C.player(0); for (let f = 0; f < n; f++) {
-    const t = f * FD, q = (k) => cv(C[k](t)), body = q('body'), W = new Array(NB), I = [0, 0, 0, 1], mid = q('middle');
+    const t = t0 + f * FD, q = (k) => cv(C[k](t)), body = q('body'), W = new Array(NB), I = [0, 0, 0, 1], mid = q('middle');
     W[ix.hips] = body; W[ix.spine] = mul(body, slerpI(mid, .5)); W[ix.chest] = mul(body, mid); const nk = q('neck'); W[ix.neck] = mul(W[ix.chest], slerpI(nk, .5)); W[ix.head] = mul(W[ix.chest], nk);
     for (const [s, l] of [['L', 'left_'], ['R', 'right_']]) { W[ix['clav' + s]] = W[ix.chest]; const u = mul(W[ix.chest], q(l + 'shoulder')), fa = mul(u, q(l + 'elbow')), th = mul(body, q(l + 'thigh')), kn = mul(th, q(l + 'knee')), an = mul(kn, q(l + 'ankle')); W[ix['uarm' + s]] = mul(u, AL[ix['uarm' + s]]); W[ix['farm' + s]] = mul(fa, AL[ix['farm' + s]]); W[ix['hand' + s]] = mul(fa, AL[ix['hand' + s]]); W[ix['thigh' + s]] = mul(th, AL[ix['thigh' + s]]); W[ix['shin' + s]] = mul(kn, AL[ix['shin' + s]]); W[ix['foot' + s]] = an; W[ix['toe' + s]] = an; }
     for (let i = 0; i < NB; i++) { const l = norm(PAR[i] < 0 ? W[i] : mul(conj(W[PAR[i]]), W[i])), o = (f * NB + i) * 4; const s = f && l.reduce((a, x, j) => a + x * Q[o - NB * 4 + j], 0) < 0 ? -1 : 1; for (let j = 0; j < 4; j++) Q[o + j] = l[j] * s; }
@@ -58,13 +68,16 @@ function bake(name, file) {
   }
   // stand it on the grass: the lowest boot over the clip touches down
   const off = P.map((p, i) => PAR[i] < 0 ? [0, 0, 0] : p.map((v, k) => v - P[PAR[i]][k])), low = []; let lefty = false; for (let f = 0; f < n; f++) { const W = [], X = []; let lo = 9; for (let i = 0; i < NB; i++) { const q = [...Q.subarray((f * NB + i) * 4, (f * NB + i) * 4 + 4)], p = PAR[i]; W[i] = p < 0 ? q : mul(W[p], q); X[i] = p < 0 ? [H[f * 3], H[f * 3 + 1], H[f * 3 + 2]] : rot(W[p], off[i]).map((v, k) => v + X[p][k]); if (/toe|foot/.test(B[i])) lo = Math.min(lo, X[i][1] - (B[i].startsWith('foot') ? .075 : .008)); } low.push(lo); if (tp && /pass|shot|lob|volley|bicycle|trap|highfoot|knee|poke/.test(name) && !flip && f === Math.round(A.touch.t / FD)) { const b = [(tp[0] - p0[0]) * SC, tp[1] * SC, (tp[2] + p0[1]) * SC], D = (n) => Math.hypot(...X[ix[n]].map((v, k) => v - b[k])); lefty = D('footL') < D('footR'); } }
+  if (step || t0) { for (let f = 0; f < n; f++) H[f * 3] = H[f * 3 + 2] = 0; lefty = flip = false; }
   const g = low.slice().sort((a, b) => a - b)[Math.floor(n * .15)]; for (let f = 0; f < n; f++) H[f * 3 + 1] -= g;
   flip = flip || lefty; if (flip) mirror(Q, H, n); if (tp) tp = [(flip ? -1 : 1) * (tp[0] - p0[0]) * SC, tp[1] * SC, (tp[2] + p0[1]) * SC];
-  return { n, dur: +((n - 1) * FD).toFixed(3), loop: false, speed: 0, fd: FD, touch: A.touch ? A.touch.t : 0, ball: tp ? tp.map(v => +v.toFixed(3)) : 0, Q, H, info: `${(H[(n - 1) * 3 + 2]).toFixed(2)} fwd ${(H[(n - 1) * 3]).toFixed(2)} side, out ${A.O.outgoingballdirection || '-'}` };
+  return { n, dur: +((n - 1) * FD).toFixed(3), loop: !!t0, speed: 0, fd: FD, touch: A.touch ? A.touch.t : 0, ball: tp ? tp.map(v => +v.toFixed(3)) : 0, Q, H, info: `${(H[(n - 1) * 3 + 2]).toFixed(2)} fwd ${(H[(n - 1) * 3]).toFixed(2)} side, out ${A.O.outgoingballdirection || '-'}` };
 }
 const SW = B.map(b => /[LR]$/.test(b) && b.length > 1 ? ix[b.slice(0, -1) + (b.endsWith('L') ? 'R' : 'L')] : ix[b]);
 function mirror(Q, H, n) { const o = Q.slice(); for (let f = 0; f < n; f++) { H[f * 3] *= -1; for (let i = 0; i < NB; i++) { const a = (f * NB + i) * 4, b = (f * NB + SW[i]) * 4; Q[a] = o[b]; Q[a + 1] = -o[b + 1]; Q[a + 2] = -o[b + 2]; Q[a + 3] = o[b + 3]; } } }
 // write the pack back with the new clips on the end; running it twice replaces them
-const base = 8 + hl, C = head.anim.clips; let end = 0; for (const k in C) if (k.startsWith('g_')) delete C[k]; else end = Math.max(end, C[k].h + C[k].n * 12); const keep = buf.subarray(base, base + head.animBin[0] + end), add = []; let at = end;
-for (const [k, f] of Object.entries(LIST)) { const c = bake(k, f), q = new Int16Array(c.Q.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(c.Q[i] * 32767); const a = Buffer.from(q.buffer), h = Buffer.from(c.H.buffer), pad = Buffer.alloc((4 - (a.length % 4)) % 4); C[k] = { n: c.n, dur: c.dur, loop: false, speed: 0, fd: FD, touch: c.touch, ball: c.ball, q: at, h: at + a.length + pad.length }; add.push(a, pad, h); at += a.length + pad.length + h.length; console.log(k.padEnd(14), `${c.dur.toFixed(2)} s, touch ${c.touch}`, c.ball || '', c.info); }
+const base = 8 + hl, C = head.anim.clips; let end = 0; for (const k in C) if (/^[grs]_/.test(k)) delete C[k]; else end = Math.max(end, C[k].h + C[k].n * 12); const keep = buf.subarray(base, base + head.animBin[0] + end), add = []; let at = end;
+// and every step the running and dribbling are planned from, so that what you see is the step being taken
+const JOBS = [...Object.entries(LIST), ...Object.entries(GAIT), ...STEPS.map(s => ['s_' + s.id, s.id, 1])];
+for (const [k, f, st] of JOBS) { const c = bake(k, f, st), q = new Int16Array(c.Q.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(c.Q[i] * 32767); const a = Buffer.from(q.buffer), h = Buffer.from(c.H.buffer), pad = Buffer.alloc((4 - (a.length % 4)) % 4); C[k] = { n: c.n, dur: c.dur, loop: c.loop, speed: 0, fd: FD, touch: c.touch, ball: c.ball, q: at, h: at + a.length + pad.length }; add.push(a, pad, h); at += a.length + pad.length + h.length; console.log(k.padEnd(14), `${c.dur.toFixed(2)} s, touch ${c.touch}`, c.ball || '', c.info); }
 head.animBin[1] = at; const j = Buffer.from(JSON.stringify(head)), hp = Buffer.alloc((4 - (j.length + 8) % 4) % 4, 32), h8 = Buffer.alloc(8); h8.write('TLPK'); h8.writeUInt32LE(j.length + hp.length, 4); fs.writeFileSync(PACK, Buffer.concat([h8, j, hp, keep, ...add])); console.log((fs.statSync(PACK).size / 1e6).toFixed(2), 'MB');

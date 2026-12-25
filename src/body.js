@@ -76,7 +76,7 @@ export const Body = {
       ms += cx; mf += cz; x += ms * .01; z += mf * .01; X[t + 1] = x; Z[t + 1] = z;
     }
     for (let i = 1; i <= n; i++) { const a = X[i], b = Z[i]; X[i] = b * sn + a * cs; Z[i] = b * cs - a * sn; } const vx = mf * sn + ms * cs, vz = mf * cs - ms * sn, sp = Math.hypot(vx, vz);
-    return { s, X, Z, n: n * .01, t: 0, x0: p.x, z0: p.z, vx, vz, v: sp, a: sp > 1 ? Math.atan2(vx, vz) : wa !== null && Math.abs(wrap(wa - a0 - s.ang)) < 1.3 ? wa : s.out ? wrap(a0 + s.ang) : p.face, ws, wa, touch: 0 };
+    return { s, X, Z, n: n * .01, t: 0, x0: p.x, z0: p.z, vx, vz, v: sp, a: sp > 1 ? Math.atan2(vx, vz) : wa !== null && Math.abs(wrap(wa - a0 - s.ang)) < 1.3 ? wa : s.out ? wrap(a0 + s.ang) : p.face, ws, wa, touch: 0, a0, cap };
   },
   // Now move him along his step, or start the next one.
   stride(p, ws, wa, has, dt) {
