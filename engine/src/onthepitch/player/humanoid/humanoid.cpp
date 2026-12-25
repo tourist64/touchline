@@ -59,6 +59,13 @@ constexpr bool allowBallControlReQueue = true;
 constexpr bool allowTrapReQueue = true;
 constexpr bool allowPreTouchRotationSmuggle = false;
 
+// Touchline: letting go of the keys after a kick was asked for does not change where it was aimed
+static Vector3 PersonsDirection(Player *player, const Vector3 &asked) {
+  if (!player->ExternalControllerActive()) return asked;
+  const Vector3 now = player->ExternalController()->GetDirection();
+  return now.GetLength() > 0.2f ? now : asked;
+}
+
 Humanoid::Humanoid(Player *player,
                    blunted::intrusive_ptr<Node> humanoidSourceNode,
                    blunted::intrusive_ptr<Node> fullbodySourceNode,
@@ -435,7 +442,7 @@ void Humanoid::Process() {
         float ballPower = currentAnim.originatingCommand.touchInfo.desiredPower;
         Player *targetPlayer = currentAnim.originatingCommand.touchInfo.targetPlayer;
         Vector3 inputDirection = currentAnim.originatingCommand.touchInfo.inputDirection;
-        if (CastPlayer()->ExternalControllerActive()) inputDirection = CastPlayer()->ExternalController()->GetDirection();
+        inputDirection = PersonsDirection(CastPlayer(), inputDirection);
 
 
         // refine/change target, if new target is close enough to old target
@@ -444,8 +451,10 @@ void Humanoid::Process() {
         Vector3 tmpBallDirection = ballDirection;
         float tmpBallPower = ballPower;
         Player *tmpTargetPlayer = 0;
-        Player *forcedTargetPlayer = 0;
-        AI_GetPass(CastPlayer(), currentAnim.originatingCommand.desiredFunctionType, inputDirection, currentAnim.originatingCommand.touchInfo.inputPower, currentAnim.originatingCommand.touchInfo.autoDirectionBias, currentAnim.originatingCommand.touchInfo.autoPowerBias, tmpBallDirection, tmpBallPower, tmpTargetPlayer, currentAnim.originatingCommand.touchInfo.forcedTargetPlayer);
+        // Touchline: the ball goes to the man the key was pressed for, unless the person has since pointed elsewhere
+        bool kept = CastPlayer()->ExternalControllerActive() && targetPlayer && targetPlayer != CastPlayer() &&
+                    fabs(inputDirection.GetAngle2D(currentAnim.originatingCommand.touchInfo.inputDirection)) < 0.2f * pi;
+        AI_GetPass(CastPlayer(), currentAnim.originatingCommand.desiredFunctionType, inputDirection, currentAnim.originatingCommand.touchInfo.inputPower, currentAnim.originatingCommand.touchInfo.autoDirectionBias, currentAnim.originatingCommand.touchInfo.autoPowerBias, tmpBallDirection, tmpBallPower, tmpTargetPlayer, currentAnim.originatingCommand.touchInfo.forcedTargetPlayer, kept ? targetPlayer : 0);
         float maxDeviationAngle = 0.15f * pi;
         radian angleDiff = tmpBallDirection.Get2D().GetAngle2D(ballDirection.Get2D());
         if (fabs(angleDiff) <= maxDeviationAngle) {
@@ -515,7 +524,7 @@ void Humanoid::Process() {
         // alter direction, if needed
         Vector3 ballDirection = currentAnim.originatingCommand.touchInfo.desiredDirection;
         Vector3 inputDirection = currentAnim.originatingCommand.touchInfo.inputDirection;
-        if (CastPlayer()->ExternalControllerActive()) inputDirection = CastPlayer()->ExternalController()->GetDirection();
+        inputDirection = PersonsDirection(CastPlayer(), inputDirection);
         Vector3 ballDirectionAltered = AI_GetShotDirection(CastPlayer(), inputDirection, currentAnim.originatingCommand.touchInfo.autoDirectionBias);
 
         float maxDeviationAngle = 0.1f * pi;

@@ -68,6 +68,10 @@ class Referee {
     const RefereeBuffer &GetBuffer() { DO_VALIDATION; return buffer; };
 
     void AlterSetPiecePrepareTime(unsigned long newTime_ms);
+    // Touchline: stop whatever is going on and set up this restart instead
+    void Order(e_GameMode mode, int team, const Vector3 &pos, int wait_ms);
+    // Touchline: get on with the restart that is waiting
+    void Hurry();
 
     void BallTouched();
     void TripNotice(Player *tripee, Player *tripper, int tackleType); // 1 == standing tackle resulting in little trip, 2 == standing tackle resulting in fall, 3 == sliding tackle

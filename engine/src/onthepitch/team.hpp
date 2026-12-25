@@ -60,6 +60,7 @@ class Team {
     FormationEntry GetFormationEntry(void* player);
     void SetFormationEntry(Player* player, FormationEntry entry);
     float GetAiDifficulty() const { return aiDifficulty; }
+    void SetAiDifficulty(float v) { aiDifficulty = v; }  // Touchline
     const std::vector<Player *> &GetAllPlayers() { return players; }
     void GetAllPlayers(std::vector<Player*> &allPlayers) { DO_VALIDATION;
       allPlayers.insert(allPlayers.end(), players.begin(), players.end());
@@ -140,7 +141,7 @@ class Team {
     Match *match;
     Team *opponent = 0;
     TeamData *teamData;
-    const float aiDifficulty;
+    float aiDifficulty;
 
     bool hasPossession = false;
     int timeNeededToGetToBall_ms = 0;

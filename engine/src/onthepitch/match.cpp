@@ -865,11 +865,7 @@ bool Match::Process() {
   DO_VALIDATION;
   Vector3 previousBallPos = ball->Predict(0);
   Mirror(reverse, !reverse, reverse);
-  if (!IsInPlay() && referee->GetBuffer().prepareTime + 10 < GetActualTime_ms()) {
-    // Do not do simulation when game is on hold to save CPU.
-    BumpActualTime_ms(10);
-    return false;
-  }
+  // Touchline: everybody keeps breathing while a restart is waited for
   Mirror(false, false, reverse);
   ball->Process();
   Mirror(false, false, reverse);

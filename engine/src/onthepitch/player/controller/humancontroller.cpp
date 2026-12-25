@@ -448,6 +448,13 @@ void HumanController::Process() {
       if (match->GetBall()->Predict(0).coords[2] > 1.5f) possessionContext += 0.2f;
     }
 
+    // Touchline: the page sends either the attacking or the defending buttons, never both
+    if (hid->GetButton(e_ButtonFunction_ShortPass) ||
+        hid->GetButton(e_ButtonFunction_LongPass) ||
+        hid->GetButton(e_ButtonFunction_HighPass) ||
+        hid->GetButton(e_ButtonFunction_Shot))
+      possessionContext = 1.0f;
+
     if (possessionContext < 0.0f) {
       DO_VALIDATION;
       bool allowPressure = true;

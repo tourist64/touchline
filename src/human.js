@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { canvasTex, mkCanvas } from './assets.js';
 import { drawKit, drawPlate } from './kits.js';
-export const MAXP = 24;
+export const MAXP = 25;
 // Detail worked out in the shader, in the space of the body at rest so that it stays put as he moves.
 const NOISE = `
   float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }

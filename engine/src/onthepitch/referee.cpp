@@ -24,6 +24,9 @@
 
 #include "../main.hpp"
 
+// Touchline: how long everybody stands ready before a restart, and how long a goal is enjoyed
+static const int kReady_ms = 900, kGoal_ms = 7000;
+
 void Foul::ProcessState(EnvState *state) {
   state->process(foulPlayer);
   state->process(foulVictim);
@@ -147,12 +150,12 @@ void Referee::Process() {
           buffer.desiredSetPiece = e_GameMode_KickOff;
           buffer.stopTime = match->GetActualTime_ms();
           // Number of ms for replay.
-          buffer.prepareTime = match->GetActualTime_ms() + 500;
+          buffer.prepareTime = match->GetActualTime_ms() + kGoal_ms;
           if (!animations) {
             match->BumpActualTime_ms(400);
           }
           // Number of ms for kickoff.
-          buffer.startTime = buffer.prepareTime + 500;
+          buffer.startTime = buffer.prepareTime + kReady_ms;
           buffer.restartPos = Vector3(0, 0, 0);
           buffer.teamID = match->FirstTeam();
           buffer.setpiece_team = match->GetLastGoalTeam()->Opponent();
@@ -165,7 +168,7 @@ void Referee::Process() {
           if (!animations) {
             match->BumpActualTime_ms(1900);
           }
-          buffer.startTime = buffer.prepareTime + 2000;
+          buffer.startTime = buffer.prepareTime + kReady_ms;
           float y = ballPos.coords[1];
           if (y > 0) y = pitchHalfH; else
                      y = -pitchHalfH;
@@ -178,7 +181,7 @@ void Referee::Process() {
           if (!animations) {
             match->BumpActualTime_ms(1900);
           }
-          buffer.startTime = buffer.prepareTime + 2000;
+          buffer.startTime = buffer.prepareTime + kReady_ms;
           buffer.restartPos = Vector3(pitchHalfW * 0.92 * -lastSide, 0, 0);
           buffer.teamID = 1 - lastTouchTeam->GetID();
         }
@@ -206,7 +209,7 @@ void Referee::Process() {
           if (!animations) {
             match->BumpActualTime_ms(1900);
           }
-          buffer.startTime = buffer.prepareTime + 2000;
+          buffer.startTime = buffer.prepareTime + kReady_ms;
           buffer.restartPos.coords[0] = clamp(ballPos.coords[0], -pitchHalfW + 0.6f, pitchHalfW - 0.6f);
           if (ballPos.coords[1] >  0) buffer.restartPos.coords[1] = pitchHalfH;
           if (ballPos.coords[1] <= 0) buffer.restartPos.coords[1] = -pitchHalfH;
@@ -297,12 +300,37 @@ void Referee::PrepareSetPiece(e_GameMode setPiece) {
   offsidePlayers.clear();
 }
 
+void Referee::Order(e_GameMode mode, int team, const Vector3 &pos, int wait_ms) {
+  match->StopPlay();
+  match->StopSetPiece();
+  buffer.desiredSetPiece = mode;
+  buffer.teamID = team;
+  buffer.setpiece_team = match->GetTeam(team);
+  buffer.stopTime = match->GetActualTime_ms();
+  buffer.prepareTime = buffer.stopTime + wait_ms;
+  buffer.startTime = buffer.prepareTime + kReady_ms;
+  buffer.restartPos = pos;
+  buffer.taker = 0;
+  buffer.endPhase = false;
+  buffer.active = true;
+  foul = Foul();
+  foul.hasBeenProcessed = true;
+}
+
+void Referee::Hurry() {
+  if (!buffer.active || match->IsInPlay()) return;
+  if (buffer.prepareTime > match->GetActualTime_ms())
+    buffer.prepareTime = match->GetActualTime_ms();
+  if (buffer.startTime > match->GetActualTime_ms() + kReady_ms)
+    buffer.startTime = match->GetActualTime_ms() + kReady_ms;
+}
+
 void Referee::AlterSetPiecePrepareTime(unsigned long newTime_ms) {
   DO_VALIDATION;
   if (buffer.active) {
     DO_VALIDATION;
     buffer.prepareTime = newTime_ms;
-    buffer.startTime = buffer.prepareTime + 2000;
+    buffer.startTime = buffer.prepareTime + kReady_ms;
   }
 }
 
@@ -337,7 +365,7 @@ void Referee::BallTouched() {
           if (!animations) {
             match->BumpActualTime_ms(1900);
           }
-          buffer.startTime = buffer.prepareTime + 2000;
+          buffer.startTime = buffer.prepareTime + kReady_ms;
           buffer.restartPos = ballOwner->GetPitchPosition();
           buffer.teamID = 1 - lastTouchTeamID;
           buffer.active = true;
@@ -515,7 +543,7 @@ bool Referee::CheckFoul() {
         }
 
       }
-      buffer.startTime = buffer.prepareTime + 2000;
+      buffer.startTime = buffer.prepareTime + kReady_ms;
       buffer.restartPos = foul.foulPosition;
     } else {
       buffer.desiredSetPiece = e_GameMode_Penalty;
@@ -530,7 +558,7 @@ bool Referee::CheckFoul() {
           match->BumpActualTime_ms(10000);
         }
       }
-      buffer.startTime = buffer.prepareTime + 2000;
+      buffer.startTime = buffer.prepareTime + kReady_ms;
       buffer.restartPos = Vector3(
           (pitchHalfW - 11.0) * foul.foulPlayer->GetTeam()->GetStaticSide(), 0,
           0);

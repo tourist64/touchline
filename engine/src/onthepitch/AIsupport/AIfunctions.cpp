@@ -1064,11 +1064,54 @@ void AI_GetAutoPass(e_FunctionType passType, const Vector3 &vector,
       powerFactor;
 }
 
+// Touchline: the ball lies still on the touchline only for a throw-in
+static bool IsThrowIn(Match *match) {
+  return fabs(match->GetBall()->Predict(0).coords[1]) > pitchHalfH - 0.6f &&
+         fabs(match->GetBall()->Predict(0).coords[0]) < pitchHalfW - 1.0f &&
+         match->GetBall()->GetMovement().GetLength() < 1.0f;
+}
+
+// Touchline: how good a team-mate is as the target of a person's pass, less is
+// better.
+static float AI_RatePersonsPass(Player *player, e_FunctionType passType,
+                                const Vector3 &from, const Vector3 &to,
+                                float inputPower) {
+  const float distance = (to - from).GetLength();
+  const bool high = passType == e_FunctionType_HighPass;
+  float wish = (high ? 30.0f : passType == e_FunctionType_LongPass ? 20.0f : 15.0f) + inputPower * 22.0f;
+  const float side = -player->GetTeam()->GetDynamicSide();
+  float rating = fabs(distance - wish) / (distance < wish ? 45.0f : 60.0f);
+  if (distance < 5.0f) rating += (5.0f - distance) * 0.12f;
+  if (high && from.coords[0] * side > pitchHalfW - 24.0f && fabs(from.coords[1]) > 12.0f)  // a cross: whoever is in front of goal
+    rating = (to - Vector3(side * (pitchHalfW - 9.0f), 0, 0)).GetLength() / 22.0f;
+  Match *match = player->GetTeam()->GetMatch();
+  const bool thrown = IsThrowIn(match);
+  if (thrown)  // hands reach only so far
+    rating = fabs(distance - 9.0f - inputPower * 10.0f) / 16.0f + (distance > 19.0f ? 1.0f : 0.0f);
+  std::vector<Player*> opponents;
+  match->GetTeam(1 - player->GetTeam()->GetID())->GetActivePlayers(opponents);
+  const Vector3 line = (to - from).GetNormalized(0);
+  float blocked = 0.0f;
+  for (Player *opponent : opponents) {
+    const Vector3 rel = opponent->GetPosition() + opponent->GetMovement() * 0.25f - from;
+    if (thrown)  // a marked man will not win it
+      rating += 0.3f * clamp(1.0f - ((opponent->GetPosition() - to).GetLength() - 1.0f) / 3.0f, 0.0f, 1.0f);
+    const float along = rel.GetDotProduct(line);
+    if (along < 0.5f || along > distance + 1.0f) continue;
+    if ((high && along < distance - 6.0f) || (thrown && along < distance - 4.0f)) continue;  // over their heads
+    const float off = (rel - line * along).GetLength();
+    const float reach = 0.7f + along * 0.09f;  // the later the ball comes past, the further they get
+    blocked = std::max(blocked, clamp(1.0f - (off - reach * 0.5f) / reach, 0.0f, 1.0f));
+  }
+  return rating + blocked * (high ? 0.4f : 1.25f);
+}
+
 void AI_GetPass(Player *player, e_FunctionType passType,
                 const Vector3 &inputDirection, float inputPower,
                 float autoDirectionBias, float autoPowerBias,
                 Vector3 &resultingDirection, float &resultingPower,
-                Player *&targetPlayer, Player *forcedTargetPlayer) {
+                Player *&targetPlayer, Player *forcedTargetPlayer,
+                Player *personsTarget) {
   DO_VALIDATION;
 
   // cheat for digital input
@@ -1132,7 +1175,7 @@ void AI_GetPass(Player *player, e_FunctionType passType,
 
     for (int i = 0; i < (signed int)players.size(); i++) {
       DO_VALIDATION;
-      if (players[i] != player /* && players[i]->IsActive()*/) {
+      if (players[i] != player && (!personsTarget || players[i] == personsTarget)) {
         DO_VALIDATION;
 
         float passDuration = 0.3f + (players[i]->GetPosition() - playerPos).GetLength() * 0.05f; // educated guess
@@ -1150,6 +1193,13 @@ void AI_GetPass(Player *player, e_FunctionType passType,
             0.8f;  // pow() this so small differences matter more - from some
                    // point on, it just doesn't really matter that much anymore
         float angleRating = fabs((targetPos - playerPos).GetNormalized(0).GetAngle2D(inputDirection) / (1.0f * pi)) * 1.0f;
+        if (fullAutoDirection) {
+          // Touchline: a person only points. The best team-mate is near that
+          // line, at a sensible range for the kind of ball (a longer press
+          // reaches further), and has no opponent in the way.
+          distanceRating = AI_RatePersonsPass(player, passType, playerPos, targetPos, inputPower);
+          angleRating *= passType == e_FunctionType_HighPass ? 2.0f : 1.6f;
+        }
         if (distanceRating + angleRating < bestRating) {
           DO_VALIDATION;
           bestRating = distanceRating + angleRating;
@@ -1207,8 +1257,15 @@ void AI_GetPass(Player *player, e_FunctionType passType,
     DO_VALIDATION;
     float targetDistance = autoTargetRel.GetLength()   * adaptedAutoDirectionBias +
                            manualTargetRel.GetLength() * (1.0f - adaptedAutoDirectionBias);
+    if (fullAutoDirection)  // Touchline: a person's through ball goes into space
+      targetDistance = std::max(targetDistance * 1.4f, 24.0f);
     offset = Vector3(
         -player->GetTeam()->GetDynamicSide() * targetDistance * 0.2f, 0, 0);
+    // never over the goal line
+    offset.coords[0] =
+        clamp(playerPos.coords[0] + autoTargetRel.coords[0] + offset.coords[0],
+              -pitchHalfW + 5.0f, pitchHalfW - 5.0f) -
+        playerPos.coords[0] - autoTargetRel.coords[0];
     autoTargetRel += offset;
     manualTargetRel += offset;
   }
@@ -1216,6 +1273,9 @@ void AI_GetPass(Player *player, e_FunctionType passType,
   resultingTargetRel *= float(autoTargetRel.GetLength() * adaptedAutoPowerBias + manualTargetRel.GetLength() * (1.0f - adaptedAutoPowerBias));
 
   AI_GetAutoPass(passType, resultingTargetRel, resultingDirection, resultingPower);
+  // Touchline: firmer balls along the ground for people
+  if (fullAutoPower && !forcedTargetPlayer && passType != e_FunctionType_HighPass)
+    resultingPower *= IsThrowIn(player->GetTeam()->GetMatch()) ? 0.4f : 1.25f;
 }
 
 Vector3 AI_GetShotDirection(Player *player, const Vector3 &inputDirection,

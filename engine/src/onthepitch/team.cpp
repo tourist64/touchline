@@ -649,8 +649,9 @@ void Team::UpdateSwitch() {
         (designatedTeamPossessionPlayer->HasUniquePossession() ||
          match->IsInSetPiece())) {
       DO_VALIDATION;
+      // Touchline: goal kicks are the player's own to take
       if (designatedTeamPossessionPlayer->GetFormationEntry().role !=
-          e_PlayerRole_GK) {
+          e_PlayerRole_GK || match->IsInSetPiece()) {
         DO_VALIDATION;
         SelectPlayer(designatedTeamPossessionPlayer);
       }

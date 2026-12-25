@@ -28,6 +28,8 @@ struct TeamTactics {
   Properties userProperties;
 };
 
+blunted::Vector3 GetDefaultRolePosition(e_PlayerRole role);
+
 class TeamData {
 
   public:

@@ -1,6 +1,6 @@
 // Everyone and everything between the boards and the front row: stewards, photographers, substitutes, cameras.
 import * as THREE from 'three';
-import { HL, HW } from './ball.js'; import { rng } from './util.js';
+import { HL, HW } from './pitch.js'; import { rng } from './util.js';
 // One low person from a few rounded blocks, in three pieces so each can have its own colours.
 const join = (L) => { const p = [], n = [], ix = []; let o = 0; for (const g of L) { p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); for (const i of g.index.array) ix.push(i + o); o += g.attributes.position.count; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix); return g; };
 const limb = (x0, y0, z0, x1, y1, z1, r, r1 = r) => { const a = new THREE.Vector3(x0, y0, z0), b = new THREE.Vector3(x1, y1, z1), d = b.clone().sub(a), g = new THREE.CylinderGeometry(r1, r, d.length() + r * .6, 7, 1); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); const m = a.add(b).multiplyScalar(.5); return g.translate(m.x, m.y, m.z); };

@@ -55,6 +55,8 @@ enum TeamTactic {
 class TeamAIController {
 
   public:
+    // Touchline: how far up, how wide: shifts one of the numbers the side is set out by
+    void Lean(const char *name, float value) { baseTeamTactics.Set(name, value); UpdateTactics(); }
     TeamAIController(Team *team);
     virtual ~TeamAIController();
 

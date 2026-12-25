@@ -334,6 +334,14 @@ void PlayerController::_SetPieceCommand(PlayerCommandQueue &commandQueue) {
   if (match->GetBallRetainer() == player) {
     DO_VALIDATION;
     command.desiredLookAt = player->GetPosition() + inputDirection * 10.0f;
+    // Touchline: turn to where the person points; the throw can only go forward
+    if (CastPlayer()->ExternalControllerActive()) {
+      Vector3 in(0, -signSide(player->GetPosition().coords[1]), 0);
+      Vector3 to = inputDirection;
+      if (to.GetDotProduct(in) < 0.2f) to = (to * 0.5f + in).GetNormalized(in);
+      command.desiredDirection = to;
+      command.desiredLookAt = player->GetPosition() + to * 10.0f;
+    }
   } else {
     command.desiredLookAt = match->GetBall()->Predict(0).Get2D();
   }
