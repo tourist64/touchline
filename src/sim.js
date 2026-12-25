@@ -14,7 +14,8 @@ export class Player {
     this.tx = 0; this.tz = 0; this.want = 0; this.think = Math.random() * .2; this.run = null; this.mark = null; this.yellow = 0; this.off = false; this.touchT = 0; this.cool = 0; this.lookx = 0; this.goals = 0; this.pas = 0; this.q = 1;
     this.base();
   }
-  base() { const d = this.d; this.top = 6.55 + at(d.pac) * 2.75; this.jog = 4.9 + at(d.pac) * .8; this.acc = 5.2 + at(d.acc) * 5.2; this.turn = 9 + at(d.dri) * 7; }
+  base() { const d = this.d; this.top = 6.55 + at(d.pac) * 2.75; this.jog = 4.9 + at(d.pac) * .8; this.acc = 4.6 + at(d.acc) * 4.0; { const h = d.h || 1.8, a = at(d.acc); this.gait = h < 1.78 && a > .72 ? [1.1, .85] : h > 1.86 && a < .8 ? [.93, 1.4] : [1, 1.05]; } // quick off the mark, long striding, or in between
+    this.turn = 9 + at(d.dri) * 7; }
   get side() { return this.d.foot; }
   busy() { return this.act && this.act.t < this.act.lock; }
 }
@@ -78,20 +79,21 @@ export class Match {
     p.x += p.vx * dt; p.z += p.vz * dt; const vv = Math.hypot(p.vx, p.vz); this.bound(p);
     // facing
     let f = p.face; const bx = this.b.x - p.x, bz = this.b.z - p.z; if (p.aimFace !== undefined && p.aimFace !== null) f = p.aimFace; else if (p.jockey || (p.gk && !has && vv < 5)) f = Math.atan2(bx, bz); else if (vv > .9) { f = Math.atan2(p.vx, p.vz); const df = wrap(Math.atan2(bx, bz) - f); if (!has && vv < 3.4 && !p.dirx) f += df; } else if (!has) f = Math.atan2(bx, bz);
-    const lim = (vv > 5 ? 9 : 12) * dt; p.face = wrap(p.face + clamp(wrap(f - p.face), -lim, lim));
+    const lim = (vv > 5 ? 6.5 : 9) * dt; p.face = wrap(p.face + clamp(wrap(f - p.face), -lim, lim));
     const run = vv / p.top; if (this.state === 'play') { const c = (this.half ? 240 / this.half : 1) * dt; if (run > .8) p.stam -= .0125 * c * (1.55 - at(p.d.sta) * .75); else if (run < .45) p.stam += .0028 * c; p.stam -= .0010 * c; p.stam = clamp(p.stam, 0, 1); }
   }
   // Running has momentum. A body turns on an arc whose size depends on its speed; a sharp cut at pace
   // means planting a foot, shedding speed, then driving off again in the new direction.
+  // A body has mass: he has to push up to speed, brake before a sharp turn, and swing wide at pace.
   stride(p, ws, wa, has, dt) {
     let v = Math.hypot(p.vx, p.vz); const q = sk(p, 'agi', 'dri') * .5 + at(p.d.acc) * .5, st = .85 + .15 * p.stam;
-    const drive = (7.4 + 5.0 * at(p.d.acc)) * st * Math.max(.10, 1 - Math.pow(v / (p.top * 1.04), 1.7)), brake = 10.5 + 5 * q;
+    const drive = (p.gk && v < 5 ? 1.55 : 1) * (5.6 + 4.2 * at(p.d.acc)) * p.gait[0] * st * Math.max(.07, 1 - Math.pow(v / (p.top * 1.03), p.gait[1])), brake = (6.4 + 3.4 * q) * (p.gk ? 1.6 : v < 2.5 ? 1.35 : 1);
     if (wa === null) { const n = Math.max(0, v - brake * dt); if (v > 0) { p.vx *= n / v; p.vz *= n / v; } p.plant = 0; return; }
     if (v < 1.1) { // from standing he can step off anywhere
-      const n = Math.min(Math.max(v, .9) + drive * dt, Math.max(ws, .3)); p.vx = lerp(p.vx, Math.sin(wa) * n, .75); p.vz = lerp(p.vz, Math.cos(wa) * n, .75); p.plant = 0; return; }
+      const n = Math.min(Math.max(v, .7) + drive * dt, Math.max(ws, .3)); p.vx = lerp(p.vx, Math.sin(wa) * n, .75); p.vz = lerp(p.vz, Math.cos(wa) * n, .75); p.plant = 0; return; }
     let a = Math.atan2(p.vx, p.vz); const da = wrap(wa - a), off = Math.abs(da); let want = ws;
-    if (off > 1.75 && v > 2.4) { p.plant = 1; v = Math.max(1, v - (brake + 5) * dt); a += clamp(da, -2.2 * dt, 2.2 * dt); }
-    else { const grip = (has ? p.close ? 16 : 12 : 13.5) + 7 * q, om = Math.min(11, grip / Math.max(v, 1)); a += clamp(da, -om * dt, om * dt); want = ws * (1 - .42 * sst(.25, 1.75, off)); p.plant = 0; v = want > v ? Math.min(want, v + drive * dt) : Math.max(want, v - brake * dt); }
+    if (off > 1.75 && v > 2.4) { p.plant = 1; v = Math.max(1, v - (brake + 1.5) * dt); a += clamp(da, -2.2 * dt, 2.2 * dt); }
+    else { const grip = (has ? p.close ? 12.5 : 8.6 : 9.2) + 4.6 * q, om = Math.min(9, grip / Math.max(v, 1)); a += clamp(da, -om * dt, om * dt); want = ws * (1 - .6 * sst(.3, 1.6, off)); p.plant = 0; v = want > v ? Math.min(want, v + drive * dt) : Math.max(want, v - brake * dt); }
     p.vx = Math.sin(a) * v; p.vz = Math.cos(a) * v;
   }
   bound(p) { p.x = clamp(p.x, -HL - 4, HL + 4); p.z = clamp(p.z, -HW - 4, HW + 4); if (Math.abs(p.x) > HL && Math.abs(p.z) < GW + .3 && Math.abs(p.x) < HL + 2.3 && !p.gk) { p.x = Math.sign(p.x) * Math.min(Math.abs(p.x), HL + 1.5); } }
@@ -184,8 +186,9 @@ export class Match {
     if (kind === 'finesse') { v = 19.5 + pow * 6 + sho * 2; ty = .7 + pow * 1.35; er *= .78; sp = (p.act?.side ?? p.side); } else if (kind === 'low') { v = 21 + pow * 9 + sho * 3; ty = .22; er *= .9; } else if (kind === 'chip') { v = 0; ty = 1; er *= .62; } else if (kind === 'head') { v = 13 + pow * 6; ty = .5 + this.r() * 1.2; er *= 1.7; } else { v = 21 + pow * 11.5 + sho * 3.4 + (kind === 'power' ? 4.5 : 0); ty = .35 + pow * 1.75 + Math.max(0, pow - .82) * 5; }
     tz += this.r.g() * er * D * .95; ty += this.r.g() * er * D * (kind === 'low' ? .2 : .42) + Math.max(0, D - 20) * .012; let V;
     if (kind === 'chip') { V = loft(b.x, b.z, gx + Math.sign(gx) * .35, tz, .8, .9 + this.r() * .8); } else {
-      ty = Math.max(.12, ty); const S = kind === 'finesse' ? clamp(62 * sp * -Math.sign(dx) * 1, -70, 70) : this.r.g() * 6; const dd = Math.hypot(dx, tz - b.z), t = dd / (v * (1 - .0115 * dd * .5)), T = new Ball(); let ax = Math.atan2(dx, tz - b.z), vy = (ty - b.y) / t + G * t / 2; // correct for drag and curl
+      ty = Math.max(.12, kind === 'low' ? Math.min(.55, ty) : ty); const S = kind === 'finesse' ? clamp(62 * sp * -Math.sign(dx) * 1, -70, 70) : this.r.g() * 6; const dd = Math.hypot(dx, tz - b.z), t = dd / (v * (1 - .0115 * dd * .5)), T = new Ball(); let ax = Math.atan2(dx, tz - b.z), vy = (ty - b.y) / t + G * t / 2; // correct for drag and curl
       for (let i = 0; i < 5; i++) { T.set(b.x, Math.max(b.y, .16), b.z); T.vx = Math.sin(ax) * v; T.vz = Math.cos(ax) * v; T.vy = vy; T.sy = S; let n = 0; while (Math.abs(T.x - b.x) < Math.abs(dx) - .4 && n++ < 200) { const y0 = T.y; T.step(1 / 60, 1); } ax += Math.atan2(tz - T.z, dd) * Math.sign(dx) * -1 * .9; vy += (ty - T.y) / Math.max(t, .2) * .8; }
+      if (kind === 'low') vy = Math.min(vy, 2.3); // skids in rather than floating
       V = { vx: Math.sin(ax) * v, vy, vz: Math.cos(ax) * v, sy: S };
     }
     this.stats[k].shots++; this.stats[k].xg += xg; { const s = this.tally(p); s.sh++; s.xg += xg; } this.kick = null; this.launch(p, V, { shot: 1, xg, kind, D }); this.emit('shot', { p, xg, team: k, D }); this.keeperReact(1 - k); return xg;
@@ -228,12 +231,12 @@ export class Match {
     // From close in there is no time to react: he reads the shape of the kick and commits early, and is sometimes sold.
     const sold = this.r() < cl * (.95 - q * .62) && !see; p.save = { at: this.t + hit.t, z: sold ? p.z - (hit.z - p.z) * .6 : hit.z + this.r.g() * ((1.05 - q) * .5 + cl * .3), y: hit.y + this.r.g() * (1.05 - q) * .35, go: this.t + late * (1 - .72 * cl), q, id: F.id, D };
     // Over his head but dropping under the bar: turn and get back to the line.
-    if (hit.y > 2.35 && gy < GH + .1 && Math.abs(gz) < GW + .1) Object.assign(p.save, { at: this.t + t, z: gz, y: Math.min(2.3, gy + .3), back: 1, go: this.t + late * .7 });
+    if (hit.y > 2.35 && gy < GH + .1 && Math.abs(gz) < GW + .1) Object.assign(p.save, { at: this.t + t, z: gz, y: Math.min(2.3, gy + .3), back: 1, v: 2.9 + .8 * q + this.r() * 1.4, go: this.t + late * .7 });
   }
   keeperAI(p, dt) {
     const b = this.b, k = p.team, d = this.dir[k], gx = -HL * d, F = this.flight, H = this.humanOf(p); p.stance = 1; p.jockey = 0;
     if (p.save && (!F || F.id !== p.save.id)) p.save = null;
-    if (p.save) { const s = p.save, rem = s.at - this.t, dz = s.z - p.z, ad = Math.abs(dz); p.want = 0; if (this.t >= s.go && !p.act) { if (s.back && rem > .38) { p.tx = gx + d * .2; p.tz = s.z; p.want = 3.1 + .7 * s.q; return; }
+    if (p.save) { const s = p.save, rem = s.at - this.t, dz = s.z - p.z, ad = Math.abs(dz); p.want = 0; if (this.t >= s.go && !p.act) { if (s.back && rem > .38) { p.tx = gx + d * .2; p.tz = s.z; p.want = s.v; return; }
         // Three ways to deal with a shot: get the body behind it, spread himself at a close one, or dive.
         const sg = Math.sign(dz) || 1, side = sg * -Math.sin(p.face) > 0 ? -1 : 1, agile = sk(p, 'gdi', 'gk');
         if (ad < .7 && s.y < 2.45) { if (rem < .32) this.setAct(p, { type: 'catch', dur: .7, lock: .45, h: s.y, z: s.z, slow: .1 }); else { p.tx = p.x; p.tz = s.z; p.want = 3.5; } }
