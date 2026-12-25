@@ -25,7 +25,7 @@ export async function loadPack(url, onProgress) {
   const ab = base + head.animBin[0]; pack.clips = {};
   for (const [k, c] of Object.entries(head.anim.clips)) {
     const nb = head.anim.bones.length, q = new Int16Array(buf.slice(ab + c.q, ab + c.q + c.n * nb * 8)), Q = new Float32Array(q.length); for (let i = 0; i < q.length; i++) Q[i] = q[i] / 32767;
-    pack.clips[k] = { n: c.n, dur: c.dur, loop: c.loop, speed: c.speed, q: Q, h: new Float32Array(buf.slice(ab + c.h, ab + c.h + c.n * 12)) };
+    pack.clips[k] = { n: c.n, dur: c.dur, loop: c.loop, speed: c.speed, fd: c.fd || .03, touch: c.touch || 0, ball: c.ball || null, q: Q, h: new Float32Array(buf.slice(ab + c.h, ab + c.h + c.n * 12)) };
   }
   return pack;
 }
