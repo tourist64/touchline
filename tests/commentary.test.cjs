@@ -1,0 +1,17 @@
+const test = require('node:test'), assert = require('node:assert'), path = require('node:path'), fs = require('node:fs');
+const src = (f) => import('file://' + path.join(__dirname, '../src', f));
+const pack = () => { const b = fs.readFileSync(path.join(__dirname, '../site/sound.wasm')), n = b.readUInt32LE(4); return { b, base: 8 + n, clips: JSON.parse(b.subarray(8, 8 + n)).clips }; };
+const lines = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/lines.json')));
+// A stand-in for the sound card: every clip lasts 1.2 seconds and what is said is written down.
+const box = async (clips) => { const { Commentary } = await src('commentary.js'); const said = [], c = { currentTime: 0 }; const au = { c, clips, com: 1, has: (i) => !!clips[i], speak(ids) { const e = { ids, at: c.currentTime, end: c.currentTime + 1.2 * ids.length, cut: null }; said.push(e); return { then: (f) => f({ end: e.end, stop() { e.cut = c.currentTime; } }) }; } }; return { C: new Commentary(au), said, c }; };
+const play = async (seed) => { const M = await src('sim.js'), T = await src('teams.js'), P = pack(), B = await box(P.clips); const m = new M.Match({ teams: [T.TEAMS[0], T.TEAMS[1]], diff: 2, half: 180, seed }), goals = []; let n = 0; while (m.state !== 'full' && n++ < 60 * 560) { m.step(); B.c.currentTime += 1 / 60; for (const e of m.ev) { if (e.type === 'goal') goals.push(B.c.currentTime); B.C.on(e, m); } m.ev.length = 0; B.C.tick(1 / 60, m, true); if (m.state === 'half') m.secondHalf(); if (m.state === 'goal' && m.st > 8) m.st = 99; } return { ...B, m, goals }; };
+test('the sound pack holds every line, name, club and crowd sound the game asks for', async () => {
+  const { b, base, clips } = pack(), T = await src('teams.js'); for (const [k, v] of Object.entries(lines)) v.forEach((_, i) => assert.ok(clips[`${k}/${i}`], `${k}/${i}`)); for (const t of T.TEAMS) assert.ok(clips['t0/' + t.name], t.name);
+  for (const k of ['bed', 'hot', 'roar', 'roar2', 'ooh1', 'ooh2', 'groan', 'rise', 'boo', 'clap', 'away', 'song1', 'song2', 'song3', 'song4', 'pulse']) assert.ok(clips['c/' + k], k); for (const [k, [o, l]] of Object.entries(clips)) assert.ok(l > 200 && base + o + l <= b.length, k);
+  const code = fs.readFileSync(path.join(__dirname, '../src/commentary.js'), 'utf8'); for (const [, k] of code.matchAll(/(?:L|this\.line)\('(\w+)'\)/g)) assert.ok(lines[k], 'no lines for ' + k);
+});
+test('one voice at a time, goals are called at once, and there is room to breathe', async () => {
+  let goals = 0, talk = 0, time = 0; for (const seed of [5, 9]) { const { said, c, goals: G } = await play(seed); for (let i = 1; i < said.length; i++) { const p = said[i - 1]; assert.ok(said[i].at >= Math.min(p.end, p.cut ?? 1e9) - .05, 'talking over himself'); } for (const g of G) assert.ok(said.some(s => Math.abs(s.at - g) < .1 && /^(goal|own|penin)\//.test(s.ids[0])), 'goal not called'); goals += G.length; for (const s of said) talk += (s.cut ?? s.end) - s.at; time += c.currentTime; }
+  assert.ok(goals > 0); const share = talk / time; assert.ok(share > .15 && share < .75, 'talking ' + share.toFixed(2));
+});
+test('a line is not used twice running, and missing names do no harm', async () => { const { C } = await box(pack().clips); for (const k of Object.keys(lines)) { if (lines[k].length < 2) continue; let last = null; for (let i = 0; i < 40; i++) { const l = C.line(k); assert.notStrictEqual(l, last, k); last = l; } } assert.strictEqual(C.name({ d: { name: 'Nobody Known' } }), null); assert.strictEqual(C.name(null), null); });

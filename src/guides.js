@@ -23,7 +23,7 @@ export class Guides {
     this.n = 0; this.t += dt; const on = level > 0 && V.mode === 'broadcast' && (m.state === 'play' || m.state === 'set'), b = V.bp;
     if (V.mode === 'broadcast' && level > 0) this.trail(V, m, dt); else this.tr.length = 0;
     if (on) m.humans.forEach((h, i) => this.person(V, m, h, i, level, dt));
-    if (on && m.humans.length) this.flightMark(V, m, b);
+    if (on && m.humans.length) this.flightMark(V, m, b); if (V.mode === 'broadcast' && m.state === 'set' && m.humans.length) this.setMarks(V, m, dt); else this.sv = null;
     if (on) { this.calls = this.calls.filter(c => (c.t += dt) < 1.3 && !c.p.off); for (const c of this.calls) { const r = c.p.run, s = V.s[c.p.vi]; if (!r) continue; const a = .8 * Math.min(1, (1.3 - c.t) * 2.5); this.flow(s.x, s.z, s.x + r.x * 9, s.z + r.z * 9, WHITE, a, 1.5, .34); this.ring(s.x, s.z, .5, .08, WHITE, a); } }
     this.pa.needsUpdate = this.ca.needsUpdate = true; this.geo.setDrawRange(0, this.n);
   }
@@ -38,6 +38,13 @@ export class Guides {
       this.fade = Math.min(1, this.fade + dt * 7); const q = this.to; if (q && !q.off) { const u = V.s[q.vi], c = h.charge ? 1 : .7, lead = h.charge?.b === 'through' ? .9 : .15, tx = u.x + u.vx * lead, tz = u.z + u.vz * lead; this.flow(V.bp.x, V.bp.z, tx, tz, WHITE, .75 * c * this.fade); this.ring(tx, tz, .52, .13, WHITE, c * this.fade, 32, 4, this.t); }
     } else if (!has) this.to = null;
     if (has && h.charge?.b === 'shoot') { const d = m.dir[p.team], a = clamp((p.dirz || 0) * 1.25, -1, 1) * 3.24, D = Math.hypot(52.5 * d - V.bp.x, a - V.bp.z); if (D < 45) { const w = .1 + h.pow * .12; this.flow(V.bp.x, V.bp.z, 52.5 * d, a, h.pow > .85 ? HOT : k, .8, 1.5, .24 + w); } }
+  }
+  // Lining up a dead ball: the arc it will fly on, where it comes down, and which way it will be hit.
+  setMarks(V, m, dt) {
+    const s = m.sp, h = m.humans.find(h => h.team === s.team && h.ctrl === s.p); if (!h || !s.ready) { this.sv = null; return; } if ((this.st = (this.st || 0) - dt) <= 0) { this.st = .05; this.sv = m.setPreview(h); }
+    const q = this.sv, k = TINT[m.humans.indexOf(h)] || WHITE, hot = q?.shut ? FOE : h.pow > .86 ? HOT : WHITE, cp = V.cam.position; if (s.kind === 'throw' || s.kind === 'goalkick' || !q && s.kind === 'free') { const a = s.aimA ?? s.ang; this.flow(m.b.x, m.b.z, m.b.x + Math.sin(a) * 9, m.b.z + Math.cos(a) * 9, k, .7, 1.5, .3); } if (!q) return;
+    for (let i = 1; i < q.pts.length; i++) { const A = q.pts[i - 1], B = q.pts[i], dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], ex = cp.x - A[0], ey = cp.y - A[1], ez = cp.z - A[2]; let x = dy * ez - dz * ey, y = dz * ex - dx * ez, z = dx * ey - dy * ex; const l = Math.hypot(x, y, z) || 1, w = (.035 + Math.hypot(ex, ey, ez) * .0016) / l, u = i / q.pts.length, a = .85 * (1 - u * (q.land ? .5 : .95)), e = .62; x *= w; y *= w; z *= w; this.quad([A[0] + x, A[1] + y, A[2] + z], [A[0] - x, A[1] - y, A[2] - z], [A[0] + dx * e + x, A[1] + dy * e + y, A[2] + dz * e + z], [A[0] + dx * e - x, A[1] + dy * e - y, A[2] + dz * e - z], hot, a); }
+    if (q.land) { const [x, z] = q.land, p = .5 + .5 * Math.sin(this.t * 5); const f = V.close ? 1.7 : 1; this.ring(x, z, .5 * f, .13 * f, k, .95); this.ring(x, z, (1.15 + p * .25) * f, .08 * f, k, .6, 36, 4, this.t); this.ring(x, z, 0, .16 * f, k, .95, 14); }
   }
   flightMark(V, m, b) { // where the ball is going, and where to meet it
     const F = m.flight; if (!F || m.owner || m.state !== 'play') return; const me = m.humans.some(h => h.team === F.team), left = F.at - m.t, r = m.recv, k = me ? WHITE : FOE;

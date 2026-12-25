@@ -18,6 +18,9 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 - **Cup**, **Training** (finishing, one on one, four against three, free kicks, penalties, corners), **Two players** (against each other or on the same side) and computer against computer.
 - **Clubs and squads**: change any line-up, formation, player or kit, or create a club with any players.
 - **Import squads** (under More): load a CSV or JSON player list from your own computer. One row per player with at least `name`, `club`, `position` and `rating`; detailed attributes are used when present. The file is read in the browser and never uploaded. No real clubs or players ship with the game.
+- **Set pieces**: corner and free-kick routines (far post, near post, penalty spot, crowd the keeper, edge of the box, short), an aiming marker, curled, dipping and knuckling free kicks over a wall that jumps, run-ups, markers and quick throw-ins. The controls for each one show on screen.
+- **Style of play** (pause menu): balanced, possession, direct, wings or counter. Computer sides pick one that suits their squad and change their approach with the score and the clock.
+- **Commentary and crowd**: a commentator and an analyst who follow the match and name the players, and a home crowd that sings, groans, whistles and roars. Each has its own volume in Settings.
 - **On-pitch guides** (Settings: Off, Simple, Full): who you control and where the stick points, who a pass would reach, where a high ball lands, runs you call, and a ball trail.
 - **Seven cameras** (Settings, or T during a match): TV, Wide, Close, High, Tactical, End to end and Player, with height and zoom. Grounds come in three sizes, by how strong the home club is.
 
@@ -25,13 +28,13 @@ The full list of controls is under More, then Controls. Keyboard, gamepad and to
 
 ## Where things are
 
-- `src/sim.js`, `src/ball.js`: the match itself, no graphics, 60 steps a second.
-- `src/scene.js`, `src/human.js`, `src/anim.js`, `src/view.js`, `src/guides.js`: stadium, players, movement, cameras and replays.
+- `src/sim.js`: the match itself, no graphics, 60 steps a second. `src/ball.js`: flight, spin and bounce. `src/contact.js`: bodies and the ball meeting. `src/setpieces.js`: every restart. `src/tactics.js`: styles of play and runs.
+- `src/scene.js`, `src/human.js`, `src/anim.js`, `src/moves.js`, `src/view.js`, `src/guides.js`: stadium, players, movement, cameras and replays.
 - `src/teams.js`, `src/squads.js`, `src/db.js`, `src/store.js`: clubs and formations, the squad importer, and saving in the browser.
 - `src/career.js`: career mode, no graphics. `src/screens.js`: every menu outside a match.
-- `src/ui.js`, `src/input.js`, `src/audio.js`, `src/main.js`: menu parts, controls, sound, game flow.
-- `site/`: what gets hosted. `npm run build` writes `site/touchline.js`. `site/players.wasm` is a data pack of player models and movement, not code; the extension is only there so every host serves it.
-- `tools/simtest.mjs 10 2` plays ten computer matches and prints averages, `tools/humantest.mjs 6 1` puts a scripted person on the controls, `tools/keepertest.mjs` measures save rates from different spots, `tools/feel.mjs` measures acceleration, turning and ball control. The other tools build `players.wasm` from source data kept in a work folder (`TL_WORK`), which is not in this repository.
+- `src/ui.js`, `src/input.js`, `src/audio.js`, `src/commentary.js`, `src/main.js`: menu parts, controls, sound, what the commentators say, game flow.
+- `site/`: what gets hosted. `npm run build` writes `site/touchline.js`. `site/players.wasm` is a data pack of player models and movement, not code; the extension is only there so every host serves it. `site/sound.wasm` is the same kind of pack for voices and crowd; the game starts without waiting for it.
+- `tools/simtest.mjs 10 2` plays ten computer matches and prints averages, `tools/humantest.mjs 6 1` puts a scripted person on the controls, `tools/keepertest.mjs` measures save rates from different spots, `tools/feel.mjs` measures acceleration, turning and ball control. `tools/settest.mjs 200 corner` plays one kind of set piece many times. `tools/lines.json` holds the commentary script; `tools/voices.py`, `tools/crowd.py` and `tools/soundpack.mjs` turn it into `sound.wasm`. `tools/moves.mjs` converts the GameplayFootball movements. The other tools build `players.wasm` from source data kept in a work folder (`TL_WORK`), which is not in this repository.
 
 ## Hosting
 
@@ -39,4 +42,4 @@ The full list of controls is under More, then Controls. Keyboard, gamepad and to
 
 ## Credits
 
-three.js (MIT). Barlow Condensed (SIL Open Font License). Body shapes from MakeHuman (CC0). Movement from the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
+three.js (MIT). Barlow Condensed (SIL Open Font License). Body shapes from MakeHuman (CC0). Movement from the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Football movements (kicks, tackles, saves, falls) adapted from GameplayFootball by Bastiaan Konings Schuiling (public domain), the engine behind Google Research Football. Commentary spoken by the Kokoro voice model (Apache 2.0) through sherpa-onnx (Apache 2.0). The crowd is synthesised.

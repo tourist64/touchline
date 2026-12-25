@@ -1,8 +1,9 @@
 // Skeletal animation: motion captured clips blended by movement, with hand authored kicks,
 // tackles and saves on top. Poses are local quaternions; the result is world skin matrices.
+import { choose, clipTime, prepare, lowAt, bump } from './moves.js';
 const NB = 21, IX = {}; let PAR, REST, OFF, CL;
-export function initAnim(pack) { PAR = pack.rig.parent; REST = pack.rig.pos; CL = pack.clips; pack.rig.bones.forEach((b, i) => IX[b] = i); OFF = REST.map((p, i) => PAR[i] < 0 ? [0, 0, 0] : [p[0] - REST[PAR[i]][0], p[1] - REST[PAR[i]][1], p[2] - REST[PAR[i]][2]]); }
-export const bones = IX;
+export function initAnim(pack) { PAR = pack.rig.parent; REST = pack.rig.pos; CL = pack.clips; pack.rig.bones.forEach((b, i) => IX[b] = i); OFF = REST.map((p, i) => PAR[i] < 0 ? [0, 0, 0] : [p[0] - REST[PAR[i]][0], p[1] - REST[PAR[i]][1], p[2] - REST[PAR[i]][2]]); setup(); }
+export const bones = IX; export const clips = () => CL;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, sst = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export class Pose {
   constructor() { this.q = new Float32Array(NB * 4); this.h = new Float32Array(3); this.clear(); }
@@ -49,6 +50,24 @@ const reachTo = (P, g, T) => {
   const f = sub(L.foot, L.hip), t = sub(T, L.hip), lf = len(f), lt = len(t) || 1; let q = [(f[1] * t[2] - f[2] * t[1]) / lf / lt, (f[2] * t[0] - f[0] * t[2]) / lf / lt, (f[0] * t[1] - f[1] * t[0]) / lf / lt, 1 + (f[0] * t[0] + f[1] * t[1] + f[2] * t[2]) / lf / lt]; const l = Math.hypot(...q) || 1; q = q.map(x => x / l);
   putq(P, 'thigh' + g, qm(qc(L.qh), qm(q, L.qt))); L = leg(P, g); putq(P, 'foot' + g, qm(qc(L.qs), qf));
 };
+// Arms measured from hanging straight down, whatever way the body was modelled standing.
+const AL = {}; const turn = (a, b) => { const l = len(a) * len(b), q = [(a[1] * b[2] - a[2] * b[1]) / l, (a[2] * b[0] - a[0] * b[2]) / l, (a[0] * b[1] - a[1] * b[0]) / l, 1 + (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / l], m = Math.hypot(...q) || 1; return q.map(x => x / m); };
+const blendq = (P, b, e, w) => { const q = getq(P, b), s = (q[0] * e[0] + q[1] * e[1] + q[2] * e[2] + q[3] * e[3]) < 0 ? -w : w; putq(P, b, q.map((x, j) => x * (1 - w) + e[j] * s)); };
+const arm = (P, g, pitch, out, twist, elbow, w = 1) => { const m = g === 'L' ? 1 : -1, u = eul(pitch, m * twist, m * out); blendq(P, 'clav' + g, [0, 0, 0, 1], w); blendq(P, 'uarm' + g, qm(u, AL['uarm' + g]), w); blendq(P, 'farm' + g, qm(qc(AL['uarm' + g]), qm(eul(elbow, 0, 0), AL['farm' + g])), w); blendq(P, 'hand' + g, [0, 0, 0, 1], w * .7); };
+const SWP = []; function setup() {
+  for (const g of ['L', 'R']) { AL['uarm' + g] = turn(OFF[IX['farm' + g]], [0, -1, 0]); AL['farm' + g] = turn(OFF[IX['hand' + g]], [0, -1, 0]); }
+  for (const b in IX) SWP[IX[b]] = b.length > 1 && /[LR]$/.test(b) ? IX[b.slice(0, -1) + (b.endsWith('L') ? 'R' : 'L')] : IX[b];
+  prepare(CL, (c) => { const o = new Float32Array(c.n), T = new Pose(); for (let f = 0; f < c.n; f++) { T.clear(); T.add(c, f, 1); T.norm(); o[f] = Math.min(leg(T, 'L').foot[1], leg(T, 'R').foot[1]) - REST[IX.footL][1]; } return o; });
+}
+const flip = (P) => { const q = P.q, o = flip.o = flip.o || new Float32Array(NB * 4); o.set(q); P.h[0] *= -1; for (let i = 0; i < NB; i++) { const a = i * 4, b = SWP[i] * 4; q[a] = o[b]; q[a + 1] = -o[b + 1]; q[a + 2] = -o[b + 2]; q[a + 3] = o[b + 3]; } };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], axq = (a, t) => { const l = len(a) || 1, s = Math.sin(t / 2) / l; return [a[0] * s, a[1] * s, a[2] * s, Math.cos(t / 2)]; };
+// Lead a hand to a spot (body space): bend at the elbow until the distance is right, then swing the arm.
+const handTo = (P, g, T, w, most = .6) => {
+  if (w < .01) return; const chain = () => { let q = getq(P, 'hips'), p = [P.h[0], P.h[1], P.h[2]]; for (const b of ['spine', 'chest', 'clav' + g]) { p = add(p, qv(q, OFF[IX[b]])); q = qm(q, getq(P, b)); } const sh = add(p, qv(q, OFF[IX['uarm' + g]])), qu = qm(q, getq(P, 'uarm' + g)), el = add(sh, qv(qu, OFF[IX['farm' + g]])), qf = qm(qu, getq(P, 'farm' + g)), ha = add(el, qv(qf, OFF[IX['hand' + g]])); return { qc: q, sh, qu, el, qf, ha }; };
+  let c = chain(), dv = sub(T, c.ha); const dl = len(dv); if (dl > most) dv = dv.map(x => x * most / dl); const G = add(c.ha, dv.map(x => x * w)), a = len(OFF[IX['farm' + g]]), b = len(OFF[IX['hand' + g]]);
+  const d = clamp(len(sub(G, c.sh)), .15, (a + b) * .99), u = sub(c.el, c.sh), v = sub(c.ha, c.el), now = Math.acos(clamp((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (a * b), -1, 1)), want = Math.acos(clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1)); let ax = cross(u, v); if (len(ax) < 1e-3) ax = qv(c.qu, [-1, 0, 0]);
+  putq(P, 'farm' + g, qm(qc(c.qu), qm(axq(ax, want - now), c.qf))); c = chain(); putq(P, 'uarm' + g, qm(qc(c.qc), qm(turn(sub(c.ha, c.sh), sub(G, c.sh)), c.qu)));
+};
 export class Animator {
   constructor(seed) { this.ph = seed % 1; this.idle = seed * 97 % 90; this.P = new Pose(); this.w = {}; this.lx = 0; this.lz = 0; this.vf = 0; this.vs = 0; this.look = [0, 0]; this.act = 0; this.seed = seed; if (!upMask) { upMask = new Float32Array(NB); armMask = new Float32Array(NB); for (const b of ['spine', 'chest', 'neck', 'head', 'clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) upMask[IX[b]] = 1; for (const b of ['clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) armMask[IX[b]] = 1; } }
   // s: {x,y,z,face,vx,vz,stance,action:{type,t,dur,side,...},lookX,lookZ,scale,tired}
@@ -64,18 +83,33 @@ export class Animator {
     P.clear(); const idl = 1 - mv, stn = clamp(s.stance || 0, 0, 1); const pp = (c) => { const L = c.n - 1, t = this.idle % (2 * L); return t > L ? 2 * L - t : t; };
     P.add(CL.idle, pp(CL.idle), idl * (1 - stn)); P.add(CL.stance, pp(CL.stance), idl * stn); for (const q in W) P.add(CL[q], this.ph * CL[q].n, W[q] * mv); P.norm(); { const a = .10 * idl * (1 - stn) - .04; P.rot('uarmL', 0, 0, -a); P.rot('uarmR', 0, 0, a); P.rot('clavL', 0, 0, -.13); P.rot('clavR', 0, 0, .13); }
     { // Arms: hang loose when standing, and drive against the legs when running (the clips keep both hands in front).
-      const st = idl * (1 - stn) * .85, br = Math.sin(this.idle * .05) * .03; if (st > .01) for (const [q, g] of [['L', 1], ['R', -1]]) { P.set('uarm' + q, .06 + br * g, 0, g * .16, st); P.set('farm' + q, .3 - br, 0, 0, st); }
-      const dr = sst(3.2, 7.5, F) * .85; if (dr > .01) { const q = P.q, th = (b) => { const k = IX[b] * 4; return clamp(2 * Math.atan2(q[k], q[k + 3]), -1.6, 1.2); }, d = clamp((th('thighL') - th('thighR')) * .62, -.95, .95); for (const [b, g] of [['L', 1], ['R', -1]]) { const w = -d * g; P.set('uarm' + b, .3 + w * 1.1, 0, g * .2, dr); P.set('farm' + b, -1.0 + w * .3, 0, g * -.12, dr); } } }
+      const st = idl * (1 - stn) * .9, br = Math.sin(this.idle * .05) * .03, e = this.seed % .1; if (st > .01) { arm(P, 'L', .05 + br, .13 + e, .1, -.28 - e - br, st); arm(P, 'R', .05 - br, .13 + e, .1, -.28 - e + br, st); }
+      const dr = sst(2.6, 6.5, F) * .9; if (dr > .01) { const q = P.q, th = (b) => { const k = IX[b] * 4; return clamp(2 * Math.atan2(q[k], q[k + 3]), -1.6, 1.2); }, d = clamp((th('thighL') - th('thighR')) * .62, -.95, .95), pw = .55 + .45 * sst(4, 8, F); for (const [b, g] of [['L', 1], ['R', -1]]) { const w = -d * g * pw; arm(P, b, .22 + w * 1.05, .14 + Math.max(0, w) * .12, -.12 - Math.max(0, -w) * .35, -1.35 + w * .45, dr); } P.rot('chest', 0, d * .16 * dr, 0); P.rot('hips', 0, -d * .07 * dr, 0); } }
     // weight and balance: lean into acceleration and turns
     const tl = clamp(as * .026 * mv, -.36, .36), tf = clamp(af * .026, -.24, .26) + (sp > 5 ? .05 : 0); this.lz += (tl - this.lz) * k * .42; this.lx += (tf - this.lx) * k * .42; P.rot('hips', this.lx * .7, 0, -this.lz); P.rot('chest', this.lx * .4, 0, this.lz * .45);
     if (s.jockey) { const j = s.jockey; P.rot('uarmL', 0, 0, .25 * j); P.rot('uarmR', 0, 0, -.25 * j); P.h[1] -= .06 * j; P.rot('thighL', -.28 * j, 0, .06 * j); P.rot('thighR', -.28 * j, 0, -.06 * j); P.rot('shinL', .5 * j, 0, 0); P.rot('shinR', .5 * j, 0, 0); P.rot('spine', .16 * j, 0, 0); }
     if (s.shield) { P.rot('uarmL', 0, 0, .5 * s.shield); P.rot('uarmR', 0, 0, -.5 * s.shield); P.h[1] -= .05 * s.shield; }
     if (s.tired > .5 && sp < .6) { const q = (s.tired - .5) * 2; P.rot('spine', .35 * q, 0, 0); P.rot('chest', .2 * q, 0, 0); }
     if (s.hold) handsAt(P, 1.12, s.hold);
-    this.action(P, s, dt);
-    this.plant(P, s, dt);
+    if (!this.layers(P, s, dt)) this.action(P, s, dt);
+    this.plant(P, s, dt); this.meet(P, s);
     // eyes on the ball
     if (s.lookX !== undefined && !(s.action && s.action.noLook)) { const dx = s.lookX - s.x, dz = s.lookZ - s.z; let y = Math.atan2(dx, dz) - s.face; while (y > Math.PI) y -= 2 * Math.PI; while (y < -Math.PI) y += 2 * Math.PI; const d = Math.hypot(dx, dz); const ty = Math.abs(y) > 2.2 ? 0 : clamp(y, -1.15, 1.15), tp = d < 6 ? clamp((6 - d) * .09, 0, .42) - clamp((s.lookY || 0) * .24, 0, .6) : -clamp((s.lookY || 0) * .025, 0, .4); this.look[0] += (ty - this.look[0]) * k * .5; this.look[1] += (tp - this.look[1]) * k * .5; P.rot('neck', this.look[1] * .4, this.look[0] * .4, 0); P.rot('head', this.look[1] * .6, this.look[0] * .45, 0); P.rot('chest', 0, this.look[0] * .15, 0); }
+  }
+  // Filmed-style movements are laid over the running, and fade out over whatever comes next.
+  layers(P, s, dt) {
+    const A = s.action; if (A !== this.ref) { if (this.lay && this.lay.w > .02) this.old = this.lay; this.lay = null; this.ref = A; if (A) { const l = choose(A, s, CL, this.seed % 1); if (l) { l.w = 0; l.A = A; l.t = A.t; this.lay = l; } } }
+    const put = (l, w) => { const A = l.A, c = l.c; let ct = Math.min(clipTime(l, l.t, A), c.dur); P2.clear(); P2.add(c, ct / c.fd, 1); let h = 0; if (l.drop) h = -Math.max(0, lowAt(c, ct)); if (l.up) { const g = sst(A.dur - l.up.dur - .22, A.dur - l.up.dur + .04, l.t); if (g > 0) { P2.norm(); const P3 = this.P3 = this.P3 || new Pose(); P3.clear(); P3.add(l.up, clamp((l.t - (A.dur - l.up.dur)) / l.up.fd, 0, l.up.n - 1), 1); P3.norm(); P2.mix(P3, g); } }
+      P2.norm(); if (l.m) flip(P2); if (l.lift) h += clamp((A.h || 1) - (c.ball ? c.ball[1] : 1), -.25, .5) * bump(l.t, l.k, .25, .3) - (l === this.lay ? (s.y || 0) / (s.scale || 1) : 0); P2.h[1] += h; P.mix(P2, w); };
+    const O = this.old; if (O) { O.t += dt; O.w -= dt / .2; if (O.w <= .01) this.old = null; else if (!this.lay || this.lay.w < 1) put(O, sst(0, 1, O.w)); }
+    const l = this.lay; if (!l) return false; l.t = A.t; const kick = !l.up && A.type !== 'fall', end = l.k + (l.c.dur - l.c.touch) / .95; l.w = Math.min(sst(0, Math.min(.12, Math.max(.05, l.k)), A.t), kick ? 1 - sst(end - .2, end, A.t) : 1 - sst(A.dur - .14, A.dur + .06, A.t)); if (l.w > .001) put(l, l.w); return true;
+  }
+  // The last few centimetres: boot to ball, glove to ball.
+  meet(P, s) {
+    const l = this.lay, A = s.action; if (!l || !A || s.lookX === undefined) return; const sc = s.scale || 1, c = Math.cos(s.face), n = Math.sin(s.face), dx = s.lookX - s.x, dz = s.lookZ - s.z, T = [(c * dx - n * dz) / sc, ((s.lookY || 0) - (s.y || 0)) / sc, (n * dx + c * dz) / sc], t = A.t;
+    if (KICKS[A.type] && A.type !== 'touch' || A.type === 'touch' && (A.hb || 0) < .6) { const g = A.side < 0 ? 'L' : 'R', w = t <= l.k + .02 ? sst(l.k - .11, l.k, t) : 1 - sst(l.k + .02, l.k + .12, t); if (t <= l.k + .001 || !l.T) l.T = T; if (w < .02 || l.T[1] > 1.3) return; const f = leg(P, g).foot, e = sub([l.T[0], Math.max(.09, l.T[1] - .02), l.T[2] - .17], f), d = len(e); if (d < .75) { const k = w * Math.min(1, .42 / Math.max(d, .01)); reachTo(P, g, [f[0] + e[0] * k, Math.max(.075, f[1] + e[1] * k), f[2] + e[2] * k]); } }
+    else if (['dive', 'catch', 'tip'].includes(A.type) && !A.saved && len(T) < 2.8) { const w = sst(l.k - .16, l.k, t) * (1 - sst(l.k + .1, l.k + .3, t)); for (const [g, m] of [['L', 1], ['R', -1]]) handTo(P, g, [T[0] + m * .09, T[1], T[2] - .06], w, .5); }
+    else if (A.held) { const w = sst(0, .1, t - (A.at || l.k)) * (1 - sst(A.dur - .25, A.dur, t)); const hp = leg(P, 'L').qh, o = add([P.h[0], P.h[1], P.h[2]], qv(hp, [0, .3, .3])); for (const [g, m] of [['L', 1], ['R', -1]]) handTo(P, g, add(o, qv(hp, [m * .1, 0, 0])), w, 1.2); }
   }
   // A boot that is on the grass stays where it came down until it leaves again. The clips alone let it
   // slide at anything other than the speed they were filmed at, which reads as skating.
