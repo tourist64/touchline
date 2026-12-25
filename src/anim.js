@@ -106,6 +106,11 @@ export class Animator {
   }
   // The last few centimetres: boot to ball, glove to ball.
   meet(P, s) {
+    // On the run: the nearer boot goes to the ball as each touch is due, and follows it a little way.
+    if (s.tc !== undefined && !(s.action && s.action.type !== 'touch' && s.action.type !== 'stumble') && s.lookX !== undefined) {
+      const sc = s.scale || 1, c = Math.cos(s.face), n = Math.sin(s.face), dx = s.lookX - s.x, dz = s.lookZ - s.z, T = [(c * dx - n * dz) / sc, Math.max(.09, (s.lookY || .11) / sc), (n * dx + c * dz) / sc - .16], w = Math.max(sst(.11, 0, (s.tT || .3) - s.tc), 1 - sst(.02, .13, s.tc)); if (w < .02) this.tapF = null;
+      else { const a = leg(P, 'L').foot, b = leg(P, 'R').foot, g = this.tapF = this.tapF || (len(sub(T, a)) - (a[1] - b[1]) * .5 < len(sub(T, b)) ? 'L' : 'R'), f = g === 'L' ? a : b, e = sub(T, f), d = len(e); if (d < .8) { const k = w * Math.min(1, .3 / Math.max(d, .01)); reachTo(P, g, [f[0] + e[0] * k, Math.max(.075, f[1] + e[1] * k), f[2] + e[2] * k]); } }
+    }
     const l = this.lay, A = s.action; if (!l || !A || s.lookX === undefined) return; const sc = s.scale || 1, c = Math.cos(s.face), n = Math.sin(s.face), dx = s.lookX - s.x, dz = s.lookZ - s.z, T = [(c * dx - n * dz) / sc, ((s.lookY || 0) - (s.y || 0)) / sc, (n * dx + c * dz) / sc], t = A.t;
     if (KICKS[A.type] && A.type !== 'touch' || A.type === 'touch' && (A.hb || 0) < .6) { const g = A.side < 0 ? 'L' : 'R', w = t <= l.k + .02 ? sst(l.k - .11, l.k, t) : 1 - sst(l.k + .02, l.k + .12, t); if (t <= l.k + .001 || !l.T) l.T = T; if (w < .02 || l.T[1] > 1.3) return; const f = leg(P, g).foot, e = sub([l.T[0], Math.max(.09, l.T[1] - .02), l.T[2] - .17], f), d = len(e); if (d < .75) { const k = w * Math.min(1, .42 / Math.max(d, .01)); reachTo(P, g, [f[0] + e[0] * k, Math.max(.075, f[1] + e[1] * k), f[2] + e[2] * k]); } }
     else if (['dive', 'catch', 'tip'].includes(A.type) && !A.saved && len(T) < 2.8) { const w = sst(l.k - .16, l.k, t) * (1 - sst(l.k + .1, l.k + .3, t)); for (const [g, m] of [['L', 1], ['R', -1]]) handTo(P, g, [T[0] + m * .09, T[1], T[2] - .06], w, .5); }

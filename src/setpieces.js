@@ -84,8 +84,8 @@ export const SetPieces = {
       let x = q[0], z = q[1]; const m = s.marks?.get(p); if (this.state === 'set' && m && s.cross) { const gx = -HL * this.dir[p.team], gd = Math.hypot(gx - m.x, m.z) || 1; x = m.x + (gx - m.x) / gd * .85; z = m.z - m.z / gd * .85; }
       else if (this.state === 'set' && s.kind === 'corner' && p.team === k && s.box?.includes(p) && !p.sr) { x += Math.sin(t * 1.3 + p.i * 2.1) * .7; z += Math.cos(t * 1.1 + p.i * 1.7) * .8; } // never still in the box
       else if (this.state === 'set' && s.show?.includes(p)) { const w = Math.floor(t / 1.25 + p.i * .37), a = (w * 2.4 + p.i) % 6.28; x += Math.sin(a) * 2.6; z += Math.cos(a) * 1.8; }
-      if (p.team !== k && !p.wall && !p.gk && s.kind !== 'throw') { const ox = x - s.x, oz = z - s.z, r = Math.hypot(ox, oz) || 1; if (r < CLEAR + .1) { x = s.x + ox / r * (CLEAR + .1); z = s.z + oz / r * (CLEAR + .1); } }
-      p.tx = clamp(x, -HL + .3, HL - .1); p.tz = clamp(z, -HW + .2, HW - .2); const D = Math.hypot(p.tx - p.x, p.tz - p.z); if (p === s.p && s.from) { p.tx = s.from[0]; p.tz = s.from[1]; p.want = clamp(Math.hypot(p.tx - p.x, p.tz - p.z) * 1.6, 1.4, 5.6); } else if (p.sr && this.state === 'set' || m && m.sr) p.want = p.top * .95; else p.want = p.wall ? 2.4 : D > 14 ? 5.2 : D > 6 ? 3.6 : m && s.cross ? 3.2 : 1.9;
+      if (p.team !== k && !p.wall && !p.gk && s.kind !== 'throw') { const ox = x - s.x, oz = z - s.z, r = Math.hypot(ox, oz) || 1; if (r < CLEAR + .35) { x = s.x + ox / r * (CLEAR + .35); z = s.z + oz / r * (CLEAR + .35); } }
+      p.tx = clamp(x, -HL + .3, HL - .1); p.tz = clamp(z, -HW + .2, HW - .2); const D = Math.hypot(p.tx - p.x, p.tz - p.z); if (p === s.p && s.from) { p.tx = s.from[0]; p.tz = s.from[1]; p.want = clamp(Math.hypot(p.tx - p.x, p.tz - p.z) * 1.6, 1.4, 5.6); } else if (p.sr && this.state === 'set' || m && m.sr) p.want = p.top * .95; else p.want = p.wall ? 2.4 : p.team !== k && Math.hypot(p.x - s.x, p.z - s.z) < CLEAR + .2 && s.kind !== 'throw' ? 4.4 : D > 14 ? 5.2 : D > 6 ? 3.6 : m && s.cross ? 3.2 : 1.9;
     }
   },
   // --- the taker -------------------------------------------------------------------------------------
@@ -160,7 +160,14 @@ export const SetPieces = {
       if (s.kind === 'pen') s.ax = clamp(s.ax + I.z * 2.7 * dt, -1.12, 1.12); else if (s.direct && !(I.held.lob || I.held.pass)) { s.ax = clamp(s.ax + I.z * 1.5 * dt, -1.45, 1.45); s.ay = clamp(s.ay + I.x * d * 1.9 * dt, .2, 2.9); } if (s.cross && (!s.direct || I.held.lob)) { s.mx = d * clamp((s.mx + I.x * 13 * dt) * d, HL - 24, HL - 1.5); s.mz = clamp(s.mz + I.z * 13 * dt, -18, 18); } if (!s.cross && s.kind !== 'pen' && dir) s.aimA = Math.atan2(dir[0], dir[1]); }
     else if (I.z && !gone) { if (s.kind === 'pen') s.ax = clamp(s.ax + I.z * 2.7 * dt, -1.12, 1.12); else if (s.direct) s.ax = clamp(s.ax + I.z * 1.5 * dt, -1.45, 1.45); if (s.cross && (!s.direct || I.held.lob)) s.mz = clamp(s.mz + I.z * 13 * dt, -18, 18); if (!s.cross && s.kind !== 'pen' && dir) s.aimA = Math.atan2(dir[0], dir[1]); }
     if (P.switch && !s.taken) { if (s.direct) { s.style = SK[(SK.indexOf(s.style) + 1) % SK.length]; this.emit('routine', { team: k, name: STYLES[s.style] }); } else if (s.kind === 'corner') this.route(RK[(RK.indexOf(s.routine) + 1) % RK.length]); }
+    if (P.skill && !s.taken && s.kind !== 'kickoff' && s.kind !== 'goalkick' && !this.so) this.nextTaker(h, s);
     if (fire && !s.taken) { const kind = fire.b === 'shoot' ? 'shot' : fire.b === 'pass' || fire.b === 'through' ? 'pass' : 'lob'; if (s.kind === 'corner' && s.routine === 'short' && kind !== 'pass') this.route('spot', 1); this.takeSet({ kind, dir: s.cross && kind === 'pass' && s.routine === 'short' ? null : dir, cursor: 1, pow: clamp(fire.t / .55, .05, 1), fin: fire.fin, low: fire.low }); }
+  },
+  // Somebody else can take it: the button goes round everyone fit to.
+  nextTaker(h, s) {
+    const A = this.mates(s.team).filter(p => !p.off && !p.gk && !s.wall.includes(p)), key = s.kind === 'pen' ? (p) => sk(p, 'pen', 'sho') : s.direct ? (p) => sk(p, 'fka', 'sho') * 1.3 + sk(p, 'cur', 'pas') : s.kind === 'throw' ? (p) => at(p.d.phy) - Math.hypot(p.x - s.x, p.z - s.z) * .02 : (p) => sk(p, 'cro', 'pas') + at(p.d.pas) * .5, L = this.best11k(A, key).slice(0, 5), old = s.p, q = L[(L.indexOf(old) + 1) % L.length]; if (!q || q === old) return;
+    const o = s.spots.get(q) || [q.x, q.z], f = s.spots.get(old) || s.from; for (const A of ['box', 'show']) if (s[A]) s[A] = s[A].map(p => p === q ? old : p); for (const r of s.runs) if (r.p === q) r.p = old; if (s.short === q) s.short = old; if (s.edge === q) s.edge = old; for (const [m, t] of s.marks) if (t === q) s.marks.set(m, old);
+    s.spots.set(old, o); s.spots.set(q, f); [old.x, old.z, q.x, q.z] = [q.x, q.z, old.x, old.z]; [old.face, q.face] = [q.face, old.face]; for (const p of [old, q]) { p.vx = p.vz = 0; p.act = null; p.px = p.x; p.pz = p.z; delete p.dirx; delete p.dirz; } s.p = q; this.ctrlSet(s.team, q); h.ctrl = q; this.emit('routine', { team: s.team, name: q.d.name + ' to take it' });
   },
   // What the person is about to do, for the marks on the grass and in the air.
   setPreview(h) {

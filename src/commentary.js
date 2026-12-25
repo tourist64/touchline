@@ -2,6 +2,9 @@
 // an analyst between times. Something big cuts off something small; nothing is repeated until its category
 // has been used up; and they know when to say nothing.
 const R = Math.random;
+import LINES from '../tools/lines.json' with { type: 'json' };
+// The words behind each recording, for subtitles.
+const words = (ids) => ids.map(i => { const [k, n] = i.split('/'); return /^[nt]\d$/.test(k) ? n : LINES[k]?.[n] || ''; }).filter(Boolean).join(' ').replace(/ ([,.!?])/g, '$1');
 export class Commentary {
   constructor(au) { this.au = au; this.deck = {}; this.t = 0; this.reset(); }
   reset() { this.cur?.p?.stop?.(); this.cur = null; this.q = null; this.said = -9; this.cool = {}; this.who = null; this.tok = (this.tok || 0) + 1; this.an = 9; this.pen = 0; this.last = ''; }
@@ -13,7 +16,7 @@ export class Commentary {
   // pri: 1 idle talk .. 10 a goal. wait: how long it may queue behind what is being said. after: a pause first.
   say(ids, pri, o = {}) {
     ids = [].concat(ids).filter(Boolean); if (!ids.length || !this.au.c || !this.au.clips || !this.au.com) return false; const c = this.cur, busy = c && this.t < c.end; if (busy && pri <= c.pri || o.after) { if (o.wait && (!this.q || pri >= this.q.pri)) this.q = { ids, pri, o: { ...o, after: 0 }, from: this.t + (o.after || 0), by: this.t + (o.after || 0) + o.wait }; return !!o.wait; }
-    if (busy) c.p?.stop(); const tok = ++this.tok, me = this.cur = { pri, end: this.t + 1.2, p: null }; this.said = this.t; this.au.speak(ids, o.gap).then(p => { if (!p) { me.end = 0; return; } if (tok !== this.tok) { p.stop(); return; } me.p = p; me.end = this.t + p.end - this.au.c.currentTime; this.said = me.end; if (o.then) this.q = { ...o.then, from: me.end + (o.then.gap ?? .5), by: me.end + 6 }; }); return true;
+    if (busy) c.p?.stop(); const tok = ++this.tok, me = this.cur = { pri, end: this.t + 1.2, p: null }; this.said = this.t; this.au.speak(ids, o.gap).then(p => { if (!p) { me.end = 0; return; } if (tok !== this.tok) { p.stop(); return; } me.p = p; me.end = this.t + p.end - this.au.c.currentTime; if (this.onLine) this.onLine(words(ids), me.end - this.t); this.said = me.end; if (o.then) this.q = { ...o.then, from: me.end + (o.then.gap ?? .5), by: me.end + 6 }; }); return true;
   }
   then(ids, pri = 4, gap = .5) { return { ids: [].concat(ids).filter(Boolean), pri, o: {}, gap }; }
   on(e, m) {
