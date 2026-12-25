@@ -46,6 +46,8 @@ class Player : public PlayerBase {
 
   public:
     Player(Team *team, PlayerData *playerData);
+    unsigned long beatenUntil_ms = 0;  // Touchline: he went for the ball and missed
+
     virtual ~Player();
 
     Humanoid *CastHumanoid();

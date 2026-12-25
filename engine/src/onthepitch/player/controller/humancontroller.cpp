@@ -633,6 +633,12 @@ void HumanController::_GetHidInput(Vector3 &rawInputDirection,
     else rawInputVelocityFloat = walkVelocity;
     assert(rawInputDirection.GetLength() > 0.001f);
     rawInputDirection.Normalize(); // hid should do this, but still
+    // Touchline: at a sprint a turn with the ball took seconds. He brakes for it
+    // by himself, and runs on once he faces the way the keys point.
+    if (rawInputVelocityFloat > walkVelocity && CastPlayer()->HasPossession() &&
+        CastPlayer()->ExternalControllerActive() &&
+        CastPlayer()->GetDirectionVec().GetDotProduct(rawInputDirection) < 0.87f)
+      rawInputVelocityFloat = walkVelocity;
   }
 
   if (GetLastSwitchBias() > 0.0f) {

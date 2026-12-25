@@ -26,7 +26,8 @@ export class Guides {
     this.pa.needsUpdate = this.ca.needsUpdate = true; this.geo.setDrawRange(0, this.n);
   }
   person(V, m, h, i, dt) {
-    const p = h.ctrl; if (!p || p.off) return; const s = V.s[p.vi], k = TINT[i], l = p.dirx !== undefined ? Math.hypot(p.dirx, p.dirz) : 0, c = V.close ? 1.4 : 1; this.ring(s.x, s.z, .5 * c, .1 * c, k, .95); this.ring(s.x, s.z, 0, .5 * c, k, .12, 24); if (l > .1) this.head(s.x + p.dirx / l * .84 * c, s.z + p.dirz / l * .84 * c, p.dirx / l, p.dirz / l, .42 * c, k, .95);
+    const p = h.ctrl; if (!p || p.off) return; const s = V.s[p.vi], k = TINT[i], l = p.dirx !== undefined ? Math.hypot(p.dirx, p.dirz) : 0, c = V.close ? 1.4 : 1; this.ring(s.x, s.z, .5 * c, .1 * c, k, .95); this.ring(s.x, s.z, 0, .5 * c, k, .12, 24); // where he is told to go: a bold arrow from his feet. Without keys, faintly the way he faces.
+    const go = l > .1, ux = go ? p.dirx / l : Math.sin(p.face), uz = go ? p.dirz / l : Math.cos(p.face), n = go ? 1.75 * c : 1.05 * c, w = (go ? .12 : .07) * c, r = .68 * c, A = go ? 1 : .45, K = i ? k : AIM; if (go) this.quad([s.x + ux * r - uz * w, Y, s.z + uz * r + ux * w], [s.x + ux * r + uz * w, Y, s.z + uz * r - ux * w], [s.x + ux * n - uz * w, Y, s.z + uz * n + ux * w], [s.x + ux * n + uz * w, Y, s.z + uz * n - ux * w], K, .35, A); this.head(s.x + ux * n, s.z + uz * n, ux, uz, (go ? .62 : .34) * c, K, A);
     const has = m.owner === p && m.state === 'play' || m.state === 'set' && m.sp?.p === p && m.sp.kind !== 'kickoff' && m.sp.kind !== 'pen', q = has ? m.aim[h.team] : null; if (q !== this.to) { this.to = q; this.fade = 0; } if (!q || q.off || q === p) return; this.fade = Math.min(1, this.fade + dt * 9); const u = V.s[q.vi]; this.lane(V.bp.x, V.bp.z, u.x, u.z, WHITE, .55 * this.fade); this.ring(u.x, u.z, .56 * c, .12 * c, WHITE, .95 * this.fade, 32, 4, this.t);
   }
   // upright rings, facing along the pitch

@@ -47,6 +47,94 @@ const std::vector<Vector3> &Match::GetAnimPositionCache(Animation *anim) const {
   return anim->GetPositions();
 }
 
+// Touchline: from the wing, a high ball goes in front of goal: to the spot where
+// a team-mate arrives in time and the opponents and the keeper do not.
+Player *Match::Cross(Player *by, const Vector3 &pointing, Vector3 &kick) {
+  const float ahead = -by->GetTeam()->GetDynamicSide();
+  const Vector3 from = ball->Predict(0).Get2D();
+  if (from.coords[0] * ahead < pitchHalfW - 34.0f || fabs(from.coords[1]) < 11.0f) return 0;
+  if (pointing.coords[0] * ahead < -0.75f) return 0;  // back out of it
+  std::vector<Player *> mates, foes;
+  by->GetTeam()->GetActivePlayers(mates);
+  GetTeam(1 - by->GetTeam()->GetID())->GetActivePlayers(foes);
+  float best = 1000.0f;
+  Player *who = 0;
+  Vector3 spot;
+  for (float x = 6.0f; x < 15.0f; x += 1.5f)
+    for (float y = -8.0f; y <= 8.0f; y += 2.0f) {
+      const Vector3 at(ahead * (pitchHalfW - x), y, 0);
+      const float distance = (at - from).GetLength();
+      if (distance < 9.0f) continue;
+      const float t = 0.55f + distance * 0.045f;
+      float late = 100.0f, early = 100.0f;
+      Player *man = 0;
+      for (Player *mate : mates) {
+        if (mate == by || mate->GetFormationEntry().role == e_PlayerRole_GK) continue;
+        const float l = (mate->GetPosition() + mate->GetMovement() * 0.4f - at).GetLength() / 6.6f + 0.25f - t;
+        if (l < late) { late = l; man = mate; }
+      }
+      if (!man || late > 0.35f) continue;
+      for (Player *foe : foes) {
+        const bool keeper = foe->GetFormationEntry().role == e_PlayerRole_GK;
+        const float l = (foe->GetPosition() + foe->GetMovement() * 0.4f - at).GetLength() / 6.6f + (keeper ? 0.05f : 0.35f) - t;
+        early = std::min(early, l);
+      }
+      const float angle = fabs((at - from).GetNormalized(0).GetAngle2D(pointing)) / pi;
+      const float rating = std::max(late, -0.5f) * 1.2f - clamp(early, -1.0f, 0.6f) * 1.3f + fabs(x - 8.5f) * 0.05f + fabs(y) * 0.045f + angle * 0.8f;
+      if (rating < best) { best = rating; who = man; spot = at; }
+    }
+  if (!who) return 0;
+  // how hard: the ball comes down through head height at the spot
+  const float distance = (spot - from).GetLength(), lift = 0.47f + 0.004f * std::max(0.0f, 24.0f - distance);
+  const Vector3 way = (spot - from).GetNormalized(0);
+  float low = 8.0f, high = 34.0f;
+  static Vector3 path[300];
+  for (int i = 0; i < 14; i++) {
+    const float speed = (low + high) * 0.5f;
+    kick = way * speed * std::cos(lift) + Vector3(0, 0, speed * std::sin(lift));
+    const float turn = clamp(speed, 0.0f, 15.0f) * -1.3f, flat = std::cos(lift);
+    ball->Foresee(kick, way.coords[1] * flat * turn, way.coords[0] * flat * turn, 0, path, 300);
+    float reached = 0.0f;
+    for (int n = 1; n < 300; n++) {
+      if (path[n].coords[2] < 1.9f && path[n].coords[2] < path[n - 1].coords[2]) break;
+      reached = (path[n].Get2D() - from).GetLength();
+    }
+    if (reached < distance) low = speed; else high = speed;
+  }
+  return who;
+}
+
+// Touchline: near the ball was enough to have it. A person's player keeps it
+// now unless the other man wins it: his tackling against the dribbling, less
+// when the body is in between. Who misses is out of it for a moment.
+bool Match::Beaten(Player *by) {
+  Team *team = GetTeam(1 - by->GetTeam()->GetID());
+  if (!team->HasPeople() || !IsInPlay() || IsInSetPiece() || GetBallRetainer()) return false;
+  const Vector3 at = ball->Predict(0);
+  if (at.coords[2] > 0.9f) return false;
+  Player *mine = team->GetLastTouchPlayer();
+  if (!mine || !mine->ExternalControllerActive() || GetLastTouchTeamID() != team->GetID() ||
+      mine->GetLastTouchBias(1600) <= 0.0f) return false;
+  const e_FunctionType last = mine->GetCurrentFunctionType();
+  if (last == e_FunctionType_ShortPass || last == e_FunctionType_LongPass ||
+      last == e_FunctionType_HighPass || last == e_FunctionType_Shot) return false;
+  const Vector3 toBall = (at - mine->GetPosition()).Get2D();
+  const float reach = 1.1f + 0.11f * mine->GetMovement().GetLength();  // a touch ahead at a run is still his
+  if (toBall.GetLength() > reach) return false;
+  if (by->beatenUntil_ms > GetActualTime_ms()) return true;
+  const float level = by->GetTeam()->HasPeople() ? 0.8f : by->GetTeam()->GetAiDifficulty();
+  const float tackling = by->GetStat(technical_standingtackle) / (0.3f + 0.7f * by->GetTeam()->GetAiDifficulty());
+  const float keeping = mine->GetStat(technical_dribble) * 0.6f + mine->GetStat(physical_balance) * 0.4f;
+  float chance = 0.16f + 0.34f * level + 0.5f * (tackling - keeping);
+  const Vector3 toMe = (mine->GetPosition() - by->GetPosition()).Get2D(), way = (at - by->GetPosition()).Get2D();
+  const bool shielded = toMe.GetLength() < way.GetLength() && toMe.GetNormalized(0).GetDotProduct(way.GetNormalized(0)) > 0.5f;
+  if (shielded) chance *= 0.4f;
+  if (toBall.GetLength() > 0.95f) chance += 0.2f;  // a heavy touch
+  if (boostrandom(0.0f, 1.0f) < clamp(chance, 0.05f, 0.8f)) return false;
+  by->beatenUntil_ms = GetActualTime_ms() + 1100;
+  return true;
+}
+
 // Touchline: see Strike in match.hpp
 bool Match::ApplyStrike(int teamID) {
   if (!strike.on || strike.team != teamID) return false;
@@ -1486,6 +1574,10 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
       float trip1threshold = 0.48f;
       float trip2threshold = 0.58f;
 
+      // Touchline: a person's man on the ball rides a challenge
+      if (p1->ExternalControllerActive() && p1->GetTeam()->GetLastTouchPlayer() == p1 && p1BallDistance < 1.8f) p1sensitivity *= 0.74f;
+      if (p2->ExternalControllerActive() && p2->GetTeam()->GetLastTouchPlayer() == p2 && p2BallDistance < 1.8f) p2sensitivity *= 0.74f;
+
       if (p1sensitivity > trip0threshold) {
         DO_VALIDATION;
         int tripType = 0;
@@ -1588,6 +1680,7 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
                 Vector3 tripVec = p2->GetDirectionVec();
                 int tripType = 3; // sliding
                 if (p1->GetCurrentFunctionType() == e_FunctionType_Interfere) tripType = 1; // was 2
+                if (!(tripType == 1 && p1->beatenUntil_ms > GetActualTime_ms()))  // Touchline
                 p2->TripMe(tripVec, tripType);
                 referee->TripNotice(p2, p1, tripType);
               }
@@ -1600,6 +1693,7 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
                 Vector3 tripVec = p1->GetDirectionVec();
                 int tripType = 3; // sliding
                 if (p2->GetCurrentFunctionType() == e_FunctionType_Interfere) tripType = 1; // was 2
+                if (!(tripType == 1 && p2->beatenUntil_ms > GetActualTime_ms()))  // Touchline
                 p1->TripMe(tripVec, tripType);
                 referee->TripNotice(p1, p2, tripType);
               }
@@ -1665,6 +1759,11 @@ void Match::CheckBallCollisions() {
       }
 
 
+      // Touchline: a man who has just missed the ball does not win it by falling over it
+      if (players[i]->beatenUntil_ms > actualTime_ms ||
+          (players[i]->GetCurrentFunctionType() == e_FunctionType_Trip &&
+           GetTeam(1 - teamID)->GetLastTouchPlayer() &&
+           GetTeam(1 - teamID)->GetLastTouchPlayer()->ExternalControllerActive())) collisionAnim = false;
       if (collisionAnim && !players[i]->HasUniquePossession() &&
           (onlyWhenDirectionChangedUnexpectedly ==
            directionChangedUnexpectedly)) {

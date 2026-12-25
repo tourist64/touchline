@@ -1091,17 +1091,32 @@ static float AI_RatePersonsPass(Player *player, e_FunctionType passType,
   std::vector<Player*> opponents;
   match->GetTeam(1 - player->GetTeam()->GetID())->GetActivePlayers(opponents);
   const Vector3 line = (to - from).GetNormalized(0);
+  // Who gets to the ball on its way? It is followed there, and every opponent
+  // has the time it takes to come across.
   float blocked = 0.0f;
+  const float speed = clamp(12.5f + distance * 0.25f, 12.0f, 18.0f);
   for (Player *opponent : opponents) {
-    const Vector3 rel = opponent->GetPosition() + opponent->GetMovement() * 0.25f - from;
+    const Vector3 now = opponent->GetPosition(), going = opponent->GetMovement();
     if (thrown)  // a marked man will not win it
-      rating += 0.3f * clamp(1.0f - ((opponent->GetPosition() - to).GetLength() - 1.0f) / 3.0f, 0.0f, 1.0f);
-    const float along = rel.GetDotProduct(line);
-    if (along < 0.5f || along > distance + 1.0f) continue;
-    if ((high && along < distance - 6.0f) || (thrown && along < distance - 4.0f)) continue;  // over their heads
-    const float off = (rel - line * along).GetLength();
-    const float reach = 0.7f + along * 0.09f;  // the later the ball comes past, the further they get
-    blocked = std::max(blocked, clamp(1.0f - (off - reach * 0.5f) / reach, 0.0f, 1.0f));
+      rating += 0.3f * clamp(1.0f - ((now - to).GetLength() - 1.0f) / 3.0f, 0.0f, 1.0f);
+    if (thrown) {
+      const Vector3 rel = now + going * 0.25f - from;
+      const float along = rel.GetDotProduct(line);
+      if (along < std::max(0.5f, distance - 4.0f) || along > distance + 1.0f) continue;
+      const float reach = 0.7f + along * 0.09f;
+      blocked = std::max(blocked, clamp(1.0f - ((rel - line * along).GetLength() - reach * 0.5f) / reach, 0.0f, 1.0f));
+      continue;
+    }
+    if ((now - from).GetDotProduct(line) < -1.5f) continue;
+    for (float along = 0.8f; along <= distance; along += 1.2f) {
+      if (high && along < distance - 6.0f) continue;  // over their heads
+      const float t = along / speed * (1.0f + along * 0.008f);
+      const float off = (now + going * std::min(t, 0.35f) - from - line * along).GetLength();
+      const float reach = 1.15f + std::max(0.0f, t - 0.16f) * 5.6f;
+      float cut = clamp(1.0f - (off - reach) / 1.1f, 0.0f, 1.0f);
+      if (along > distance - 2.0f) cut *= 0.6f;  // the receiver has a say there
+      blocked = std::max(blocked, cut);
+    }
   }
   if (!thrown) {
     // Forward first, but only where the way is open and the man is free. Who
@@ -1115,12 +1130,12 @@ static float AI_RatePersonsPass(Player *player, e_FunctionType passType,
       if (x > last) { secondLast = last; last = x; } else if (x > secondLast) secondLast = x;
     }
     const float open = clamp(1.0f - blocked * 2.0f, 0.0f, 1.0f) * NormalizedClamp(nearest, 1.5f, 4.5f);
-    if (gain > 0.0f) rating -= 0.45f * wanted * open * clamp(gain / 14.0f, 0.0f, 1.0f);
+    if (gain > 0.0f) rating -= 0.6f * wanted * open * clamp(gain / 14.0f, 0.0f, 1.0f);
     else rating += 0.45f * wanted * clamp(-gain / 10.0f, 0.0f, 1.0f);
     const float line = std::max(std::max(secondLast, from.coords[0] * side), 0.0f);
     if (gain > 0.0f && to.coords[0] * side > line + 0.4f) rating += 0.5f;  // offside
   }
-  return rating + blocked * (high ? 0.4f : 1.25f);
+  return rating + blocked * (high ? 0.4f : thrown ? 1.25f : 1.9f);
 }
 
 void AI_GetPass(Player *player, e_FunctionType passType,
