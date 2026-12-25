@@ -18,6 +18,7 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 - **Cup**, **Training** (finishing, one on one, four against three, free kicks, penalties, corners), **Two players** (against each other or on the same side) and computer against computer.
 - **Clubs and squads**: change any line-up, formation, player or kit, or create a club with any players.
 - **Import squads** (under More): load a CSV or JSON player list from your own computer. One row per player with at least `name`, `club`, `position` and `rating`; detailed attributes are used when present. The file is read in the browser and never uploaded. No real clubs or players ship with the game.
+- **Seven cameras** (Settings, or T during a match): TV, Wide, Close, High, Tactical, End to end and Player, with height and zoom. Grounds come in three sizes, by how strong the home club is.
 
 The full list of controls is under More, then Controls. Keyboard, gamepad and touch all work in every menu.
 

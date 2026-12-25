@@ -42,7 +42,7 @@ const D3 = [
   ['Praha Vltava', 'PVL', 74, '4-1-4-1', '#8f1d1d', '#5e1010', '#e9d9a8', 'MOST', 'plain', ['#e9d9a8', '#d8c58b', '#8f1d1d'], 2, 1, .45, .7, 'Stadion u Mostu'],
   ['Buenos Rio', 'BRI', 79, '4-1-2-1-2', '#ffffff', '#3f8f4f', '#3f8f4f', 'PAMPA', 'sash', ['#3f8f4f', '#2f7040', '#ffffff'], 0, 3, .55, .8, 'Estadio del Rio'],
   ['Rio Carioca', 'RCA', 79, '4-2-3-1', '#141414', '#e84545', '#ffffff', 'GUANABARA', 'hoops', ['#ffffff', '#ececec', '#e84545'], 1, 0, .6, .65, 'Arena da Baia'],
-  ['Casablanca Atlas', 'CAA', 73, '4-4-2', '#a3161d', '#0e5f3a', '#ffffff', 'MEDINA', 'half', ['#ffffff', '#ebe7dd', '#0e5f3a'], 2, 3, .45, .6, 'Stade de l Atlas'],
+  ['Casablanca Atlas', 'CAA', 73, '4-4-2', '#a3161d', '#0e5f3a', '#ffffff', 'MEDINA', 'half', ['#ffffff', '#ebe7dd', '#0e5f3a'], 2, 3, .45, .6, 'Stade de l\'Atlas'],
   ['Cape Union', 'CPU', 71, '4-3-3', '#123c69', '#f0a500', '#f0a500', 'FYNBOS', 'chev', ['#f0a500', '#d99400', '#123c69'], 0, 2, .5, .6, 'Signal Hill Ground'],
   ['Tokyo Raijin', 'TRJ', 75, '3-4-3', '#27134d', '#6e3bd1', '#f7e05e', 'DENKO', 'pin', ['#f7f7fb', '#e2e2ee', '#27134d'], 1, 1, .7, .9, 'Raijin Dome'],
   ['Seoul Hanok', 'SHK', 74, '4-2-3-1', '#d7263d', '#a31a2c', '#101010', 'HANGANG', 'fade', ['#101010', '#050505', '#d7263d'], 2, 2, .65, .85, 'Hanok Stadium'],
