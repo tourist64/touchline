@@ -37,6 +37,18 @@ const handsAt = (P, h, w) => { let i = 0; while (i < 3 && h > HANDS[i + 1][0]) i
 const smp = (K, t, o) => { const n = K.length; if (t <= K[0][0]) { for (let i = 1; i < 10; i++)o[i] = K[0][i]; return; } for (let i = 1; i < n; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i], u = (t - a[0]) / (b[0] - a[0]), s = i === 1 || i === n - 1 ? u * u * (3 - 2 * u) : u; for (let j = 1; j < 10; j++)o[j] = a[j] + (b[j] - a[j]) * s; return; } for (let j = 1; j < 10; j++)o[j] = K[n - 1][j]; };
 const kv = new Float32Array(10), P2 = new Pose(), UP = {}; let upMask, armMask;
 const TMPR = new Float32Array(NB * 9), TMPP = new Float32Array(NB * 3);
+const qm = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qc = (a) => [-a[0], -a[1], -a[2], a[3]], qv = (q, v) => { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; };
+const len = (v) => Math.hypot(v[0], v[1], v[2]), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const getq = (P, b) => { const k = IX[b] * 4; return [P.q[k], P.q[k + 1], P.q[k + 2], P.q[k + 3]]; }, putq = (P, b, q) => { const k = IX[b] * 4, l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; for (let j = 0; j < 4; j++) P.q[k + j] = q[j] / l; };
+const leg = (P, g) => { const qh = getq(P, 'hips'), hip = add([P.h[0], P.h[1], P.h[2]], qv(qh, OFF[IX['thigh' + g]])), qt = qm(qh, getq(P, 'thigh' + g)), knee = add(hip, qv(qt, OFF[IX['shin' + g]])), qs = qm(qt, getq(P, 'shin' + g)), foot = add(knee, qv(qs, OFF[IX['foot' + g]])); return { qh, hip, qt, knee, qs, foot }; };
+// Bend one leg so that the ankle lands on a spot (body space), keeping the way the boot points.
+const reachTo = (P, g, T) => {
+  let L = leg(P, g); const qf = qm(L.qs, getq(P, 'foot' + g)), a = len(OFF[IX['shin' + g]]), b = len(OFF[IX['foot' + g]]);
+  for (let i = 0; i < 2; i++) { const d = Math.min(len(sub(T, L.hip)), (a + b) * .996), u = sub(L.knee, L.hip), v = sub(L.foot, L.knee), now = Math.acos(clamp((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (a * b), -1, 1)), want = Math.acos(clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1)); P.rot('shin' + g, want - now, 0, 0); L = leg(P, g); }
+  const f = sub(L.foot, L.hip), t = sub(T, L.hip), lf = len(f), lt = len(t) || 1; let q = [(f[1] * t[2] - f[2] * t[1]) / lf / lt, (f[2] * t[0] - f[0] * t[2]) / lf / lt, (f[0] * t[1] - f[1] * t[0]) / lf / lt, 1 + (f[0] * t[0] + f[1] * t[1] + f[2] * t[2]) / lf / lt]; const l = Math.hypot(...q) || 1; q = q.map(x => x / l);
+  putq(P, 'thigh' + g, qm(qc(L.qh), qm(q, L.qt))); L = leg(P, g); putq(P, 'foot' + g, qm(qc(L.qs), qf));
+};
 export class Animator {
   constructor(seed) { this.ph = seed % 1; this.idle = seed * 97 % 90; this.P = new Pose(); this.w = {}; this.lx = 0; this.lz = 0; this.vf = 0; this.vs = 0; this.look = [0, 0]; this.act = 0; this.seed = seed; if (!upMask) { upMask = new Float32Array(NB); armMask = new Float32Array(NB); for (const b of ['spine', 'chest', 'neck', 'head', 'clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) upMask[IX[b]] = 1; for (const b of ['clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']) armMask[IX[b]] = 1; } }
   // s: {x,y,z,face,vx,vz,stance,action:{type,t,dur,side,...},lookX,lookZ,scale,tired}
@@ -55,14 +67,26 @@ export class Animator {
       const st = idl * (1 - stn) * .85, br = Math.sin(this.idle * .05) * .03; if (st > .01) for (const [q, g] of [['L', 1], ['R', -1]]) { P.set('uarm' + q, .06 + br * g, 0, g * .16, st); P.set('farm' + q, .3 - br, 0, 0, st); }
       const dr = sst(3.2, 7.5, F) * .85; if (dr > .01) { const q = P.q, th = (b) => { const k = IX[b] * 4; return clamp(2 * Math.atan2(q[k], q[k + 3]), -1.6, 1.2); }, d = clamp((th('thighL') - th('thighR')) * .62, -.95, .95); for (const [b, g] of [['L', 1], ['R', -1]]) { const w = -d * g; P.set('uarm' + b, .3 + w * 1.1, 0, g * .2, dr); P.set('farm' + b, -1.0 + w * .3, 0, g * -.12, dr); } } }
     // weight and balance: lean into acceleration and turns
-    const tl = clamp(as * .020 * mv, -.32, .32), tf = clamp(af * .014, -.16, .2) + (sp > 5 ? .05 : 0); this.lz += (tl - this.lz) * k * .55; this.lx += (tf - this.lx) * k * .55; P.rot('hips', this.lx * .7, 0, -this.lz); P.rot('chest', this.lx * .4, 0, this.lz * .45);
+    const tl = clamp(as * .026 * mv, -.36, .36), tf = clamp(af * .026, -.24, .26) + (sp > 5 ? .05 : 0); this.lz += (tl - this.lz) * k * .42; this.lx += (tf - this.lx) * k * .42; P.rot('hips', this.lx * .7, 0, -this.lz); P.rot('chest', this.lx * .4, 0, this.lz * .45);
     if (s.jockey) { const j = s.jockey; P.rot('uarmL', 0, 0, .25 * j); P.rot('uarmR', 0, 0, -.25 * j); P.h[1] -= .06 * j; P.rot('thighL', -.28 * j, 0, .06 * j); P.rot('thighR', -.28 * j, 0, -.06 * j); P.rot('shinL', .5 * j, 0, 0); P.rot('shinR', .5 * j, 0, 0); P.rot('spine', .16 * j, 0, 0); }
     if (s.shield) { P.rot('uarmL', 0, 0, .5 * s.shield); P.rot('uarmR', 0, 0, -.5 * s.shield); P.h[1] -= .05 * s.shield; }
     if (s.tired > .5 && sp < .6) { const q = (s.tired - .5) * 2; P.rot('spine', .35 * q, 0, 0); P.rot('chest', .2 * q, 0, 0); }
     if (s.hold) handsAt(P, 1.12, s.hold);
     this.action(P, s, dt);
+    this.plant(P, s, dt);
     // eyes on the ball
     if (s.lookX !== undefined && !(s.action && s.action.noLook)) { const dx = s.lookX - s.x, dz = s.lookZ - s.z; let y = Math.atan2(dx, dz) - s.face; while (y > Math.PI) y -= 2 * Math.PI; while (y < -Math.PI) y += 2 * Math.PI; const d = Math.hypot(dx, dz); const ty = Math.abs(y) > 2.2 ? 0 : clamp(y, -1.15, 1.15), tp = d < 6 ? clamp((6 - d) * .09, 0, .42) - clamp((s.lookY || 0) * .24, 0, .6) : -clamp((s.lookY || 0) * .025, 0, .4); this.look[0] += (ty - this.look[0]) * k * .5; this.look[1] += (tp - this.look[1]) * k * .5; P.rot('neck', this.look[1] * .4, this.look[0] * .4, 0); P.rot('head', this.look[1] * .6, this.look[0] * .45, 0); P.rot('chest', 0, this.look[0] * .15, 0); }
+  }
+  // A boot that is on the grass stays where it came down until it leaves again. The clips alone let it
+  // slide at anything other than the speed they were filmed at, which reads as skating.
+  plant(P, s, dt) {
+    const A = s.action, sc = s.scale || 1, c = Math.cos(s.face), n = Math.sin(s.face), F = this.feet = this.feet || { L: { o: [0, 0] }, R: { o: [0, 0] } }, kick = A && KICKS[A.type], swing = kick ? (A.side < 0 ? 'L' : 'R') : 0, off = (A && !kick) || s.y > .02; const v = Math.hypot(s.vx, s.vz), ld = off ? 0 : clamp(v * .04, 0, .3) / (v || 1), lx = s.vx * ld, lz = s.vz * ld; const y = { L: leg(P, 'L').foot, R: leg(P, 'R').foot };
+    for (const g of ['L', 'R']) { const f = F[g], p = y[g], rest = REST[IX['foot' + g]][1], low = p[1] - rest, al = (p[2] * this.vf + p[0] * this.vs) / Math.max(.3, Math.hypot(this.vf, this.vs)), fwd = f.al === undefined ? 0 : (al - f.al) / Math.max(dt, .001); f.al = al; const free = off || g === swing || low > (f.on ? .13 : .075) || v > .5 && fwd > (f.on ? .9 : 0);
+      const wx = s.x + (c * p[0] + n * p[2]) * sc, wz = s.z + (c * p[2] - n * p[0]) * sc;
+      if (free) f.on = 0; else if (!f.on) { f.on = 1; f.x = wx + f.o[0]; f.z = wz + f.o[1]; }
+      if (f.on) { f.o[0] = f.x - wx; f.o[1] = f.z - wz; if (Math.hypot(f.o[0], f.o[1]) > .7) { f.on = 0; if (Math.hypot(f.o[0], f.o[1]) > 1.2) f.o = [0, 0]; } }
+      if (!f.on) { const k = Math.exp(-dt * (off ? 22 : 11)); f.o[0] = lx + (f.o[0] - lx) * k; f.o[1] = lz + (f.o[1] - lz) * k; }
+      const ox = f.o[0] / sc, oz = f.o[1] / sc; if (Math.abs(ox) + Math.abs(oz) < .004) continue; reachTo(P, g, [p[0] + c * ox - n * oz, p[1] + (f.on || off ? 0 : .16 * Math.min(1, Math.hypot(f.o[0] - lx, f.o[1] - lz) * 2.4) * Math.min(1, v / 4)), p[2] + n * ox + c * oz]); }
   }
   action(P, s, dt) {
     const A = s.action; if (!A) return; const t = A.t, D = A.dur, R = A.side < 0 ? 'L' : 'R', L = R === 'R' ? 'L' : 'R', m = R === 'R' ? 1 : -1;
