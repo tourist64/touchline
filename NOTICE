@@ -13,11 +13,15 @@ Translated from C++ to JavaScript and changed:
   src/strike.js   how the body, pace and balance of a man change a shot or a pass
   src/brain.js    team shape, swapping places, holding the line, marking, hunting,
                   support positions, runs, and what to do with the ball
+  src/command.js  who a pass is meant for, where a shot is aimed, winning the
+                  ball with a leg or a slide, and who gets tripped
 Each file says at the top what was changed.
 
 src/steps.js holds movement data read from the engine's animation clips, taken
 from the copy in League-Soccer (https://github.com/awest813/League-Soccer,
-Apache License 2.0).
+Apache License 2.0). site/players.wasm holds the clips themselves, fitted to this
+game's skeleton by tools/moves.mjs: running, turning, dribbling, trapping, kicks,
+tackles, saves and falls. src/stride.js plays them for the steps being taken.
 
 src/strike.js, the worn pitch in src/ball.js and the keeper who keeps reading the
 ball in src/sim.js also follow changes made to the engine by zocram4cc's fork,
