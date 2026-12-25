@@ -677,6 +677,13 @@ void Team::UpdateSwitch() {
     }
   }
 
+  // Touchline: whoever takes a restart is the person's man, whatever was selected before
+  if (match->IsInSetPiece() && !humanGamers.empty() && teamController->GetPieceTaker()) {
+    if (!teamController->GetPieceTaker()->ExternalControllerActive())
+      SelectPlayer(teamController->GetPieceTaker());
+    return;
+  }
+
   // autoswitch on proximity
 
   if (match->IsInPlay() && !humanGamers.empty()) {

@@ -1,7 +1,7 @@
 // A match. Google's engine plays it: every run, touch, pass, shot, tackle, save, collision, referee's
 // decision and team move is its own. This file keeps the score sheet: it hands the engine the squads and the
 // keys, reads back where everybody is, and tells the camera, crowd, commentary and scoreboard what happened.
-import { G, SIZE, HEAD, BODY } from './google.js'; import { FORMATIONS, fit } from './teams.js'; import { HL, HW, GW, GH, BR } from './pitch.js'; import { clamp, rng } from './util.js'; import { leans, styleOf } from './tactics.js';
+import { G, SIZE, HEAD, BODY } from './google.js'; import { FORMATIONS, fit } from './teams.js'; import { HL, HW, GW, GH, BR } from './pitch.js'; import { clamp, rng } from './util.js'; import { leans, shift, styleOf } from './tactics.js'; import { DeadBall, computer, takers } from './deadball.js';
 export const DT = .01; // the engine's own step
 const ROLE = { GK: 0, CB: 1, LB: 2, RB: 3, DM: 4, CM: 5, LM: 6, LW: 6, RM: 7, RW: 7, AM: 8, ST: 9 }, KIND = ['', 'kickoff', 'goalkick', 'free', 'corner', 'throw', 'pen'], MODE = { kickoff: 1, goalkick: 2, free: 3, corner: 4, throw: 5, pen: 6 };
 const LEVEL = [.1, .35, .6, .82, 1], AIR = 1.25;
@@ -9,19 +9,25 @@ const LEVEL = [.1, .35, .6, .82, 1], AIR = 1.25;
 const CONTROL = 2, TRAP = 3, SHORT = 4, LONG = 5, HIGH = 6, HEADER = 7, SHOT = 8, DEFLECT = 9, CATCH = 10, INTERFERE = 11, SLIDE = 13;
 export class Player { constructor(d, team, i) { this.d = d; this.team = team; this.i = i; this.gk = i === 0; this.x = this.y = this.z = this.vx = this.vz = this.face = 0; this.stam = d.fitn ?? 1; this.off = false; this.yellow = 0; this.e = -1; this.touched = 0; this.fn = 0; this.reach = 9; } }
 // Our ratings, 1 to 99, as the numbers the engine works with, 0 to 1, in its order.
+// EA's three ways to accelerate: small agile men are quick off the mark, tall strong ones get up to a higher speed
+export function burst(d) {
+  const h = (d.h || 1.8) * 100, agi = d.agi ?? d.dri, str = d.str ?? d.phy, acc = d.acc ?? d.pac;
+  return agi >= 65 && agi - str >= 10 && acc >= 80 && h <= 182 ? 'explosive' : str >= 65 && str - agi >= 4 && acc >= 40 && h >= 183 ? 'lengthy' : 'controlled';
+}
 export function ratings(d, q = 1) {
   const n = (v) => clamp((v - 38) / 58, .08, 1) * q, or = (v, w) => n(v ?? w), gk = d.role === 'GK', K = d.gk || d.ovr;
   if (gk) return [n(80), or(d.gre, K), n(70), n(62), n(70), or(d.gdi, K), n(80), n(45), n(40), or(d.gha, K), n(45), n(d.pas + 12), or(d.gki, d.pas + 12), n(50), n(35), n(40), n(K), n(70), n(K), or(d.gpo, K), n(35), n(65)];
-  return [or(d.str, d.phy), n((d.ovr + d.dri) / 2), or(d.acc, d.pac), n(d.pac), or(d.sta, 72), or(d.agi, d.dri), or(d.lon, d.sho), or(d.tac, d.def), n(d.def - 3), n(d.dri), n(d.dri), n(d.pas), or(d.lpa ?? d.cro, d.pas - 2), or(d.hea, (d.phy + d.def * .4 + d.sho * .6) / 2), or(d.fin, d.sho), n(d.sho - 4), n(d.ovr), or(d.sta, 74), n(d.ovr), n(d.def), n(d.sho * .6 + d.dri * .4), n(d.pas)];
+  const B = burst(d), ax = B === 'explosive' ? 6 : B === 'lengthy' ? -4 : 0, vx = B === 'lengthy' ? 4 : B === 'explosive' ? -1 : 0;
+  return [or(d.str, d.phy), n((d.ovr + d.dri) / 2), n((d.acc ?? d.pac) + ax), n(d.pac + vx), or(d.sta, 72), or(d.agi, d.dri), or(d.lon, d.sho), or(d.tac, d.def), n(d.def - 3), n(d.dri), n(d.dri), n(d.pas), or(d.lpa ?? d.cro, d.pas - 2), or(d.hea, (d.phy + d.def * .4 + d.sho * .6) / 2), or(d.fin, d.sho), n(d.sho - 4), n(d.ovr), or(d.sta, 74), n(d.ovr), n(d.def), n(d.sho * .6 + d.dri * .4), n(d.pas)];
 }
 export class Match {
   constructor(o) { // {teams:[A,B], humans:[{team,pad}], diff, half, seed, practice}
     this.o = o; this.r = rng(o.seed || (Math.random() * 1e9 | 0)); this.half = o.half || 240; this.t = 0; this.period = 1; this.added = 0; this.dir = [1, -1]; this.f = 1; this.score = [0, 0]; this.base = [0, 0]; this.ev = []; this.log = []; this.b = { x: 0, y: BR, z: 0, vx: 0, vy: 0, vz: 0, speed() { return Math.hypot(this.vx, this.vy, this.vz); } };
     this.stats = [0, 1].map(() => ({ shots: 0, on: 0, xg: 0, poss: 0, pass: 0, ok: 0, tackles: 0, corners: 0, fouls: 0, yellow: 0, red: 0, saves: 0, offs: 0 })); this.owner = null; this.last = null; this.lastTeam = 0; this.poss = 0; this.recv = null; this.flight = null; this.fid = 0; this.state = 'set'; this.st = 0; this.subs = [5, 5]; this.ps = new Map(); this.prac = o.practice || null; this.sp = null; this.c0 = 0; this.clk = 0; this.so = null; this.land = null;
-    this.sides = o.teams.map((t, k) => ({ t, k, form: o.forms?.[k] || t.form, mental: 0, line: 0, press: 0, style: styleOf(t), bench: t.players.slice(11), pl: t.players.slice(0, 11).map((d, i) => new Player(d, k, i)) })); this.all = [...this.sides[0].pl, ...this.sides[1].pl];
+    this.sides = o.teams.map((t, k) => ({ t, k, form: o.forms?.[k] || t.form, focus: {}, mental: 0, line: 0, press: 0, style: styleOf(t), bench: t.players.slice(11), pl: t.players.slice(0, 11).map((d, i) => new Player(d, k, i)) })); this.all = [...this.sides[0].pl, ...this.sides[1].pl];
     this.humans = (o.humans || []).map(h => ({ team: h.team, pad: h.pad, ctrl: null, pow: 0 })); for (const h of this.humans) h.n = this.humans.filter(q => q.team === h.team).indexOf(h); this.cur = new Float32Array(SIZE); this.was = new Float32Array(SIZE); this.kicks = 0; this.minutes = this.half / 60; if (this.prac) this.resetPractice(); else this.begin();
   }
-  slot(p) { const F = FORMATIONS[this.sides[p.team].form]; if (p.gk) return { role: 'GK', x: 0, z: 0 }; const [role, x, z] = F[p.i - 1]; return { role, x, z }; }
+  slot(p) { const F = FORMATIONS[this.sides[p.team].form]; if (p.gk) return { role: 'GK', x: 0, z: 0 }; const [role, x, z] = F[p.i - 1], [u, w] = shift(role, this.sides[p.team].focus[p.i] || 0); return { role, x: Math.max(-.03, Math.min(1.02, x + u)), z: z + Math.sign(z) * w }; }
   levels() { const own = this.humans.length ? this.humans[0].team : -1, vs = LEVEL[this.o.diff ?? 1]; return [0, 1].map(k => own < 0 || this.isHuman(k) ? 1 : vs); }
   // Everything the engine wants to know about the two sides.
   tell(kick) {
@@ -55,6 +61,8 @@ export class Match {
   people() {
     const f = this.f, C = this.cur; for (const h of this.humans) {
       const I = h.pad.read(), H = I.held, p = h.ctrl, foe = this.poss !== h.team && this.owner && this.owner.team !== h.team, def = foe && this.state === 'play' && this.b.y < AIR && !(p && this.owner && p.reach + .15 < this.owner.reach), yaw = this.yaw || 0; let x = I.x, z = I.z; if (yaw) { const c = Math.cos(yaw), s = Math.sin(yaw); [x, z] = [c * x - s * z, s * x + c * z]; }
+      const sp = this.sp; if (this.state === 'set' && sp && sp.team === h.team && h === this.humans.find(q => q.team === h.team) && ['free', 'corner', 'pen'].includes(sp.kind)) { const db = sp.db || (sp.db = Object.assign(new DeadBall(this, sp, h), this.kept)), o = (this.kept = null, db.step(I, H, x, z)); h.pow = 0; h.auto = false; h.kt = this.t; if (this.sp === sp) G.keys(h.team, h.n, 1, o.x * f, -o.z * f, o.bits, 0); if (p) { p.dirx = 0; p.dirz = 0; } continue; }
+      if (this.state === 'set' && sp?.kind === 'pen' && sp.team !== h.team) { if (Math.abs(I.x) > .4) h.dive = Math.sign(I.x) * this.dir[sp.team]; else if (Math.abs(I.z) > .4) h.dive = 0; if (h.dive !== undefined) G.guess(1, h.team, -h.dive * 2.7 * f); }
       // A key keeps the meaning it had when it went down: winning the ball with J held is not also a pass.
       const as = h.as || (h.as = {}), on = (k) => { if (!H[k]) { as[k] = 0; return 0; } if (!as[k]) as[k] = def ? 2 : 1; return as[k]; }, J = on('pass'), L = on('lob'), T = on('through'), K = on('shoot'), F = on('finesse'), O = on('low');
       let bits = (I.sprint ? 64 : 0) | (H.switch ? 128 : 0) * (foe ? 1 : 0), style = F === 1 ? 1 : O === 1 ? 2 : 0; bits |= (J === 2 || def && H.tackle ? 32 : 0) | (L === 2 ? 16 : 0) | (J === 1 ? 1 : 0) | (T === 1 ? 2 : 0) | (L === 1 ? 4 : 0) | (K === 1 || style ? 8 : 0);
@@ -88,15 +96,19 @@ export class Match {
     const s = !this.goalOn && on && (inSet || !play && now >= C[20] - .005) || on && inSet ? 'set' : this.goalOn && on && !play && now < C[20] - .005 ? 'goal' : on && !play ? (now >= C[20] - .005 ? 'set' : 'dead') : 'play'; if (['half', 'full'].includes(this.state)) return; if (s !== this.state) { const from = this.state; this.state = s; this.st = 0; if (s === 'set') { this.goalOn = 0; this.ready(); } if (s === 'play' && this.sp) { this.sp.live = true; } if (from === 'goal') this.cele = null; }
     if (s === 'set' && this.sp) { this.sp.p = this.sp.kind === 'kickoff' ? this.des || this.sp.p : this.taker() || this.sp.p; this.sp.ready = inSet; }
   }
-  taker() { const k = this.sp.team; let q = null, d = 9; for (const p of this.sides[k].pl) if (!p.off) { const e = Math.hypot(p.x - this.b.x, p.z - this.b.z); if (e < d) { d = e; q = p; } } return q; }
+  taker() { const k = this.sp.team; if (['free', 'corner', 'pen'].includes(this.sp.kind) && this.who?.team === k && !this.who.off) return this.who; let q = null, d = 9; for (const p of this.sides[k].pl) if (!p.off) { const e = Math.hypot(p.x - this.b.x, p.z - this.b.z); if (e < d) { d = e; q = p; } } return q; }
   // The referee has stopped play, or the ball is out: what for, and whose is it?
   piece(mode, team) {
+    G.strike(0, 0, 0, 0, 0, 0, 0, 0, 0); if (KIND[mode] !== 'pen') { G.guess(0, 0, 0); G.guess(0, 1, 0); } this.choose(KIND[mode], team);
     const C = this.cur, f = this.f, kind = KIND[mode] || 'free', x = C[22] * f, z = -C[23] * f, d = this.dir[team], S = this.stats, F = this.flight, D = Math.hypot(HL - x * d, z); this.sp = { kind, team, x, z, p: null, live: false, ready: false, hand: kind === 'throw', direct: kind === 'free' && D < 32 && Math.abs(z) < 22, cross: kind === 'free' && D < 45 && Math.abs(z) >= 14, lob: 0 }; if (kind === 'kickoff') this.kickTeam = team;
     if (this.goalOn) return; if (F?.shot && !F.done && (kind === 'goalkick' || kind === 'corner') && !this.so) { F.done = 1; const b = this.b, near = Math.abs(b.z) < GW + 1.8 && b.y < GH + 1.3; if (kind === 'goalkick') this.emit('miss', { p: F.by, near, xg: F.xg }); } this.flight = null;
     if (kind === 'corner') { S[team].corners++; this.emit('corner', { team }); } if (kind === 'free' || kind === 'pen') { const type = C[24], q = C[25] >= 0 ? this.byE[C[25]] : null; if (type > 0 && q && !this.ordered) { S[q.team].fouls++; this.tally(q).fl++; const o = this.near(1 - q.team, x, z); this.emit('foul', { p: q, o, pen: kind === 'pen' }); } else if (kind === 'free' && !this.ordered) { S[1 - team].offs++; this.emit('offside', { team: 1 - team }); } }
   }
   near(k, x, z) { let b = null, v = 1e9; for (const p of this.sides[k].pl) if (!p.off) { const d = Math.hypot(p.x - x, p.z - z); if (d < v) { v = d; b = p; } } return b; }
-  ready() { const s = this.sp; if (!s) return; s.p = this.taker(); s.x = this.b.x; s.z = this.b.z; this.flight = null; this.ordered = 0; this.emit('cut', {}); this.emit('set', { kind: s.kind, direct: s.direct, cross: s.cross, team: s.team }); }
+  // the best man for the job takes it, unless the player has picked another
+  choose(kind, team, q = this.picked) { if (!['free', 'corner', 'pen'].includes(kind)) return; const L = takers(this, team, kind), p = q && L.includes(q) ? q : kind === 'pen' && this.so ? L[this.so.n[team] % L.length] : L[0]; this.who = p || null; if (p) G.taker(team, p.e % 11); }
+  retake(q) { const s = this.sp, d = s.db; this.picked = q; this.order(s.kind, s.team, s.x, s.z); this.kept = d && { to: d.to, curl: d.curl, sw: 1 }; }
+  ready() { const s = this.sp; if (!s) return; s.p = this.taker(); this.picked = null; if (s.kind === 'pen') { for (const k of [0, 1]) if (k !== s.team) { const u = this.r(); G.guess(1, k, (u < .4 ? -1 : u < .8 ? 1 : 0) * 2.7); } for (const h of this.humans) h.dive = undefined; } if (!this.isHuman(s.team)) computer(this, s);  s.x = this.b.x; s.z = this.b.z; this.flight = null; this.ordered = 0; this.emit('cut', {}); this.emit('set', { kind: s.kind, direct: s.direct, cross: s.cross, team: s.team }); }
   // Somebody has got a foot, a head or a glove to it.
   touch(p, fn) {
     this.justTouched = 1; const F = this.flight, b = this.b, S = this.stats, kick = fn === SHORT || fn === LONG || fn === HIGH || fn === SHOT || fn === HEADER, C = this.cur, P = this.was, v = b.speed(), pre = Math.hypot(P[3], P[4], P[5]), head = !p.gk && P[2] > 1.35;
@@ -118,14 +130,22 @@ export class Match {
   // --- the watch ----------------------------------------------------------------------------------
   watchClock() {
     if (this.so || this.prac || this.state === 'goal' || this.state === 'half' || this.state === 'full') return; const m = this.minute(), cap = this.cap(); if (m >= cap && !this.added) { this.added = 1 + Math.floor(this.r() * (this.period > 2 ? 2 : 3)); this.emit('added', { n: this.added }); }
-    if (this.added && m >= cap + this.added) { const F = this.flight, near = this.owner && this.b.x * this.dir[this.owner.team] > 28 && m < cap + this.added + 1.5; if (F?.shot || near || this.sp?.kind === 'pen' && (this.state !== 'play' || this.st < 2.5)) return; this.state = this.period % 2 ? 'half' : 'full'; this.st = 0; this.emit(this.state); }
+    if (this.added && m >= cap + this.added && !this.attacking()) { this.state = this.period % 2 ? 'half' : 'full'; this.st = 0; this.emit(this.state); }
   }
   secondHalf() { this.nextPeriod(this.period === 3 ? 4 : 2); }
+  // Time is up, but the whistle waits for an attack to end: until the ball is lost, cleared, saved or out of play.
+  attacking() {
+    if (this.flight?.shot) return true; const s = this.sp;
+    if (this.state !== 'play') { if (!s) return true; const X = s.x * this.dir[s.team]; this.att = s.team; return s.kind === 'pen' || s.kind === 'corner' || s.kind === 'free' && X > 15 || s.kind === 'throw' && X > 30; }
+    if (s?.kind === 'pen' && this.st < 2.5) return true;
+    const o = this.owner; if (this.att === undefined) this.att = o ? o.team : this.lastTeam; if (o && o.team !== this.att) { this.lost = (this.lost || 0) + DT; if (this.lost > .4) this.att = o.team; else return true; } else this.lost = 0;
+    return this.b.x * this.dir[this.att] > 8;
+  }
   extraTime() { this.nextPeriod(3); }
-  nextPeriod(n) { this.period = n; this.added = 0; this.turn(-this.f); this.c0 = this.clk; for (const p of this.all) if (p.e >= 0 && !p.off) G.rest(p.team, p.e % 11, n === 2 ? .25 : n === 3 ? .15 : .06); this.autoSubs(); this.tell(n % 2 ? 0 : 1); G.shape(0); G.shape(1); this.order('kickoff', n % 2 ? 0 : 1, 0, 0); }
+  nextPeriod(n) { this.period = n; this.added = 0; this.att = undefined; this.lost = 0; this.turn(-this.f); this.c0 = this.clk; for (const p of this.all) if (p.e >= 0 && !p.off) G.rest(p.team, p.e % 11, n === 2 ? .25 : n === 3 ? .15 : .06); this.autoSubs(); this.tell(n % 2 ? 0 : 1); G.shape(0); G.shape(1); this.order('kickoff', n % 2 ? 0 : 1, 0, 0); }
   // The engine always has the first side attacking the same way. Changing ends is the page turning the pitch round.
   turn(f) { this.f = f; this.dir = [f, -f]; }
-  order(kind, team, x, z, wait = 0) { const f = this.f; this.ordered = 1; this.goalOn = 0; G.order(MODE[kind], team, x * f, -z * f, wait); this.state = 'dead'; this.st = 0; this.flight = null; }
+  order(kind, team, x, z, wait = 0) { const f = this.f; this.kept = null; this.choose(kind, team); this.ordered = 1; this.goalOn = 0; G.order(MODE[kind], team, x * f, -z * f, wait); this.state = 'dead'; this.st = 0; this.flight = null; }
   autoSubs() { for (const S of this.sides) { if (this.isHuman(S.k)) continue; const tired = S.pl.filter(p => !p.off && !p.gk).sort((a, b) => a.stam - b.stam).slice(0, 2); for (const p of tired) { const d = S.bench.filter(d => !d.inj && d.role !== 'GK').sort((a, b) => fit(b, this.slot(p).role) * b.ovr - fit(a, this.slot(p).role) * a.ovr)[0]; if (d && p.stam < .72 && d.ovr > p.d.ovr - 9) this.sub(S.k, p.i, d); } } }
   startShootout() { const k = this.r() < .5 ? 0 : 1; this.so = { s: [0, 0], n: [0, 0], k, sd: this.r() < .5 ? 1 : -1, first: k }; this.nextPen(); }
   nextPen() { const S = this.so; S.live = S.done = S.hit = 0; this.turn(S.k ? -S.sd : S.sd); this.order('pen', S.k, S.sd * (HL - 11), 0); }

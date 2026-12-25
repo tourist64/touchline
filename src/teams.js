@@ -2,7 +2,7 @@
 import { rng } from './util.js'; import { CLUBS, SQUADS } from './clubs.js'; import { unpack } from './roster.js'; import { TINT, SK, realLook } from './looks.js';
 const F = {
   '4-3-3': [['LB', .04, -.78], ['CB', 0, -.27], ['CB', 0, .27], ['RB', .04, .78], ['CM', .34, -.38], ['DM', .24, 0], ['CM', .38, .38], ['LW', .84, -.76], ['ST', 1, 0], ['RW', .84, .76]],
-  '4-2-3-1': [['LB', .05, -.78], ['CB', 0, -.27], ['CB', 0, .27], ['RB', .05, .78], ['DM', .26, -.24], ['DM', .28, .24], ['LW', .72, -.74], ['AM', .64, 0], ['RW', .72, .74], ['ST', 1, 0]],
+  '4-2-3-1': [['LB', .05, -.78], ['CB', 0, -.27], ['CB', 0, .27], ['RB', .05, .78], ['DM', .26, -.24], ['DM', .28, .24], ['LW', .84, -.72], ['AM', .76, 0], ['RW', .84, .72], ['ST', 1, 0]],
   '4-4-2': [['LB', .04, -.78], ['CB', 0, -.27], ['CB', 0, .27], ['RB', .04, .78], ['LM', .5, -.78], ['CM', .34, -.24], ['CM', .36, .24], ['RM', .5, .78], ['ST', .94, -.2], ['ST', 1, .2]],
   '3-5-2': [['CB', .02, -.48], ['CB', 0, 0], ['CB', .02, .48], ['LM', .42, -.88], ['CM', .36, -.32], ['DM', .24, 0], ['CM', .4, .32], ['RM', .42, .88], ['ST', .94, -.2], ['ST', 1, .2]],
   '4-1-2-1-2': [['LB', .06, -.8], ['CB', 0, -.27], ['CB', 0, .27], ['RB', .06, .8], ['DM', .2, 0], ['LM', .42, -.5], ['RM', .42, .5], ['AM', .68, 0], ['ST', .96, -.24], ['ST', 1, .24]],
@@ -12,6 +12,19 @@ const F = {
   '5-3-2': [['LB', .1, -.88], ['CB', .01, -.44], ['CB', 0, 0], ['CB', .01, .44], ['RB', .1, .88], ['CM', .36, -.4], ['DM', .26, 0], ['CM', .36, .4], ['ST', .94, -.2], ['ST', 1, .2]],
   '5-4-1': [['LB', .06, -.88], ['CB', .01, -.44], ['CB', 0, 0], ['CB', .01, .44], ['RB', .06, .88], ['LM', .5, -.72], ['CM', .32, -.24], ['CM', .32, .24], ['RM', .5, .72], ['ST', 1, 0]],
 };
+// more shapes, under the names people know them by
+const ALB = [['LB', .05, -.78], ['CB', 0, -.27], ['CB', 0, .27], ['RB', .05, .78]];
+Object.assign(F, {
+  '4-2-3-1 narrow': [...ALB, ['DM', .26, -.22], ['DM', .28, .22], ['AM', .78, -.42], ['AM', .74, 0], ['AM', .78, .42], ['ST', 1, 0]],
+  '4-3-3 holding': [...ALB, ['DM', .24, -.24], ['CM', .42, 0], ['DM', .24, .24], ['LW', .84, -.76], ['ST', 1, 0], ['RW', .84, .76]],
+  '4-3-3 attack': [...ALB, ['CM', .32, -.28], ['AM', .62, 0], ['CM', .32, .28], ['LW', .84, -.76], ['ST', 1, 0], ['RW', .84, .76]],
+  '4-3-3 false 9': [...ALB, ['CM', .34, -.36], ['DM', .24, 0], ['CM', .36, .36], ['LW', .9, -.66], ['AM', .72, 0], ['RW', .9, .66]],
+  '4-4-2 holding': [...ALB, ['LM', .5, -.78], ['DM', .25, -.22], ['DM', .27, .22], ['RM', .5, .78], ['ST', .94, -.2], ['ST', 1, .2]],
+  '4-2-2-2': [...ALB, ['DM', .26, -.22], ['DM', .28, .22], ['AM', .72, -.55], ['AM', .72, .55], ['ST', .96, -.2], ['ST', 1, .2]],
+  '4-3-2-1': [...ALB, ['CM', .34, -.4], ['CM', .3, 0], ['CM', .36, .4], ['LW', .82, -.38], ['ST', 1, 0], ['RW', .82, .38]],
+  '3-4-2-1': [['CB', .02, -.48], ['CB', 0, 0], ['CB', .02, .48], ['LM', .42, -.88], ['CM', .32, -.24], ['CM', .32, .24], ['RM', .42, .88], ['AM', .82, -.36], ['ST', 1, 0], ['AM', .82, .36]],
+  '5-2-3': [['LB', .1, -.88], ['CB', .01, -.44], ['CB', 0, 0], ['CB', .01, .44], ['RB', .1, .88], ['CM', .34, -.24], ['CM', .34, .24], ['LW', .8, -.62], ['ST', 1, 0], ['RW', .8, .62]],
+});
 export const FORMATIONS = F;
 const FN = 'Mateo Luan Elias Theo Idris Kwame Rafa Joao Nico Adem Jonas Kenji Malik Sander Owen Bruno Cole Davi Emil Finn Gael Hugo Ivo Jamal Karim Leo Milan Noah Otto Paulo Remy Sami Tariq Viktor Yusuf Zane'.split(' ');
 const LN = 'Marlowe Okoro Vance Sandoval Ferrante Lindqvist Adeyemo Castell Brandt Moura Halvorsen Diarra Pellegri Tanaka Whitlock Kovar Amsel Barros Quill Nakano Osei Rutter Salgado Trent Ulrich Vieyra Wexler Yildiz Zanetto Aldana Boateng-Rae Crane Drummel Esposti Falk Grieves Holm Ibarra Juric Kade Lozano Merino Norde Okafor-Lee Prado Quist Rourke Selke Tomic Umana Varga Wolfe Ximen Yarrow Zeller Abara Belmonte Corvo Dahl Eklund Fontaine Garrow Hale Isaksen Jarvis Keane-Roy Laurent Mbeki Novak Orsini Penrose Rask Sorel Thorne Ueda Vidal Winslow Aksoy Birch Cisse Delacroix Ewing Farris Gallo Hendry Imani Jovan Koller Lund Moreau Nyland Oduya Pike Roman Stroud Tavares Ulloa Voss Weir Yates Zorba Arden Blythe Caron Dossa Eriksen Flint Gomis Hart Iriarte Jensen Kessel Leclair Mendel Nash Ojeda Palmer Reyes Sable Tully Usman Valente Wilde Yoon Zidar'.split(' ');

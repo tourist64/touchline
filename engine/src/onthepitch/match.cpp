@@ -47,6 +47,23 @@ const std::vector<Vector3> &Match::GetAnimPositionCache(Animation *anim) const {
   return anim->GetPositions();
 }
 
+// Touchline: see Strike in match.hpp
+bool Match::ApplyStrike(int teamID) {
+  if (!strike.on || strike.team != teamID) return false;
+  strike.on = false;
+  Vector3 v = strike.v;
+  if (teamID == 1) {  // the second team sees the pitch the other way round
+    v.coords[0] = -v.coords[0];
+    v.coords[1] = -v.coords[1];
+  }
+  ball->SetRotation(strike.spinX, strike.spinY, strike.spinZ, 1.0f);
+  ball->Touch(v);
+  unsighted[1 - teamID] = GetActualTime_ms() + strike.blind_ms;
+  Guess &g = guess[1 - teamID];
+  if (g.on) g.until = GetActualTime_ms() + 1100;
+  return true;
+}
+
 Match::Match(MatchData *matchData, const std::vector<AIControlledKeyboard *> &controllers, bool animations)
     : matchData(matchData),
       first_team(GetScenarioConfig().reverse_team_processing ? 1 : 0),
