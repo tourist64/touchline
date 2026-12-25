@@ -11,6 +11,8 @@ Translated from C++ to JavaScript and changed:
   src/touch.js    dribbling touches and what makes a first touch hard
   src/contact.js  players meeting, and the ball coming off a body
   src/strike.js   how the body, pace and balance of a man change a shot or a pass
+  src/brain.js    team shape, swapping places, holding the line, marking, hunting,
+                  support positions, runs, and what to do with the ball
 Each file says at the top what was changed.
 
 src/steps.js holds movement data read from the engine's animation clips, taken
