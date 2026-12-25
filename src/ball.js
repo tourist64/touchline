@@ -3,11 +3,11 @@
 // vector in radians a second, frames are 1/60 s, and weather, wandering shots and our own net sit on top.
 export const HL = 52.5, HW = 34, GW = 3.66, GH = 2.44, BR = .11, G = 9.81, GRASS = .025;
 // The day: wind in m/s and how wet the grass is, 0 to 1. Set when a match starts.
-export const ENV = { wx: 0, wz: 0, wet: 0 };
+export const ENV = { wx: 0, wz: 0, wet: 0, wear: 0 };
 // Theirs, as they are: how much of a bounce comes back, what it loses besides, the air, and the grass twice
 // over: a part that grows with the square of the speed and a part that is always there.
 const BOUNCE = .62, LOSS = .06, DRAG = .015, FRICTION = .04, LINEAR = 1.6, POST = .8;
-const wetPull = () => 1 - .3 * ENV.wet, wetBlades = () => 1 - .38 * ENV.wet;
+const wetPull = () => (1 - .3 * ENV.wet) * (1 + .3 * ENV.wear), wetBlades = () => (1 - .38 * ENV.wet) * (1 + .3 * ENV.wear);
 export const drag = () => DRAG;
 export const slow = (v) => LINEAR * wetPull() + (FRICTION * wetBlades() + DRAG) * v * v;
 // The pull of spin: nothing much on a slow ball, most round 37 m/s, less again beyond.

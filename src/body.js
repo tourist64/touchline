@@ -87,7 +87,7 @@ export const Body = {
     if (v < 1.8 && ws < 1.8 && !(ctl && this.b.speed() > 1.2) && !P?.touch) { p.step = null; const tx = wa === null ? 0 : Math.sin(wa) * ws, tz = wa === null ? 0 : Math.cos(wa) * ws, dx = tx - p.vx, dz = tz - p.vz, d = Math.hypot(dx, dz), m = 11 * dt; p.vx += d > m ? dx / d * m : dx; p.vz += d > m ? dz / d * m : dz; p.ma = p.face; return; }
     if (ctl && ws > 1.8 && this.t - (p.trT ?? -9) < .2 && Math.abs(wrap(wa - (p.trA ?? p.ma))) > .5 && Math.hypot(this.b.x - p.x, this.b.z - p.z) < .8) { this.turnOut(p, ws, wa); P = p.step; }
     if (P && P.t >= P.n - .004) { if (P.v < 1) p.ma = P.a; P = null; } let warm = 0; if (P && this.rethink(p, P, ws, wa, ctl)) { warm = this.F.warm; P = null; }
-    if (!P) { if (v < 1) p.ma = ctl || wa === null ? p.face : wa; P = p.step = ctl ? this.carry(p, ws, wa, warm) : this.stepTo(p, best(RUN[cls(v)], v, wa === null ? 0 : wrap(wa - p.ma), ws), ws, wa, warm); }
+    if (!P) { if (v < 1) p.ma = ctl || wa === null ? p.face : wa; P = p.step = ctl ? this.carry(p, ws, wa, warm) : this.stepTo(p, best(RUN[cls(v)], v, wa === null ? 0 : wrap(wa - p.ma), ws), ws, wa, warm); if (Math.abs(P.s.ang) > .7) this.footing(p, P.s.ang, v); }
     const F = (t, A) => { const f = Math.min(P.n, t) * 100, i = Math.min(A.length - 2, f | 0); return A[i] + (A[i + 1] - A[i]) * (f - i); }, t1 = Math.min(P.n, P.t + dt), h = t1 - P.t || dt; p.vx = (F(t1, P.X) - F(P.t, P.X)) / h; p.vz = (F(t1, P.Z) - F(P.t, P.Z)) / h; P.t = t1; P.lx = p.vx; P.lz = p.vz;
     if (P.touch && !P.done && P.t >= P.touch - dt * .5) { P.done = 1; this.boot(p, P); }
   },

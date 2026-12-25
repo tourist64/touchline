@@ -10,8 +10,14 @@ Translated from C++ to JavaScript and changed:
   src/body.js     choosing and following steps, time to reach the ball
   src/touch.js    dribbling touches and what makes a first touch hard
   src/contact.js  players meeting, and the ball coming off a body
+  src/strike.js   how the body, pace and balance of a man change a shot or a pass
 Each file says at the top what was changed.
 
 src/steps.js holds movement data read from the engine's animation clips, taken
 from the copy in League-Soccer (https://github.com/awest813/League-Soccer,
 Apache License 2.0).
+
+src/strike.js, the worn pitch in src/ball.js and the keeper who keeps reading the
+ball in src/sim.js also follow changes made to the engine by zocram4cc's fork,
+GameplayFootball (https://github.com/zocram4cc/GameplayFootball, Apache License
+2.0). Translated to JavaScript and retuned.
