@@ -1,0 +1,9 @@
+// The team AI taken from Google's engine: does it hold a shape, stay onside and mark?
+const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
+const src = (f) => import('file://' + path.join(__dirname, '../src', f));
+test('a side keeps its shape: spread out in attack, goal side in defence, mostly onside', async () => {
+  const { Match } = await src('sim.js'), { TEAMS } = await src('teams.js'), m = new Match({ teams: [TEAMS[0], TEAMS[1]], diff: 2, half: 240, seed: 3 }); let n = 0, wide = 0, goal = 0, off = 0, close = 0, runs = 0;
+  for (let i = 0; i < 60 * 200; i++) { m.step(); m.ev.length = 0; const o = m.owner; if (m.state !== 'play' || !o || o.gk || i % 20) continue; const k = o.team, d = m.dir[k], S = m.sides[k], A = S.pl.filter(p => !p.gk && !p.off), D = m.sides[1 - k].pl.filter(p => !p.gk && !p.off), z = A.map(p => p.z), L = m.offLine(k); n++; wide += Math.max(...z) - Math.min(...z); goal += D.filter(p => (p.x - o.x) * d > 0).length; off += A.filter(p => p !== o && p.x * d > L + 1).length; for (const p of A) for (const q of A) if (p.i < q.i && Math.hypot(p.x - q.x, p.z - q.z) < 2) close++; if (S.runner && m.t < S.runEnd) runs++; }
+  assert.ok(n > 150); assert.ok(wide / n > 32, `width ${wide / n}`); assert.ok(goal / n > 5, `goal side ${goal / n}`); assert.ok(off / n < .6, `offside ${off / n}`); assert.ok(close / n < 1.2, `on top of each other ${close / n}`); assert.ok(runs > 10, `runs ${runs}`);
+});
+test('places are shared out so that nobody is left without one', async () => { const { Match } = await src('sim.js'), { TEAMS } = await src('teams.js'), m = new Match({ teams: [TEAMS[2], TEAMS[5]], diff: 2, half: 240, seed: 9 }); for (let i = 0; i < 1500; i++) m.step(); for (const S of m.sides) { const P = S.pl.filter(p => !p.gk && !p.off); assert.equal(new Set(P.map(p => p.dyn)).size, P.length); } });
