@@ -313,6 +313,12 @@ void PlayerController::_KeeperDeflectCommand(PlayerCommandQueue &commandQueue,
   DO_VALIDATION;
 
   if (CastPlayer()->GetFormationEntry().role != e_PlayerRole_GK) return;
+  if (match->Unsighted(team->GetID())) return;  // Touchline
+  // Touchline: he went the wrong way at a penalty
+  if (match->Guessing(team->GetID())) {
+    const float at = match->GetBall()->Predict(500).coords[1], to = match->guess[team->GetID()].y * (team->GetID() == 1 ? -1.0f : 1.0f);
+    if (fabs(at) > 1.0f ? to * at <= 0.0f : fabs(to) > 1.0f) return;
+  }
   if (match->GetBall()->Predict(400).GetDistance(player->GetPosition()) > ballDistanceOptimizeThreshold + 10.0f) return;
 
   // can't use hands if teammate intentionally kicked ball to us

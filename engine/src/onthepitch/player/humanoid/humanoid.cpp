@@ -66,6 +66,37 @@ static Vector3 PersonsDirection(Player *player, const Vector3 &asked) {
   return now.GetLength() > 0.2f ? now : asked;
 }
 
+// Touchline: where a ball that is won or parried should go: near the wanted
+// direction, to a team-mate or into space, not back to an opponent
+static Vector3 SafeDirection(Match *match, Player *player, const Vector3 &wanted, float reach) {
+  const Vector3 ball = match->GetBall()->Predict(0).Get2D();
+  const Vector3 base = wanted.Get2D().GetNormalized(Vector3(-player->GetTeam()->GetDynamicSide(), 0, 0));
+  std::vector<Player*> own, foes;
+  match->GetTeam(player->GetTeamID())->GetActivePlayers(own);
+  match->GetTeam(abs(player->GetTeamID() - 1))->GetActivePlayers(foes);
+  Vector3 best = base;
+  float bestRating = -1000.0f;
+  for (int i = -5; i <= 5; i++) {
+    const Vector3 dir = base.GetRotated2D(i * 0.1f * pi);
+    const Vector3 spot = ball + dir * reach;
+    float foe = 12.0f, mate = 12.0f;
+    for (Player *p : foes) foe = std::min(foe, (p->GetPosition() + p->GetMovement() * 0.4f - spot).GetLength());
+    for (Player *p : own) {
+      if (p != player) mate = std::min(mate, (p->GetPosition() + p->GetMovement() * 0.4f - spot).GetLength());
+    }
+    mate = std::min(mate, (player->GetPosition() + player->GetMovement() * 0.4f - spot).GetLength() + 1.0f);
+    float rating = foe - mate * 0.8f - std::abs(i) * 0.3f;
+    // never across the own goal
+    const float side = player->GetTeam()->GetDynamicSide();
+    if (spot.coords[0] * side > pitchHalfW - 1.0f && std::fabs(spot.coords[1]) < 6.0f) rating -= 50.0f;
+    if (rating > bestRating) {
+      bestRating = rating;
+      best = dir;
+    }
+  }
+  return best;
+}
+
 Humanoid::Humanoid(Player *player,
                    blunted::intrusive_ptr<Node> humanoidSourceNode,
                    blunted::intrusive_ptr<Node> fullbodySourceNode,
@@ -510,12 +541,18 @@ void Humanoid::Process() {
         // Touchline: a keeper's long kick hangs in the air instead of being shot
         if (currentAnim.functionType == e_FunctionType_HighPass &&
             CastPlayer()->GetFormationEntry().role == e_PlayerRole_GK) {
-          const float speed = std::min(touchVec.GetLength() * 0.82f, 30.0f);
-          const float lift = 0.62f;  // of the speed, about 38 degrees
+          const float speed = std::min(touchVec.GetLength() * 0.66f, 23.5f);
+          const float lift = 0.68f;  // of the speed, about 43 degrees
+          touchVec = touchVec.Get2D().GetNormalized(0) * speed * std::sqrt(1.0f - lift * lift) +
+                     Vector3(0, 0, speed * lift);
+        } else if (currentAnim.functionType == e_FunctionType_HighPass) {
+          // Touchline: lobs and crosses come down in the same place, but slower and higher
+          const float speed = touchVec.GetLength() * 0.86f;
+          const float lift = std::max(0.57f, float(touchVec.GetNormalized(0).coords[2]));
           touchVec = touchVec.Get2D().GetNormalized(0) * speed * std::sqrt(1.0f - lift * lift) +
                      Vector3(0, 0, speed * lift);
         } else if (CastPlayer()->GetFormationEntry().role == e_PlayerRole_GK) {
-          touchVec = touchVec * 0.78f;  // and what he rolls out can be controlled
+          touchVec = touchVec * 0.68f;  // and what he rolls out can be controlled
         }
 
         touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
@@ -526,6 +563,7 @@ void Humanoid::Process() {
         radian xRot = touchVec.GetNormalized(0).coords[1] * (clamp(touchVec.GetLength(), 0.0, 15.0) * forwardness);
         radian yRot = touchVec.GetNormalized(0).coords[0] * (clamp(touchVec.GetLength(), 0.0, 15.0) * forwardness);
         match->GetBall()->SetRotation(xRot, yRot, zcurve, 0.9f * (1.0f - bumpyRideBias));
+        match->ApplyStrike(team->GetID());  // Touchline
 
         team->SetLastTouchPlayer(CastPlayer(), GetTouchTypeForBodyPart(currentAnim.anim->GetVariable("touch_bodypart")));
       }
@@ -559,6 +597,7 @@ void Humanoid::Process() {
 
         match->GetBall()->Touch(touchVec);
         match->GetBall()->SetRotation(xRot, yRot, zRot, 0.7f * (1.0f - bumpyRideBias));
+        match->ApplyStrike(team->GetID());  // Touchline
         team->SetLastTouchPlayer(CastPlayer(), GetTouchTypeForBodyPart(currentAnim.anim->GetVariable("touch_bodypart")));
       }
 
@@ -567,12 +606,12 @@ void Humanoid::Process() {
         radian xRot = 0;
         radian yRot = 0;
         Vector3 touchVec = GetTrapVector(match, CastPlayer(), nextStartPos, nextStartAngle, nextBodyAngle, CalculateOutgoingMovement(currentAnim.positions), currentAnim, currentAnim.frameNum, spatialState, decayingPositionOffset, xRot, yRot);
-        touchVec =
-            touchVec * 0.5f +
-            (match->GetBall()->Predict(0).Get2D() - spatialState.position)
-                    .GetNormalized() *
-                4.0f +
-            Vector3(0, 0, boostrandom(0.5f, 1.5f));  // was 1 .. 6
+        // Touchline: a tackle or interception knocks the ball to a team-mate or into space
+        touchVec = touchVec * 0.5f +
+                   (match->GetBall()->Predict(0).Get2D() - spatialState.position).GetNormalized() * 4.0f;
+        touchVec = SafeDirection(match, CastPlayer(), touchVec, 4.0f) *
+                       clamp(touchVec.GetLength(), 3.0f, 6.0f) +
+                   Vector3(0, 0, boostrandom(0.5f, 1.2f));
 
         touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
 
@@ -612,6 +651,9 @@ void Humanoid::Process() {
                   .GetNormalized(0) *
               (currentBallMovement.GetLength() * 0.3f +
                playerMovement.GetLength() * 2.5f);
+          // Touchline: parried wide, away from the opponents
+          touchVec = SafeDirection(match, CastPlayer(), touchVec, 7.0f) *
+                     std::max(touchVec.GetLength(), 6.0f);
           touchVec.coords[2] += 1.2f;
 
           touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
@@ -626,7 +668,9 @@ void Humanoid::Process() {
         DO_VALIDATION;
         Vector3 touchVec = GetVectorFromString(currentAnim.anim->GetVariable("balldirection")).GetRotated2D(spatialState.angle);
         touchVec = touchVec * 6.0f + match->GetBall()->GetMovement() * -0.28f;
-        touchVec += Vector3(0, 0, 6);
+        // Touchline: was 6 up into the air; now away from the opponents
+        touchVec = SafeDirection(match, CastPlayer(), touchVec, 5.0f) *
+                       clamp(touchVec.GetLength(), 4.0f, 8.0f) + Vector3(0, 0, 2);
 
         touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
 

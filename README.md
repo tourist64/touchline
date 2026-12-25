@@ -23,7 +23,8 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 - **Cup**, **Training** (finishing, one on one, attack against defence, free kicks, penalties, corners), **Two players** (against each other or on the same side) and computer against computer.
 - **Clubs and squads**: change any line-up, formation, player or kit, or create a club with any players.
 - **Import squads** (under Clubs and squads): load a CSV or JSON player list from your own computer. One row per player with at least `name`, `club`, `position` and `rating`; detailed attributes are used when present. The file is read in the browser and never uploaded. No real clubs or players ship with the game.
-- **Set pieces**: you take your own, goal kicks and throw-ins included. Point, then press the key shown on screen.
+- **Tactics**: nineteen formations, a build-up style, how high the defensive line stands, mentality, and a focus for each player (hold, balanced, get forward).
+- **Set pieces**: free kicks, corners and penalties have a marker to move, a line that shows the flight, bend (Space and the arrows), a power bar with a good part, and a choice of taker (Q). Penalties have a ring to time; against one, you choose where to dive. Goal kicks and throw-ins: point, then press the key shown on screen.
 - **Style of play** (pause menu): balanced, possession, direct, wings or counter. Computer sides pick one that suits their squad.
 - **Commentary and crowd**: a commentator and an analyst who follow the match and name the players, and a home crowd that sings, groans, whistles and roars. Each has its own volume in Settings.
 - **On the grass**: a ring under your player, one line to the team-mate the pass key would find, and a target where a high ball comes down.
@@ -45,7 +46,7 @@ Press J, L or K while the ball is in the air to head or volley it. Marking, cont
 ## Where things are
 
 - `engine/`: Google Research Football. `engine/src` is Google's C++ (the match, ball, players, animation, team AI, referee), with small changes marked `Touchline`; `engine/data` is its animations. `engine/bridge.cpp` is the thin layer the page talks to. `engine/build.sh` compiles it with Emscripten and `node tools/engine.mjs <output folder>` packs it into `site/engine.wasm`. Both results are in the repository, so the game builds without a C++ compiler.
-- `src/google.js`: loads the engine and passes numbers in and out. `src/match.js`: turns the keys into the engine's buttons and its state into score, clock, events, halves, shoot-outs and training. `src/tactics.js`: styles of play as settings of the engine's own team AI.
+- `src/google.js`: loads the engine and passes numbers in and out. `src/match.js`: turns the keys into the engine's buttons and its state into score, clock, events, halves, shoot-outs and training. `src/deadball.js`: free kicks, corners and penalties. `src/tactics.js`: styles of play as settings of the engine's own team AI.
 - `src/view.js`, `src/anim.js`, `src/human.js`, `src/scene.js`, `src/pitchside.js`, `src/guides.js`: cameras and replays, the engine's joints fitted to our player models, the stadium and everything round the pitch, and the marks on the grass.
 - `src/clubs.js` holds the clubs and squads. `node tools/clubs.mjs <folder>` writes it from `tools/clubs.txt` (names, kits, grounds) and the player lists of EA's public ratings pages. `src/roster.js` packs players, `src/looks.js` picks skin and hair.
 - `src/teams.js`, `src/squads.js`, `src/db.js`, `src/store.js`: clubs and formations, the squad importer, and saving in the browser.

@@ -1,0 +1,19 @@
+const test = require('node:test'), assert = require('node:assert/strict'), { load, person, run, restart } = require('./ground.cjs');
+const game = async (seed) => { const L = await load(), pad = person(), m = new L.Match({ teams: [L.TEAMS[0], L.TEAMS[1]], humans: [{ team: 0, pad }], diff: 2, half: 9000, seed }); run(m, 3); return { m, s: pad.s }; };
+const hit = (m, s, key) => { const D = m.sp.db; s.held = { [key]: 1 }; run(m, 2, () => D.pow >= D.sweet || D.state === 'gone'); s.held = {}; assert.ok(run(m, 3, m => m.state === 'play'), 'never kicked'); };
+test('free kicks, corners and penalties wait for the player, whoever was selected before', async () => {
+  for (const seed of [1, 4]) { const { m } = await game(seed), d = m.dir[0]; for (const [k, x, z] of [['pen', 44, 0], ['corner', 55, 36], ['free', 0, 5], ['free', 33, 9], ['free', -30, -20]]) { await restart(m, k, 0, x * d, z); run(m, 3); assert.equal(m.state, 'set', k + ' was taken by itself'); assert.ok(m.sp.db, k + ' has a marker'); assert.equal(m.humans[0].ctrl, m.sp.p, k + ': the taker is yours'); } }
+});
+test('the ball goes where the marker is', async () => {
+  const { m, s } = await game(2), d = m.dir[0]; await restart(m, 'corner', 0, 55 * d, 36); const D = m.sp.db, x0 = D.to.x; s.z = -1; run(m, .3); s.z = 0; assert.ok(Math.hypot(D.to.x - x0, D.to.z + 1.5) > 1, 'the marker moves'); const to = { ...D.to }, by = m.sp.p; hit(m, s, 'lob'); run(m, 5, m => m.lastTouch !== by || m.b.y < .3 && m.st > .5); assert.ok(Math.hypot(m.b.x - to.x, m.b.z - to.z) < 5, 'the corner lands at the marker'); assert.ok(!m.stats[0].shots, 'a corner is not a shot');
+  let ok = 0; for (let i = 0; i < 6; i++) { await restart(m, 'pen', 0, 44 * d, 0); const P = m.sp.db; s.x = (i % 2 ? 1 : -1) * d; run(m, .6); s.x = 0; run(m, 4, () => P.ring < .1); const z = P.to.z; hit(m, s, 'shoot'); let at = null; run(m, 1.5, m => { if (Math.abs(m.b.x) > 53.5) at = m.b.z; return at !== null; }); if (at !== null && Math.abs(at - z) < .8) ok++; run(m, 2); } assert.ok(ok >= 4, `penalties on the marker ${ok} of 6`);
+});
+test('Q gives the kick to somebody else, and the marker stays', async () => { const { m, s } = await game(3); await restart(m, 'free', 0, 32 * m.dir[0], 6); const a = m.sp.p; s.x = m.dir[0]; run(m, .3); s.x = 0; const z = m.sp.db.to.z; s.held = { switch: 1 }; run(m, .1); s.held = {}; assert.ok(run(m, 6, m => m.state === 'set' && m.sp.ready && m.sp.p !== a), 'nobody else came'); assert.equal(m.sp.db.to.z, z); });
+test('the whistle waits until an attack is over', async () => {
+  const { Match, TEAMS } = await load(); let waited = 0, ends = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const m = new Match({ teams: [TEAMS[seed], TEAMS[seed + 9]], diff: 2, half: 30, seed }); let over = 0, last = 0; assert.ok(run(m, 200, m => { if (m.state === 'half') return true; if (m.added && m.minute() >= m.cap() + m.added) { over++; if (m.state === 'play') last = m.owner ? m.b.x * m.dir[m.owner.team] : 0; } return false; }), 'half time never came'); ends++; if (over > 50) waited++; assert.ok(last < 12, `seed ${seed}: stopped with the ball ${last.toFixed(0)} m into an attack`); assert.ok(!m.flight?.shot, 'stopped during a shot'); }
+  assert.ok(waited >= 1, 'it never had to wait');
+});
+test('a focus moves a man, and every formation has eleven men in their places', async () => {
+  const { Match, TEAMS, FORMATIONS } = await load(), m = new Match({ teams: [TEAMS[0], TEAMS[1]], diff: 2, half: 60, seed: 2 }), S = m.sides[0]; for (const f in FORMATIONS) { assert.equal(FORMATIONS[f].length, 10, f); S.form = f; S.focus = {}; m.refit(); run(m, .3); const p = S.pl[1], x = m.slot(p).x; S.focus[p.i] = 1; assert.ok(m.slot(p).x > x, f); m.refit(); run(m, .3); }
+});

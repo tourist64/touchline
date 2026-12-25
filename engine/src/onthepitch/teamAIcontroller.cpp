@@ -94,8 +94,23 @@ Player *SelectAttackingRunPlayer(Team *team) {
   Vector3 offenseFocusPos = possessionPlayer->GetPosition() +
                             Vector3(-team->GetDynamicSide() * 26.0f, 0, 0);
 
-  Player *attackingRunPlayer = AI_GetClosestPlayer(team, offenseFocusPos, true, possessionPlayer);
-  return attackingRunPlayer;
+  // Touchline: of the men who could go, the one with the most room in front of him
+  std::vector<Player*> men;
+  AI_GetClosestPlayers(team, offenseFocusPos, true, men, 4);
+  Player *best = 0;
+  float bestRating = -1000.0f;
+  for (Player *man : men) {
+    if (man == possessionPlayer || man->GetFormationEntry().role == e_PlayerRole_GK) continue;
+    const Vector3 spot = man->GetPosition() + Vector3(-team->GetDynamicSide() * 9.0f, 0, 0);
+    Player *foe = AI_GetClosestPlayer(team->GetMatch()->GetTeam(abs(team->GetID() - 1)), spot, false);
+    const float room = foe ? std::min((foe->GetPosition() - spot).GetLength(), 12.0f) : 12.0f;
+    const float rating = room - (man->GetPosition() - offenseFocusPos).GetLength() * 0.5f;
+    if (rating > bestRating) {
+      bestRating = rating;
+      best = man;
+    }
+  }
+  return best ? best : AI_GetClosestPlayer(team, offenseFocusPos, true, possessionPlayer);
 }
 
 void TeamAIController::Process() {
@@ -229,7 +244,7 @@ void TeamAIController::Process() {
       if (match->GetBestPossessionTeam() == team) {
         DO_VALIDATION;
 
-        float neededRating = 0.5f;
+        float neededRating = 0.4f;  // Touchline: was .5, more runs
 
         // from a certain distance, running is not very useful (can't pass that far)
         Player *runner = SelectAttackingRunPlayer(team);
@@ -386,6 +401,11 @@ Vector3 TeamAIController::GetAdaptedFormationPosition(
   float adaptedWidth = width * (offense_widthFactor * possessionBias +
                                 defense_widthFactor * (1.0f - possessionBias));
 
+  // Touchline: without the ball the side closes up into a block that moves with it
+  const float compact = 1.0f - NormalizedClamp(fadingTeamPossessionAmount - 0.5f, 0.2f, 0.8f);
+  adaptedDepth *= 1.0f - 0.38f * compact;
+  adaptedWidth *= 1.0f - 0.24f * compact;
+
   float offsetX =
       pitchHalfW * team->GetDynamicSide() *
       ((offense_ownHalfFactor * 2.0f - 1.0f) * possessionBias +
@@ -416,6 +436,13 @@ Vector3 TeamAIController::GetAdaptedFormationPosition(
       centerX + adaptedDepth * pitchHalfW * -team->GetDynamicSide();
   float lowYBound = centerY - adaptedWidth * pitchHalfH;
   float highYBound = centerY + adaptedWidth * pitchHalfH;
+
+  // Touchline: the last line does not follow the ball all the way up, and the men in front stay near it
+  const float tooHigh = pitchHalfW - backXBound * team->GetDynamicSide() - highestLine;
+  if (tooHigh > 0) {
+    backXBound += tooHigh * compact * team->GetDynamicSide();
+    frontXBound += tooHigh * compact * 0.3f * team->GetDynamicSide();
+  }
 
   // if (player->GetTeam()->GetID() == 0) { DO_VALIDATION;
   //   SetGreenDebugPilon(Vector3(backXBound, 0, 0));
@@ -1018,16 +1045,23 @@ void TeamAIController::PrepareSetPiece(e_GameMode setPiece, Team *other_team,
                               .GetLength() < 40.0) {
                     DO_VALIDATION;
                     std::vector<Player *> result;
+                    // Touchline: as many men as the danger asks for (was always 3), and
+                    // they cover the near side while the keeper has the other
+                    const Vector3 wallBall = match->GetBall()->Predict(0).Get2D();
+                    const float wallRange = (wallBall - Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0)).GetLength();
+                    const unsigned int wallSize = fabs(wallBall.coords[1]) > 17.0f ? 2 : wallRange < 24.0f ? 5 : wallRange < 29.0f ? 4 : wallRange < 34.0f ? 3 : 2;
+                    const float nearSide = fabs(wallBall.coords[1]) < 0.5f ? 1.0f : signSide(wallBall.coords[1]);
                     AI_GetClosestPlayers(team,
                                          match->GetBall()->Predict(0).Get2D(),
-                                         false, result, 3);
+                                         false, result,
+                                         wallSize);
                     for (unsigned int i = 0; i < result.size(); i++) {
                       DO_VALIDATION;
                       Vector3 toGoal =
-                          (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) -
+                          (Vector3(team->GetDynamicSide() * pitchHalfW, nearSide * 1.9f, 0) -
                            match->GetBall()->Predict(0).Get2D())
                               .GetNormalized(0);
-                      toGoal += Vector3(0, 1.0 - i, 0) * 0.07;
+                      toGoal += Vector3(0, (result.size() - 1) * 0.5f - i, 0) * 0.062f;
                       toGoal.Normalize();
                       result[i]->ResetPosition(
                           match->GetBall()->Predict(0).Get2D() + toGoal * 9.15f,
@@ -1146,6 +1180,17 @@ void TeamAIController::PrepareSetPiece(e_GameMode setPiece, Team *other_team,
                 AI_GetClosestPlayers(team, match->GetBall()->Predict(0).Get2D(),
                                      false, players, 2);
                 taker = players[0];
+                {  // Touchline: the man who was chosen for it
+                  const int want = match->setPieceTaker[team->GetID()];
+                  std::vector<Player*> all;
+                  team->GetAllPlayers(all);
+                  if (want >= 0 && want < (int)all.size() && all[want]->IsActive() &&
+                      all[want]->GetFormationEntry().role != e_PlayerRole_GK &&
+                      (setPiece == e_GameMode_FreeKick || setPiece == e_GameMode_Penalty ||
+                       setPiece == e_GameMode_Corner)) {
+                    taker = all[want];
+                  }
+                }
                 if (setPiece == e_GameMode_KickOff) {
                   DO_VALIDATION;
                   // Do nothing

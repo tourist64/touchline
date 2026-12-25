@@ -151,6 +151,21 @@ void Ball::SetRotation(real x, real y, real z, float bias) {
   CalculatePrediction();
 }
 
+void Ball::Foresee(const Vector3 &velocity, float x, float y, float z, Vector3 *path, int n) {
+  const Vector3 keepMomentum = momentum, keepPosition = positionBuffer;
+  const Quaternion keepRotation = rotation_ms;
+  valid_predictions = 0;
+  if (positionBuffer.coords[2] < 0.11f) positionBuffer.coords[2] = 0.11f;
+  momentum.Set(velocity);
+  SetRotation(x, y, z, 1.0f);
+  for (int i = 0; i < n; i++) path[i] = Predict(i * 10);
+  momentum = keepMomentum;
+  positionBuffer = keepPosition;
+  rotation_ms = keepRotation;
+  valid_predictions = 0;
+  CalculatePrediction();
+}
+
 BallSpatialInfo Ball::CalculatePrediction() {
   DO_VALIDATION;
   UpdatePredictions();

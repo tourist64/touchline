@@ -125,6 +125,10 @@ class TeamAIController {
     float width = 0.0f;
 
     float offsideTrapX = 0.0f;
+  public:
+    // Touchline: how far from its own goal the last line goes without the ball, in metres
+    float highestLine = 47.0f;
+  private:
 
     unsigned long endApplyAttackingRun_ms = 0;
     Player *attackingRunPlayer;

@@ -82,6 +82,16 @@ class Match {
     void StartSetPiece() { DO_VALIDATION; inSetPiece = true; }
     void StopSetPiece() { DO_VALIDATION; inSetPiece = false; }
     bool IsInSetPiece() const { return inSetPiece; }
+    // Touchline: a dead ball that was aimed. The taker's next kick sends the ball this way (pitch axes).
+    struct Strike { bool on = false; int blind_ms = 0; int team = 0; Vector3 v; float spinX = 0, spinY = 0, spinZ = 0; } strike;
+    bool ApplyStrike(int teamID);
+    int setPieceTaker[2] = {-1, -1};  // Touchline: who takes it, or -1
+    // Touchline: the side a keeper goes to at a penalty (y of the pitch), and until when he is committed
+    struct Guess { bool on = false; float y = 0; unsigned long until = 0; } guess[2];
+    // Touchline: until when the wall hides the ball from a keeper
+    unsigned long unsighted[2] = {0, 0};
+    bool Unsighted(int teamID) const { return unsighted[teamID] > GetActualTime_ms(); }
+    bool Guessing(int teamID) const { return guess[teamID].on && guess[teamID].until > GetActualTime_ms(); }
     Referee *GetReferee() { DO_VALIDATION; return referee; }
     Officials *GetOfficials() { DO_VALIDATION; return officials; }
 

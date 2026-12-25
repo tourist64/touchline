@@ -107,6 +107,27 @@ EMSCRIPTEN_KEEPALIVE void tl_order(int mode, int team, float x, float y, float w
   SetGame(env);
   match()->GetReferee()->Order(e_GameMode(mode), team, Vector3(x, y, 0), int(wait * 100) * 10);
 }
+// the way the ball would go: velocity and spin, then x, y, z every 20 ms
+EMSCRIPTEN_KEEPALIVE float *tl_flight(float vx, float vy, float vz, float sx, float sy, float sz) {
+  static Vector3 way[300];
+  static float path[150 * 3];
+  SetGame(env);
+  match()->GetBall()->Foresee(Vector3(vx, vy, vz), sx, sy, sz, way, 300);
+  for (int i = 0; i < 150; i++) for (int k = 0; k < 3; k++) path[i * 3 + k] = way[i * 2].coords[k];
+  return path;
+}
+// on: the next kick of this side sends the ball exactly this way
+EMSCRIPTEN_KEEPALIVE void tl_strike(int on, int blind_ms, int team, float vx, float vy, float vz, float sx, float sy, float sz) {
+  SetGame(env);
+  Match::Strike &s = match()->strike;
+  s.on = on; s.blind_ms = blind_ms; s.team = team; s.v = Vector3(vx, vy, vz); s.spinX = sx; s.spinY = sy; s.spinZ = sz;
+}
+EMSCRIPTEN_KEEPALIVE void tl_taker(int team, int i) { SetGame(env); match()->setPieceTaker[team] = i; }
+EMSCRIPTEN_KEEPALIVE void tl_guess(int on, int team, float y) {
+  SetGame(env);
+  Match::Guess &g = match()->guess[team];
+  g.on = on; g.y = y; g.until = 0;
+}
 EMSCRIPTEN_KEEPALIVE void tl_hurry() { SetGame(env); match()->GetReferee()->Hurry(); }
 
 // a new formation while the match goes on
@@ -117,18 +138,19 @@ EMSCRIPTEN_KEEPALIVE void tl_shape(int t) {
     TeamData &d = match()->GetMatchData()->GetTeamData(t);
     FormationEntry f = d.GetFormationEntry(i);
     f.role = e_PlayerRole(int(q[2]));
-    f.position = Vector3(q[0], q[1], 0) * 0.6f + GetDefaultRolePosition(f.role) * 0.4f;
+    f.position = Vector3(q[0], q[1], 0) * 0.9f + GetDefaultRolePosition(f.role) * 0.1f;
     d.SetFormationEntry(i, f);
   }
 }
 // how high and how wide the side plays with the ball and without it
-EMSCRIPTEN_KEEPALIVE void tl_lean(int t, float offDepth, float defDepth, float offWidth, float defWidth) {
+EMSCRIPTEN_KEEPALIVE void tl_lean(int t, float offDepth, float defDepth, float offWidth, float defWidth, float line) {
   SetGame(env);
   TeamAIController *c = match()->GetTeam(t)->GetController();
   c->Lean("position_offense_depth_factor", offDepth);
   c->Lean("position_defense_depth_factor", defDepth);
   c->Lean("position_offense_width_factor", offWidth);
   c->Lean("position_defense_width_factor", defWidth);
+  c->highestLine = line;
 }
 EMSCRIPTEN_KEEPALIVE void tl_level(int t, float v) { SetGame(env); match()->GetTeam(t)->SetAiDifficulty(v); }
 EMSCRIPTEN_KEEPALIVE void tl_rest(int t, int i, float v) {

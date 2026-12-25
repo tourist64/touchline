@@ -140,9 +140,26 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
            match->GetBallRetainer() == player) {
     DO_VALIDATION;
 
+    // Touchline: a person's restart waits for the person
+    if (match->IsInSetPiece() && team->HasPeople() &&
+        !(match->strike.on && match->strike.team == team->GetID())) {
+      _SetPieceCommand(commandQueue);
+      return;
+    }
+
     PlayerCommand actionCommand;
 
-    if (team->GetController()->GetSetPieceType() == e_GameMode_Penalty) {
+    // Touchline: the page has aimed this one
+    if (match->strike.on && match->strike.team == team->GetID() && match->GetBallRetainer() != player) {
+      Vector3 way = match->strike.v.Get2D() * (team->GetID() == 1 ? -1.0f : 1.0f);
+      actionCommand.desiredFunctionType = e_FunctionType_Shot;
+      actionCommand.useDesiredMovement = false;
+      actionCommand.useDesiredLookAt = false;
+      actionCommand.touchInfo.desiredDirection = way.GetNormalized(Vector3(-team->GetDynamicSide(), 0, 0));
+      actionCommand.touchInfo.desiredPower = 0.7f;
+      commandQueue.push_back(actionCommand);
+
+    } else if (team->GetController()->GetSetPieceType() == e_GameMode_Penalty) {
       DO_VALIDATION;
 
       actionCommand.desiredFunctionType = e_FunctionType_Shot;
@@ -786,7 +803,7 @@ Vector3 ElizaController::GetSupportPosition_ForceField(
 
   Vector3 forceFieldPosition = currentPos + AI_GetForceFieldMovement(forceField, currentPos, 7);//8);
 
-  float margin = 0.08f;
+  float margin = 0.5f;  // Touchline: was .08, runners stay onside better
   if (forceNoOffside)
     if (forceFieldPosition.coords[0] * -team->GetDynamicSide() >
         (offsideX * -team->GetDynamicSide()) - margin)

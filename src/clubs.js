@@ -3,88 +3,88 @@ export const CLUBS = ["Premier League|4-3-3|Arsenal|ARS|Emirates Stadium|#db0007
 "Premier League|4-2-3-1|Aston Villa|AVL|Villa Park|#670e36|#95bfe5|#95bfe5|sleeves|#ffffff|#95bfe5|#ffffff|#670e36|.58|.7",
 "Premier League|4-2-3-1|Chelsea|CHE|Stamford Bridge|#034694|#034694|#ffffff|plain|#034694|#ffffff|#f3efe4|#034694|.68|.75",
 "Premier League|4-2-3-1|Everton|EVE|Hill Dickinson Stadium|#003399|#003399|#ffffff|plain|#ffffff|#ffffff|#f2e6c4|#1b2a4a|.45|.65",
-"Premier League|4-4-2|Liverpool|LIV|Anfield|#c8102e|#c8102e|#ffffff|plain|#c8102e|#c8102e|#f3ede0|#a50e26|.68|.85",
+"Premier League|4-2-2-2|Liverpool|LIV|Anfield|#c8102e|#c8102e|#ffffff|plain|#c8102e|#c8102e|#f3ede0|#a50e26|.68|.85",
 "Premier League|4-3-3|Manchester City|MCI|Etihad Stadium|#6cabdd|#6cabdd|#ffffff|plain|#ffffff|#6cabdd|#15171c|#c6e03a|.8|.8",
 "Premier League|4-2-3-1|Manchester United|MUN|Old Trafford|#da291c|#da291c|#ffffff|plain|#ffffff|#15161a|#f4f4f4|#5b2a86|.58|.7",
 "Premier League|4-4-2|Newcastle United|NEW|St James' Park|#ffffff|#17181c|#17181c|stripes|#17181c|#17181c|#1c4a3f|#e0c98a|.52|.85",
 "Premier League|4-2-3-1|Nottingham Forest|NFO|City Ground|#dd0000|#dd0000|#ffffff|plain|#ffffff|#dd0000|#f4f4f4|#dd0000|.42|.6",
 "Premier League|4-3-3|Tottenham Hotspur|TOT|Tottenham Hotspur Stadium|#ffffff|#ffffff|#132257|plain|#132257|#ffffff|#16181d|#c9cdd6|.6|.8",
-"Premier League|4-4-2|Fulham|FUL|Craven Cottage|#ffffff|#ffffff|#15161a|plain|#15161a|#ffffff|#c4122f|#ffffff|.55|.6",
+"Premier League|4-2-3-1|Fulham|FUL|Craven Cottage|#ffffff|#ffffff|#15161a|plain|#15161a|#ffffff|#c4122f|#ffffff|.55|.6",
 "Premier League|3-4-3|Crystal Palace|CRY|Selhurst Park|#1b458f|#c4122e|#ffffff|stripes|#1b458f|#1b458f|#f4e04d|#1b458f|.45|.75",
 "Premier League|4-2-3-1|Brighton & Hove Albion|BHA|Amex Stadium|#0057b8|#ffffff|#ffffff|stripes|#0057b8|#ffffff|#f5d84a|#1a2340|.63|.75",
 "Premier League|4-3-3|Brentford|BRE|Gtech Community Stadium|#e30613|#ffffff|#ffffff|stripes|#17181c|#17181c|#1c2b4a|#7fd0e8|.45|.75",
-"Premier League|4-4-2|Bournemouth|BOU|Vitality Stadium|#da291c|#15161a|#ffffff|stripes|#15161a|#15161a|#f1ede2|#da291c|.52|.9",
+"Premier League|4-2-3-1|Bournemouth|BOU|Vitality Stadium|#da291c|#15161a|#ffffff|stripes|#15161a|#15161a|#f1ede2|#da291c|.52|.9",
 "Premier League|4-3-3|Leeds United|LEE|Elland Road|#ffffff|#ffffff|#1d428a|plain|#ffffff|#ffffff|#1d2f5e|#ffcd00|.5|.8",
 "Premier League|4-2-3-1|Sunderland|SUN|Stadium of Light|#eb172b|#ffffff|#ffffff|stripes|#15161a|#15161a|#1f3b70|#e9c46a|.47|.7",
 "Premier League|4-2-3-1|Coventry City|COV|Coventry Building Society Arena|#7cc4ee|#7cc4ee|#14264a|plain|#7cc4ee|#7cc4ee|#15161a|#7cc4ee|.5|.7",
 "Premier League|4-2-3-1|Hull City|HUL|MKM Stadium|#f18a01|#15161a|#15161a|stripes|#15161a|#f18a01|#f4f4f4|#f18a01|.45|.6",
-"Premier League|4-4-2|Ipswich Town|IPS|Portman Road|#2447b2|#2447b2|#ffffff|plain|#ffffff|#2447b2|#f4f0e6|#b0182c|.5|.65",
-"La Liga|4-4-2|Atletico Madrid|ATM|Riyadh Air Metropolitano|#cb3524|#ffffff|#1d3a7a|stripes|#1d3a7a|#cb3524|#1b2340|#e8475b|.48|.7",
+"Premier League|4-2-3-1|Ipswich Town|IPS|Portman Road|#2447b2|#2447b2|#ffffff|plain|#ffffff|#2447b2|#f4f0e6|#b0182c|.5|.65",
+"La Liga|4-2-3-1|Atletico Madrid|ATM|Riyadh Air Metropolitano|#cb3524|#ffffff|#1d3a7a|stripes|#1d3a7a|#cb3524|#1b2340|#e8475b|.48|.7",
 "La Liga|4-3-3|Barcelona|BAR|Spotify Camp Nou|#a50044|#004d98|#edbb00|stripes|#004d98|#004d98|#f0c33c|#7a1238|.82|.92",
-"La Liga|4-4-2|Deportivo La Coruna|DEP|Riazor|#2458b8|#ffffff|#ffffff|stripes|#2458b8|#2458b8|#23262d|#8fc1ee|.5|.6",
+"La Liga|4-2-3-1|Deportivo La Coruna|DEP|Riazor|#2458b8|#ffffff|#ffffff|stripes|#2458b8|#2458b8|#23262d|#8fc1ee|.5|.6",
 "La Liga|4-2-3-1|Real Madrid|RMA|Santiago Bernabeu|#ffffff|#ffffff|#c4a052|plain|#ffffff|#ffffff|#16294f|#e6ecf5|.65|.72",
 "La Liga|4-2-3-1|Athletic Club|ATH|San Mames|#ee2523|#ffffff|#15161a|stripes|#15161a|#15161a|#2050a0|#ffffff|.48|.85",
 "La Liga|4-3-3|Real Betis|BET|Benito Villamarin|#0bb363|#ffffff|#ffffff|stripes|#ffffff|#0bb363|#1f2a4d|#0bb363|.6|.62",
 "La Liga|4-4-2|Celta Vigo|CEL|Balaidos|#8ac3ee|#8ac3ee|#c8102e|plain|#ffffff|#8ac3ee|#1b1d24|#8ac3ee|.55|.65",
 "La Liga|4-2-3-1|Espanyol|ESP|RCDE Stadium|#2f7fd0|#ffffff|#ffffff|stripes|#2f7fd0|#2f7fd0|#1b2036|#e23b4b|.42|.65",
-"La Liga|4-4-2|Racing Santander|RAC|El Sardinero|#ffffff|#ffffff|#167a4b|plain|#15161a|#15161a|#167a4b|#ffffff|.52|.65",
-"La Liga|4-4-2|Real Sociedad|RSO|Reale Arena|#0067b1|#ffffff|#ffffff|stripes|#ffffff|#0067b1|#15161a|#e4b04a|.62|.75",
+"La Liga|4-2-3-1|Racing Santander|RAC|El Sardinero|#ffffff|#ffffff|#167a4b|plain|#15161a|#15161a|#167a4b|#ffffff|.52|.65",
+"La Liga|4-3-3|Real Sociedad|RSO|Reale Arena|#0067b1|#ffffff|#ffffff|stripes|#ffffff|#0067b1|#15161a|#e4b04a|.62|.75",
 "La Liga|4-3-3|Valencia|VAL|Mestalla|#ffffff|#ffffff|#15161a|plain|#15161a|#ffffff|#ee7a1f|#15161a|.48|.6",
-"La Liga|4-4-2|Alaves|ALA|Mendizorrotza|#1d50a5|#ffffff|#ffffff|stripes|#1d50a5|#ffffff|#f1ede4|#1d50a5|.4|.7",
+"La Liga|4-2-3-1|Alaves|ALA|Mendizorrotza|#1d50a5|#ffffff|#ffffff|stripes|#1d50a5|#ffffff|#f1ede4|#1d50a5|.4|.7",
 "La Liga|4-3-3|Elche|ELC|Martinez Valero|#ffffff|#06804a|#06804a|band|#ffffff|#ffffff|#06804a|#ffffff|.6|.55",
-"La Liga|4-4-2|Osasuna|OSA|El Sadar|#c4122f|#c4122f|#14284f|plain|#14284f|#14284f|#1b1d24|#c4122f|.45|.7",
+"La Liga|4-2-3-1|Osasuna|OSA|El Sadar|#c4122f|#c4122f|#14284f|plain|#14284f|#14284f|#1b1d24|#c4122f|.45|.7",
 "La Liga|4-2-3-1|Rayo Vallecano|RAY|Vallecas|#ffffff|#e53027|#e53027|sash|#ffffff|#ffffff|#17181c|#e53027|.52|.85",
-"La Liga|4-4-2|Sevilla|SEV|Ramon Sanchez-Pizjuan|#ffffff|#ffffff|#d81e2c|plain|#ffffff|#ffffff|#c8102e|#ffffff|.5|.65",
-"La Liga|4-4-2|Villarreal|VIL|Estadio de la Ceramica|#ffe34d|#ffe34d|#164a94|plain|#ffe34d|#ffe34d|#16305e|#ffe34d|.52|.65",
+"La Liga|4-2-3-1|Sevilla|SEV|Ramon Sanchez-Pizjuan|#ffffff|#ffffff|#d81e2c|plain|#ffffff|#ffffff|#c8102e|#ffffff|.5|.65",
+"La Liga|4-2-3-1|Villarreal|VIL|Estadio de la Ceramica|#ffe34d|#ffe34d|#164a94|plain|#ffe34d|#ffe34d|#16305e|#ffe34d|.52|.65",
 "La Liga|4-2-3-1|Malaga|MLG|La Rosaleda|#5fb0e6|#ffffff|#ffffff|stripes|#ffffff|#5fb0e6|#462a6e|#ffffff|.5|.65",
-"La Liga|4-4-2|Levante|LEV|Ciutat de Valencia|#a5193d|#14448c|#ffd447|stripes|#14448c|#14448c|#f2f2f2|#14448c|.47|.6",
-"La Liga|4-4-2|Getafe|GET|Coliseum|#1b5cb0|#1b5cb0|#ffffff|plain|#1b5cb0|#1b5cb0|#d62b38|#ffffff|.33|.8",
-"Serie A|4-4-2|Juventus|JUV|Allianz Stadium|#ffffff|#15161a|#15161a|stripes|#ffffff|#ffffff|#1e2f63|#e9c9d6|.6|.7",
+"La Liga|4-3-3|Levante|LEV|Ciutat de Valencia|#a5193d|#14448c|#ffd447|stripes|#14448c|#14448c|#f2f2f2|#14448c|.47|.6",
+"La Liga|4-3-3|Getafe|GET|Coliseum|#1b5cb0|#1b5cb0|#ffffff|plain|#1b5cb0|#1b5cb0|#d62b38|#ffffff|.33|.8",
+"Serie A|4-2-3-1|Juventus|JUV|Allianz Stadium|#ffffff|#15161a|#15161a|stripes|#ffffff|#ffffff|#1e2f63|#e9c9d6|.6|.7",
 "Serie A|4-2-3-1|Napoli|NAP|Diego Armando Maradona|#12a0d7|#12a0d7|#ffffff|plain|#ffffff|#12a0d7|#f4f4f4|#12a0d7|.6|.7",
 "Serie A|4-3-3|Parma|PAR|Ennio Tardini|#ffffff|#ffffff|#15161a|plain|#15161a|#ffffff|#f1c622|#1f3f94|.45|.6",
-"Serie A|4-4-2|Roma|ROM|Stadio Olimpico|#8e1f2f|#8e1f2f|#f0bc42|plain|#8e1f2f|#8e1f2f|#f1ece0|#8e1f2f|.55|.85",
+"Serie A|3-4-2-1|Roma|ROM|Stadio Olimpico|#8e1f2f|#8e1f2f|#f0bc42|plain|#8e1f2f|#8e1f2f|#f1ece0|#8e1f2f|.55|.85",
 "Serie A|3-5-2|Torino|TOR|Olimpico Grande Torino|#8a1e03|#8a1e03|#ffffff|plain|#ffffff|#8a1e03|#f4f4f4|#8a1e03|.47|.7",
-"Serie A|4-4-2|Bologna|BOL|Renato Dall'Ara|#a21c26|#1a2f48|#ffffff|stripes|#ffffff|#1a2f48|#f4f4f4|#a21c26|.58|.85",
-"Serie A|4-4-2|Udinese|UDI|Bluenergy Stadium|#ffffff|#15161a|#15161a|stripes|#15161a|#ffffff|#e8c23a|#15161a|.42|.6",
-"Serie A|4-4-2|Lecce|LEC|Via del Mare|#f6d13a|#d2232a|#1b3f8b|stripes|#1b3f8b|#1b3f8b|#f4f4f4|#d2232a|.4|.6",
+"Serie A|4-2-3-1|Bologna|BOL|Renato Dall'Ara|#a21c26|#1a2f48|#ffffff|stripes|#ffffff|#1a2f48|#f4f4f4|#a21c26|.58|.85",
+"Serie A|3-5-2|Udinese|UDI|Bluenergy Stadium|#ffffff|#15161a|#15161a|stripes|#15161a|#ffffff|#e8c23a|#15161a|.42|.6",
+"Serie A|4-2-2-2|Lecce|LEC|Via del Mare|#f6d13a|#d2232a|#1b3f8b|stripes|#1b3f8b|#1b3f8b|#f4f4f4|#d2232a|.4|.6",
 "Serie A|4-2-3-1|Como|COM|Giuseppe Sinigaglia|#1a4c9c|#1a4c9c|#ffffff|plain|#1a4c9c|#1a4c9c|#f4f4f4|#1a4c9c|.72|.85",
 "Serie A|4-4-2|Cagliari|CAG|Unipol Domus|#b01028|#12264c|#ffffff|half|#12264c|#12264c|#f4f4f4|#b01028|.42|.6",
-"Serie A|4-4-2|Fiorentina|FIO|Artemio Franchi|#5b2b82|#5b2b82|#ffffff|plain|#5b2b82|#5b2b82|#f4f4f4|#5b2b82|.55|.65",
+"Serie A|4-2-3-1|Fiorentina|FIO|Artemio Franchi|#5b2b82|#5b2b82|#ffffff|plain|#5b2b82|#5b2b82|#f4f4f4|#5b2b82|.55|.65",
 "Serie A|3-5-2|Genoa|GEN|Luigi Ferraris|#c1121f|#14284f|#ffffff|half|#14284f|#14284f|#f4f4f4|#c1121f|.43|.65",
 "Serie A|4-3-3|Lazio|LAZ|Stadio Olimpico|#87d8f7|#87d8f7|#ffffff|plain|#ffffff|#87d8f7|#14264a|#87d8f7|.52|.65",
 "Serie A|3-4-3|Atalanta|ATA|Gewiss Stadium|#1e71b8|#15161a|#ffffff|stripes|#15161a|#15161a|#f4f4f4|#1e71b8|.56|.88",
 "Serie A|3-5-2|Inter|INT|San Siro|#0a5cb8|#15161a|#f0c75e|stripes|#15161a|#15161a|#f4f4f4|#0a5cb8|.62|.72",
-"Serie A|4-4-2|AC Milan|MIL|San Siro|#c8102e|#15161a|#ffffff|stripes|#ffffff|#15161a|#f4f4f4|#c8102e|.56|.68",
+"Serie A|4-3-3|AC Milan|MIL|San Siro|#c8102e|#15161a|#ffffff|stripes|#ffffff|#15161a|#f4f4f4|#c8102e|.56|.68",
 "Serie A|4-3-3|Sassuolo|SAS|Mapei Stadium|#0ba34c|#15161a|#ffffff|stripes|#15161a|#15161a|#f4f4f4|#0ba34c|.52|.6",
 "Serie A|4-4-2|Monza|MON|U-Power Stadium|#d9102b|#d9102b|#ffffff|plain|#d9102b|#d9102b|#f4f4f4|#d9102b|.48|.6",
-"Serie A|4-4-2|Venezia|VEN|Pier Luigi Penzo|#17181c|#17181c|#f08a2c|plain|#17181c|#17181c|#f4efe4|#1c6b4c|.52|.62",
+"Serie A|3-5-2|Venezia|VEN|Pier Luigi Penzo|#17181c|#17181c|#f08a2c|plain|#17181c|#17181c|#f4efe4|#1c6b4c|.52|.62",
 "Serie A|4-3-3|Frosinone|FRO|Benito Stirpe|#ffd43a|#ffd43a|#1b4fa0|plain|#1b4fa0|#ffd43a|#1b4fa0|#ffd43a|.46|.6",
 "Bundesliga|4-3-3|RB Leipzig|RBL|Red Bull Arena|#ffffff|#ffffff|#dd0741|plain|#dd0741|#ffffff|#1c2338|#dd0741|.55|.9",
 "Bundesliga|4-2-3-1|Hamburger SV|HSV|Volksparkstadion|#ffffff|#ffffff|#0a3f86|plain|#d5202c|#0a3f86|#17305e|#ffffff|.5|.65",
-"Bundesliga|4-4-2|Koln|KOE|RheinEnergieStadion|#ffffff|#ffffff|#e1000f|plain|#ffffff|#ffffff|#d3101f|#ffffff|.48|.75",
+"Bundesliga|4-2-3-1|Koln|KOE|RheinEnergieStadion|#ffffff|#ffffff|#e1000f|plain|#ffffff|#ffffff|#d3101f|#ffffff|.48|.75",
 "Bundesliga|4-2-3-1|Bayern Munich|FCB|Allianz Arena|#dc052d|#dc052d|#ffffff|plain|#dc052d|#dc052d|#f2f0ea|#a3192e|.75|.92",
-"Bundesliga|4-4-2|Borussia Dortmund|BVB|Signal Iduna Park|#fde100|#fde100|#15161a|plain|#15161a|#fde100|#17181c|#fde100|.6|.75",
+"Bundesliga|3-4-2-1|Borussia Dortmund|BVB|Signal Iduna Park|#fde100|#fde100|#15161a|plain|#15161a|#fde100|#17181c|#fde100|.6|.75",
 "Bundesliga|3-4-3|Bayer Leverkusen|B04|BayArena|#e32221|#15161a|#ffffff|half|#15161a|#15161a|#f4f4f4|#e32221|.66|.8",
-"Bundesliga|4-4-2|Borussia Monchengladbach|BMG|Borussia-Park|#ffffff|#ffffff|#15161a|plain|#ffffff|#ffffff|#17181c|#2aa35a|.5|.65",
-"Bundesliga|4-4-2|Freiburg|SCF|Europa-Park Stadion|#d2101e|#d2101e|#ffffff|plain|#15161a|#d2101e|#f4f4f4|#15161a|.5|.75",
+"Bundesliga|3-4-2-1|Borussia Monchengladbach|BMG|Borussia-Park|#ffffff|#ffffff|#15161a|plain|#ffffff|#ffffff|#17181c|#2aa35a|.5|.65",
+"Bundesliga|4-2-3-1|Freiburg|SCF|Europa-Park Stadion|#d2101e|#d2101e|#ffffff|plain|#15161a|#d2101e|#f4f4f4|#15161a|.5|.75",
 "Bundesliga|4-4-2|Stuttgart|VFB|MHPArena|#ffffff|#e32219|#e32219|band|#ffffff|#ffffff|#c8141c|#ffffff|.65|.8",
 "Bundesliga|4-2-3-1|Werder Bremen|SVW|Weserstadion|#1d9053|#1d9053|#ffffff|plain|#ffffff|#1d9053|#f4f4f4|#1d9053|.5|.7",
 "Bundesliga|4-3-3|Mainz|M05|Mewa Arena|#c3141e|#c3141e|#ffffff|plain|#ffffff|#c3141e|#f4f4f4|#c3141e|.45|.85",
 "Bundesliga|4-2-3-1|Eintracht Frankfurt|SGE|Deutsche Bank Park|#17181c|#e1000f|#ffffff|stripes|#17181c|#17181c|#f4f4f4|#e1000f|.5|.75",
 "Bundesliga|3-5-2|Union Berlin|FCU|An der Alten Forsterei|#eb1923|#eb1923|#ffffff|plain|#ffffff|#eb1923|#f4f4f4|#eb1923|.36|.75",
 "Bundesliga|3-5-2|Hoffenheim|TSG|PreZero Arena|#1c63b7|#1c63b7|#ffffff|plain|#1c63b7|#1c63b7|#f4f4f4|#1c63b7|.54|.82",
-"Bundesliga|4-4-2|Augsburg|FCA|WWK Arena|#ffffff|#ffffff|#ba3733|plain|#ffffff|#ffffff|#1f5a3c|#ffffff|.42|.75",
-"Bundesliga|4-4-2|Schalke|S04|Veltins-Arena|#004d9d|#004d9d|#ffffff|plain|#ffffff|#004d9d|#f4f4f4|#004d9d|.45|.75",
+"Bundesliga|3-4-2-1|Augsburg|FCA|WWK Arena|#ffffff|#ffffff|#ba3733|plain|#ffffff|#ffffff|#1f5a3c|#ffffff|.42|.75",
+"Bundesliga|4-2-3-1|Schalke|S04|Veltins-Arena|#004d9d|#004d9d|#ffffff|plain|#ffffff|#004d9d|#f4f4f4|#004d9d|.45|.75",
 "Bundesliga|4-2-3-1|Elversberg|SVE|Ursapharm-Arena|#17181c|#17181c|#ffffff|plain|#17181c|#17181c|#f4f4f4|#17181c|.52|.7",
-"Bundesliga|4-4-2|Paderborn|PAD|Home Deluxe Arena|#0a56a3|#17181c|#ffffff|stripes|#17181c|#0a56a3|#f4f4f4|#0a56a3|.56|.78",
+"Bundesliga|3-5-2|Paderborn|PAD|Home Deluxe Arena|#0a56a3|#17181c|#ffffff|stripes|#17181c|#0a56a3|#f4f4f4|#0a56a3|.56|.78",
 "Ligue 1|4-3-3|Auxerre|AJA|Abbe-Deschamps|#ffffff|#ffffff|#1d5fb0|plain|#ffffff|#ffffff|#1d3f7c|#ffffff|.42|.65",
 "Ligue 1|3-4-3|Lens|RCL|Bollaert-Delelis|#ec1c24|#ffd400|#ffd400|stripes|#15161a|#ec1c24|#17181c|#ffd400|.55|.88",
 "Ligue 1|4-2-3-1|Lille|LIL|Decathlon Arena|#d5101f|#d5101f|#ffffff|plain|#1b2a50|#d5101f|#f4f4f4|#1b2a50|.58|.7",
-"Ligue 1|4-4-2|Lyon|LYO|Groupama Stadium|#ffffff|#ffffff|#1b3f8f|plain|#ffffff|#ffffff|#1b2036|#d6202e|.6|.7",
+"Ligue 1|4-2-3-1|Lyon|LYO|Groupama Stadium|#ffffff|#ffffff|#1b3f8f|plain|#ffffff|#ffffff|#1b2036|#d6202e|.6|.7",
 "Ligue 1|4-3-3|Monaco|ASM|Stade Louis II|#e2202c|#ffffff|#ffffff|sash|#ffffff|#ffffff|#1b1d24|#c9a95a|.55|.82",
 "Ligue 1|4-3-3|Nice|NCE|Allianz Riviera|#d81e2c|#15161a|#ffffff|stripes|#15161a|#15161a|#f4f4f4|#15161a|.52|.68",
 "Ligue 1|4-3-3|Paris Saint-Germain|PSG|Parc des Princes|#0f2148|#da291c|#ffffff|centre|#0f2148|#0f2148|#f4f4f4|#0f2148|.84|.94",
-"Ligue 1|4-4-2|Rennes|REN|Roazhon Park|#e2202c|#e2202c|#15161a|plain|#15161a|#15161a|#f4f4f4|#e2202c|.52|.7",
+"Ligue 1|4-2-3-1|Rennes|REN|Roazhon Park|#e2202c|#e2202c|#15161a|plain|#15161a|#15161a|#f4f4f4|#e2202c|.52|.7",
 "Ligue 1|4-3-3|Strasbourg|RCS|La Meinau|#1aa0df|#1aa0df|#ffffff|plain|#ffffff|#1aa0df|#f4f4f4|#1aa0df|.6|.78",
 "Ligue 1|4-4-2|Lorient|FCL|Le Moustoir|#f57f20|#f57f20|#15161a|plain|#15161a|#f57f20|#f4f4f4|#f57f20|.46|.65",
 "Ligue 1|4-2-3-1|Marseille|MAR|Velodrome|#ffffff|#ffffff|#2faee0|plain|#ffffff|#ffffff|#16305e|#2faee0|.65|.85",
@@ -95,22 +95,22 @@ export const CLUBS = ["Premier League|4-3-3|Arsenal|ARS|Emirates Stadium|#db0007
 "Ligue 1|4-2-3-1|Paris FC|PFC|Jean-Bouin|#16305e|#16305e|#8ac3ee|plain|#16305e|#16305e|#f4f4f4|#16305e|.52|.65",
 "Ligue 1|4-3-3|Troyes|TRO|Stade de l'Aube|#1a56a8|#1a56a8|#ffffff|plain|#ffffff|#1a56a8|#f4f4f4|#1a56a8|.48|.65",
 "Ligue 1|4-4-2|Le Mans|LMF|Marie-Marvingt|#d2101e|#f3c31c|#f3c31c|stripes|#d2101e|#d2101e|#f4f4f4|#d2101e|.45|.65",
-"Rest of the world|4-4-2|Benfica|SLB|Estadio da Luz|#e01a22|#e01a22|#ffffff|plain|#ffffff|#e01a22|#17181c|#e01a22|.62|.75",
+"Rest of the world|3-4-2-1|Benfica|SLB|Estadio da Luz|#e01a22|#e01a22|#ffffff|plain|#ffffff|#e01a22|#17181c|#e01a22|.62|.75",
 "Rest of the world|4-3-3|Porto|FCP|Estadio do Dragao|#12479c|#ffffff|#ffffff|stripes|#12479c|#ffffff|#f07a28|#14264a|.62|.88",
-"Rest of the world|4-4-2|Sporting CP|SCP|Jose Alvalade|#0a8a4c|#ffffff|#15161a|hoops|#15161a|#0a8a4c|#17181c|#0a8a4c|.65|.78",
-"Rest of the world|4-4-2|Braga|BRG|Municipal de Braga|#d6101f|#ffffff|#ffffff|sleeves|#ffffff|#d6101f|#17181c|#d6101f|.62|.72",
-"Rest of the world|4-4-2|Ajax|AJX|Johan Cruijff ArenA|#ffffff|#d2122e|#d2122e|centre|#ffffff|#ffffff|#17223f|#7fb5e6|.66|.75",
+"Rest of the world|3-4-2-1|Sporting CP|SCP|Jose Alvalade|#0a8a4c|#ffffff|#15161a|hoops|#15161a|#0a8a4c|#17181c|#0a8a4c|.65|.78",
+"Rest of the world|4-2-3-1|Braga|BRG|Municipal de Braga|#d6101f|#ffffff|#ffffff|sleeves|#ffffff|#d6101f|#17181c|#d6101f|.62|.72",
+"Rest of the world|3-5-2|Ajax|AJX|Johan Cruijff ArenA|#ffffff|#d2122e|#d2122e|centre|#ffffff|#ffffff|#17223f|#7fb5e6|.66|.75",
 "Rest of the world|4-2-3-1|Feyenoord|FEY|De Kuip|#e2202c|#ffffff|#15161a|half|#15161a|#15161a|#17181c|#c9a95a|.6|.85",
-"Rest of the world|4-4-2|PSV Eindhoven|PSV|Philips Stadion|#ed1c24|#ffffff|#15161a|stripes|#15161a|#ffffff|#1b2340|#ed1c24|.66|.88",
-"Rest of the world|4-4-2|Galatasaray|GAL|Rams Park|#a90432|#fdb912|#ffffff|half|#a90432|#a90432|#f4f4f4|#a90432|.62|.85",
-"Rest of the world|4-4-2|Fenerbahce|FEN|Sukru Saracoglu|#ffe14a|#14285a|#ffffff|stripes|#14285a|#14285a|#f4f4f4|#14285a|.6|.75",
-"Rest of the world|4-4-2|Besiktas|BJK|Tupras Stadyumu|#ffffff|#15161a|#15161a|stripes|#15161a|#ffffff|#17181c|#ffffff|.55|.7",
+"Rest of the world|4-2-3-1|PSV Eindhoven|PSV|Philips Stadion|#ed1c24|#ffffff|#15161a|stripes|#15161a|#ffffff|#1b2340|#ed1c24|.66|.88",
+"Rest of the world|4-2-3-1|Galatasaray|GAL|Rams Park|#a90432|#fdb912|#ffffff|half|#a90432|#a90432|#f4f4f4|#a90432|.62|.85",
+"Rest of the world|4-2-3-1 narrow|Fenerbahce|FEN|Sukru Saracoglu|#ffe14a|#14285a|#ffffff|stripes|#14285a|#14285a|#f4f4f4|#14285a|.6|.75",
+"Rest of the world|4-2-3-1|Besiktas|BJK|Tupras Stadyumu|#ffffff|#15161a|#15161a|stripes|#15161a|#ffffff|#17181c|#ffffff|.55|.7",
 "Rest of the world|4-3-3|Celtic|CLT|Celtic Park|#0b8f4d|#ffffff|#ffffff|hoops|#ffffff|#ffffff|#17181c|#d6e84a|.7|.8",
-"Rest of the world|4-4-2|Rangers|RAN|Ibrox|#1b458f|#1b458f|#ffffff|plain|#ffffff|#15161a|#f4f4f4|#c4122e|.6|.72",
+"Rest of the world|4-2-3-1|Rangers|RAN|Ibrox|#1b458f|#1b458f|#ffffff|plain|#ffffff|#15161a|#f4f4f4|#c4122e|.6|.72",
 "Rest of the world|4-2-3-1|Al Hilal|HIL|Kingdom Arena|#0a4fa8|#0a4fa8|#ffffff|plain|#0a4fa8|#0a4fa8|#f4f4f4|#0a4fa8|.65|.65",
-"Rest of the world|4-4-2|Al Ittihad|ITT|King Abdullah Sports City|#ffd200|#15161a|#15161a|stripes|#15161a|#15161a|#f4f4f4|#15161a|.58|.62",
-"Rest of the world|4-4-2|Al Nassr|NAS|Al-Awwal Park|#ffd927|#ffd927|#1b4fa0|plain|#1b4fa0|#ffd927|#1b2a55|#ffd927|.6|.65",
-"Rest of the world|4-4-2|Al Ahli|AHL|King Abdullah Sports City|#0a7d47|#0a7d47|#ffffff|plain|#ffffff|#0a7d47|#f4f4f4|#0a7d47|.56|.7",
+"Rest of the world|4-2-3-1|Al Ittihad|ITT|King Abdullah Sports City|#ffd200|#15161a|#15161a|stripes|#15161a|#15161a|#f4f4f4|#15161a|.58|.62",
+"Rest of the world|4-2-3-1|Al Nassr|NAS|Al-Awwal Park|#ffd927|#ffd927|#1b4fa0|plain|#1b4fa0|#ffd927|#1b2a55|#ffd927|.6|.65",
+"Rest of the world|4-2-3-1|Al Ahli|AHL|King Abdullah Sports City|#0a7d47|#0a7d47|#ffffff|plain|#ffffff|#0a7d47|#f4f4f4|#0a7d47|.56|.7",
 "Rest of the world|4-2-3-1|LA Galaxy|LAG|Dignity Health Sports Park|#ffffff|#14264a|#14264a|sash|#ffffff|#ffffff|#14264a|#f3c31c|.58|.6",
 "Rest of the world|4-4-2|Inter Miami|MIA|Nu Stadium|#f5b5c8|#f5b5c8|#15161a|plain|#f5b5c8|#f5b5c8|#17181c|#f5b5c8|.65|.5",
 "Rest of the world|4-3-3|LAFC|LAF|BMO Stadium|#17181c|#17181c|#c39e6d|plain|#17181c|#17181c|#f4f4f4|#c39e6d|.5|.75"];
@@ -221,11 +221,11 @@ LIV: `i212831|Alisson||Brazil|GK|189|1 87 50 87 82 86 50 86 50 32 1 3 1 33|29 17
 i260908|Kerkez|Milos|Hungary|LB LM|179|3 81 84 59 75 78 76 79 88 90 -1 3 3 22|60 80 52 50 53 53 77 74 73 83 68 78 77 83
 i203376|van Dijk|Virgil|Holland|CB|186|4 88 70 60 72 70 89 85 66 73 1 3 2 35|91 53 70 62 64 52 60 90 92 47 83 88 90 80
 i253163|Araujo|Ronald|Uruguay|CB RB|186|5 80 79 54 64 59 78 81 73 69 1 3 2 27|81 56 45 43 35 58 47 91 85 54 66 78 79 81
-i236772|Szoboszlai|Dominik|Hungary|AM RB DM CM|179|2 86 82 83 86 84 74 77 79 93 1 4 4 25|65 87 89 84 87 79 88 76 69 72 86 75 77 75
-i256630|Wirtz|Florian|Germany|AM LM CM LW|179|8 86 77 79 86 88 54 61 78 85 1 4 4 23|43 85 78 70 79 81 83 60 52 88 85 55 49 55
+i253149|Frimpong|Jeremie|Holland|RB RM RW|179|11 81 94 62 74 82 72 62 95 82 1 3 3 25|54 81 47 55 53 65 77 68 47 89 66 75 71 74
 i246104|Gravenberch|Ryan|Holland|DM CM|179|6 85 79 76 81 83 80 80 76 85 1 4 4 24|67 74 70 58 80 76 76 80 79 70 84 88 82 76
 i239837|Mac Allister|Alexis|Argentina|CM DM|179|10 84 61 81 83 82 77 74 62 81 1 3 3 27|65 79 82 86 85 77 83 70 68 80 84 79 80 82
-i253149|Frimpong|Jeremie|Holland|RB RM RW|179|11 81 94 62 74 82 72 62 95 82 1 3 3 25|54 81 47 55 53 65 77 68 47 89 66 75 71 74
+i236772|Szoboszlai|Dominik|Hungary|AM RB DM CM|179|2 86 82 83 86 84 74 77 79 93 1 4 4 25|65 87 89 84 87 79 88 76 69 72 86 75 77 75
+i256630|Wirtz|Florian|Germany|AM LM CM LW|179|8 86 77 79 86 88 54 61 78 85 1 4 4 23|43 85 78 70 79 81 83 60 52 88 85 55 49 55
 i233731|Isak|Alexander|Sweden|ST|179|9 86 81 87 72 82 39 72 85 75 1 4 4 26|82 68 64 86 83 87 75 89 75 69 60 38 34 58
 i257289|Ekitiké|Hugo|France|ST AM|179|7 85 86 83 72 84 33 73 85 78 1 3 4 24|79 63 54 68 78 86 73 85 70 70 62 23 35 70
 i262621|Mamardashvili|Giorgi|Georgia|GK|189|13 83 48 81 75 83 47 82 48 45 -1 3 1 25|14 13 10 11 7 9 11 71 74 40 45 18 12 25 82 81 83 82 75
@@ -378,18 +378,18 @@ i229348|Robinson|Antonee|United States|LB LM|179|3 80 88 57 74 76 76 76 87 85 -1
 i224221|Andersen|Joachim|Denmark|CB|186|4 79 39 57 71 65 80 83 36 74 1 4 2 30|79 54 56 44 58 51 67 70 87 45 83 79 81 86
 i241436|Bassey|Calvin|Nigeria|CB|186|5 78 77 44 63 68 77 85 75 78 -1 3 2 26|75 68 37 44 36 36 63 82 88 67 60 76 78 85
 i216266|Tete|Kenny|Holland|RB RM|179|2 78 73 48 69 73 78 75 76 74 1 2 2 30|72 76 41 46 41 42 66 83 73 75 68 78 79 79
-i213655|Iwobi|Alex|Nigeria|LM DM LW CM|179|8 80 68 77 79 82 63 72 69 88 1 3 4 30|48 78 62 64 85 73 81 65 70 75 77 64 68 59
 i228092|Berge|Sander|Norway|DM CM|179|6 79 55 64 75 70 75 84 54 81 1 3 2 28|76 66 51 54 60 61 72 82 88 39 78 75 76 78
+i70786|King|Josh|England|AM CM DM|179|21 74 69 66 73 78 61 52 70 67 1 4 3 19|43 70 59 57 69 63 74 46 41 79 74 64 66 60
+i213655|Iwobi|Alex|Nigeria|LM DM LW CM|179|8 80 68 77 79 82 63 72 69 88 1 3 4 30|48 78 62 64 85 73 81 65 70 75 77 64 68 59
 i240273|Smith Rowe|Emile|England|AM LM CM LW|179|10 77 67 73 76 80 53 60 67 64 1 4 4 26|65 75 66 64 71 74 75 69 61 78 72 47 57 52
 i277295|Bobb|Oscar|Norway|RM LM RW LW|179|11 76 81 66 73 81 35 43 83 58 -1 3 4 23|48 74 58 63 65 67 70 47 34 84 70 24 34 44
 i264337|Rodrigo Muniz||Brazil|ST|179|9 76 67 77 60 73 42 76 67 69 1 3 3 25|78 47 52 65 71 78 60 84 78 70 53 38 42 79
-i278399|Gonzalo||Spain|ST|179|7 75 72 76 64 71 46 73 74 72 1 4 3 22|78 58 51 64 71 79 66 86 75 67 60 44 40 64
 i200726|Lecomte|Benjamin|France|GK|189|13 73 41 72 74 74 41 72 41 31 -1 3 1 35|10 13 19 20 10 11 20 62 68 36 33 24 11 23 71 72 74 72 74
 i235883|Sessegnon|Ryan|England|LB LM|179|15 77 78 68 74 78 73 64 78 70 -1 3 4 26|68 78 44 61 64 69 75 74 59 79 69 74 74 67
 i70571|Kevin||Brazil|LM LW|179|16 76 82 70 70 82 33 58 84 67 1 3 4 23|46 74 64 67 69 69 71 63 52 81 69 32 34 62
 i237522|Jorge Cuenca||Spain|CB|186|17 76 60 37 60 60 77 73 53 64 -1 3 2 26|75 45 26 44 41 27 29 77 77 57 69 78 77 75
+i278399|Gonzalo||Spain|ST|179|7 75 72 76 64 71 46 73 74 72 1 4 3 22|78 58 51 64 71 79 66 86 75 67 60 44 40 64
 i222501|Castagne|Timothy|Belgium|RB RM|179|19 75 66 56 70 72 73 71 67 77 1 3 2 30|72 76 33 47 52 56 58 75 66 68 70 73 75 73
-i70786|King|Josh|England|AM CM DM|179|21 74 69 66 73 78 61 52 70 67 1 4 3 19|43 70 59 57 69 63 74 46 41 79 74 64 66 60
 i195202|Cairney|Tom|Scotland|CM DM|179|23 74 45 71 76 73 66 62 47 53 -1 2 3 35|58 76 72 65 72 69 76 61 68 64 76 67 69 58
 i276695|Charles|Shea|Northern Ireland|DM CM|179|24 73 64 64 72 71 69 76 63 81 1 3 3 22|63 67 66 60 65 63 70 80 74 61 73 69 72 72
 i205990|Reed|Harrison|England|DM CM|179|27 72 51 62 71 68 71 61 55 36 1 3 2 31|53 72 61 49 68 59 65 61 66 62 71 74 75 82
@@ -479,14 +479,14 @@ i256769|Truffert|Adrien|France|LB LM|179|3 80 83 57 73 75 76 73 84 92 -1 3 3 24|
 i246565|Diakité|Bafodé|France|CB|186|4 79 69 46 66 70 80 78 66 73 1 4 2 25|81 67 36 48 36 41 52 85 78 69 69 77 81 81
 i248492|Hill|James|England|CB RB|186|5 78 71 40 62 67 78 75 70 68 1 3 2 24|77 60 32 38 40 34 53 91 77 59 65 80 78 77
 i224294|Cook|Lewis|England|DM RB CM|179|2 78 68 63 76 77 75 70 67 77 1 4 3 29|50 76 65 60 65 60 78 64 64 76 77 80 78 79
-i237477|Tavernier|Marcus|England|LM RM AM LW|179|8 79 80 78 77 79 60 67 81 84 -1 3 3 27|50 81 79 78 75 76 83 69 62 78 70 59 66 60
 i261299|Scott|Alex|England|CM DM AM|179|6 81 68 71 80 82 76 73 69 89 1 3 3 23|58 76 72 52 73 69 79 68 65 84 80 80 77 76
 i232999|Adams|Tyler|United States|DM CM|179|10 79 77 60 73 76 79 75 80 79 1 3 3 27|65 69 50 58 61 55 72 77 69 77 76 83 82 85
+i237477|Tavernier|Marcus|England|LM RM AM LW|179|8 79 80 78 77 79 60 67 81 84 -1 3 3 27|50 81 79 78 75 76 83 69 62 78 70 59 66 60
+i236920|Kluivert|Justin|Holland|AM LM LW|179|15 79 86 78 77 81 42 60 87 76 1 4 4 27|57 77 68 83 81 75 74 69 50 87 75 34 45 65
 i83494|Rayan||Brazil|RM RW|179|11 79 85 78 74 80 35 74 86 73 -1 2 3 20|73 75 66 78 75 79 74 88 76 72 69 28 35 66
 i277909|Kroupi|Eli Junior|France|ST AM|179|9 80 83 83 71 81 48 65 84 66 1 3 3 20|74 64 63 81 85 82 79 88 62 80 70 38 54 66
-i256612|Evanilson||Brazil|ST|179|7 79 75 78 69 77 37 75 74 74 1 4 3 26|77 64 57 69 73 80 68 86 76 69 67 37 41 73
 i172203|Forster|Fraser|England|GK|189|13 71 26 69 67 71 27 71 26 29 1 5 1 38|13 19 19 22 12 13 10 64 80 39 39 22 13 44 70 69 71 71 67
-i236920|Kluivert|Justin|Holland|AM LM LW|179|15 79 86 78 77 81 42 60 87 76 1 4 4 27|57 77 68 83 81 75 74 69 50 87 75 34 45 65
+i256612|Evanilson||Brazil|ST|179|7 79 75 78 69 77 37 75 74 74 1 4 3 26|77 64 57 69 73 80 68 86 76 69 67 37 41 73
 i213884|Christie|Ryan|Scotland|DM CM|179|16 78 66 71 76 77 73 74 66 81 -1 4 3 31|53 72 70 73 70 68 75 66 69 78 78 79 75 82
 i255223|Adli|Amine|Morocco|LM ST LW AM|179|17 77 78 75 72 81 46 69 80 64 -1 3 4 26|74 72 52 68 72 77 73 89 67 86 67 33 49 74
 i270086|António Silva||Portugal|CB|186|19 77 77 37 64 69 77 80 75 83 1 2 2 22|76 45 26 40 22 31 36 82 83 57 76 74 79 70
@@ -609,19 +609,19 @@ i246685|Davis|Leif|England|LB LM|179|3 75 79 54 76 73 70 72 78 82 -1 2 3 26|64 7
 i235405|O’Shea|Dara|Republic of Ireland|CB|186|4 75 69 33 56 58 75 79 68 78 1 3 2 27|78 57 28 45 22 30 37 85 80 56 66 74 75 75
 i231633|Diop|Issa|Morocco|CB|186|5 75 57 37 55 57 75 78 49 60 1 3 2 29|76 42 34 44 31 30 53 74 87 43 63 76 75 78
 i223877|Furlong|Darnell|England|RB RM|179|2 73 73 45 61 70 69 78 71 85 1 3 3 30|73 69 36 49 40 38 57 83 76 71 58 68 69 74
-i261336|Philogene|Jaden|England|LM RM LW RW|179|8 76 84 73 71 79 41 66 83 70 1 5 4 24|44 73 58 61 76 74 76 67 67 84 63 33 45 59
 i236699|Lukić|Saša|Serbia|DM CM|179|6 78 75 65 76 73 75 79 72 84 1 3 2 30|62 80 70 70 65 60 79 76 74 68 74 81 78 87
 i234569|Florentino||Portugal|DM CM|179|10 77 48 53 68 72 78 74 46 70 1 3 2 27|67 59 44 41 58 46 65 68 75 68 76 83 79 80
-i267680|Fatawu|Abdul|Ghana|RM RW|179|11 75 84 74 72 78 47 67 89 67 -1 4 4 22|56 73 70 64 77 69 76 76 66 86 66 42 48 67
 i246321|Maeda|Daizen|Japan|LM LW ST AM|179|9 78 92 77 70 76 64 77 94 94 1 4 2 28|74 69 57 64 75 79 74 85 64 92 57 62 64 85
+i256051|Núñez|Marcelino|Chile|AM DM CM|179|23 73 62 71 74 74 64 70 64 81 1 4 3 26|52 68 76 67 72 67 75 64 67 75 75 65 66 64
+i261336|Philogene|Jaden|England|LM RM LW RW|179|8 76 84 73 71 79 41 66 83 70 1 5 4 24|44 73 58 61 76 74 76 67 67 84 63 33 45 59
 i255434|Enciso|Julio César|Paraguay|AM ST|179|7 78 78 74 72 83 33 53 77 67 1 3 3 22|40 68 65 63 80 71 68 51 42 90 67 30 38 61
 i206561|Walton|Christian|England|GK|189|13 73 40 72 72 73 38 72 40 31 -1 2 1 30|15 13 11 23 14 17 11 59 58 36 48 12 11 22 74 72 73 72 72
+i267680|Fatawu|Abdul|Ghana|RM RW|179|11 75 84 74 72 78 47 67 89 67 -1 4 4 22|56 73 70 64 77 69 76 76 66 86 66 42 48 67
 i242908|Clarke|Jack|England|LM LW|179|15 75 78 73 70 78 42 63 79 77 1 4 4 25|48 72 63 82 69 75 66 65 59 84 63 40 37 55
 i239356|Matusiwa|Azor|Holland|DM CM|179|16 75 57 53 67 69 73 79 61 83 1 3 3 28|59 52 52 50 54 46 54 70 75 75 73 75 75 84
 i76803|Emersonn||Brazil|ST|179|17 74 81 72 61 76 30 73 79 71 1 3 3 22|68 58 48 66 65 74 62 83 78 79 48 21 28 62
 i248602|Greaves|Jacob|England|CB LB|186|19 74 66 40 63 64 74 78 67 71 -1 2 2 25|71 60 28 34 38 35 61 81 80 56 68 74 74 79
 i235458|Kipré|Cédric|Côte d Ivoire|CB|186|21 74 68 36 50 55 72 87 65 77 1 2 2 29|72 39 32 36 29 33 37 86 93 40 54 72 73 84
-i256051|Núñez|Marcelino|Chile|AM DM CM|179|23 73 62 71 74 74 64 70 64 81 1 4 3 26|52 68 76 67 72 67 75 64 67 75 75 65 66 64
 i75318|Ouattara|Abdoul|Côte d Ivoire|RM CM RB DM|179|24 73 76 59 69 74 47 64 77 65 1 2 3 20|50 73 42 47 56 64 52 68 64 75 62 46 52 63
 i233851|Taylor|Jack|Republic of Ireland|DM CM AM|179|27 72 69 68 68 70 69 74 68 78 1 4 3 28|69 60 54 47 75 66 63 75 72 71 70 68 71 74
 i250816|Mehmeti|Anis|Albania|AM LM CM LW|179|12 72 76 70 68 74 54 66 78 74 1 3 3 25|52 67 65 66 70 71 67 69 63 81 63 56 56 63
@@ -635,12 +635,12 @@ i210035|Grimaldo||Spain|LM LB AM|179|1 85 73 77 87 85 72 65 76 86 -1 2 4 30|44 9
 i247103|Hancko|Dávid|Slovakia|CB LB|186|3 83 77 67 74 75 83 84 77 79 -1 3 2 28|82 68 72 69 68 64 60 86 87 73 76 80 84 81
 i232488|Romero|Cristian|Argentina|CB|186|4 82 64 48 62 64 83 81 63 69 1 2 3 28|86 42 38 40 36 48 54 87 83 64 70 84 81 91
 i226161|Marcos Llorente||Spain|RB RM CM|179|5 85 91 79 80 82 79 83 90 93 1 4 3 31|69 80 63 65 79 80 80 85 78 83 78 82 84 81
-i257279|Álex Baena||Spain|LM CM AM LW|179|2 83 78 75 83 82 66 68 78 78 1 4 3 25|58 86 80 68 76 75 80 71 60 81 83 69 66 76
 i244669|Hjulmand|Morten|Denmark|DM CM|179|8 83 70 76 78 77 80 84 69 91 1 4 3 27|68 72 61 54 80 76 70 79 81 70 80 83 82 83
 i272449|Pablo Barrios||Spain|CM DM|179|6 83 80 71 78 83 75 78 79 87 1 3 3 23|55 66 53 60 74 70 66 75 73 80 82 84 80 78
+i257279|Álex Baena||Spain|LM CM AM LW|179|2 83 78 75 83 82 66 68 78 78 1 4 3 25|58 86 80 68 76 75 80 71 60 81 83 69 66 76
+i230899|Lookman|Ademola|Nigeria|ST AM LM LW|179|11 83 86 83 73 84 32 68 89 75 1 4 4 28|71 66 56 68 80 84 72 81 63 89 62 35 23 68
 i216549|Sørloth|Alexander|Norway|ST RW RM|179|10 83 75 83 71 74 37 83 71 77 -1 4 3 30|86 66 60 70 77 85 74 92 90 56 59 36 23 69
 i246191|Alvarez|Julián|Argentina|ST AM|179|19 86 86 86 82 87 58 77 87 82 1 4 4 26|77 78 89 78 86 86 87 87 72 87 78 52 59 83
-i230899|Lookman|Ademola|Nigeria|ST AM LM LW|179|11 83 86 83 73 84 32 68 89 75 1 4 4 28|71 66 56 68 80 84 72 81 63 89 62 35 23 68
 i214979|Musso|Juan|Argentina|GK|189|9 82 46 82 73 83 46 81 46 35 1 3 1 32|15 20 12 25 14 18 16 68 70 32 24 18 14 27 80 82 83 81 73
 i253396|Giuliano||Argentina|RM RW LM LW|179|7 82 92 76 75 80 57 83 94 91 1 3 3 23|67 78 46 62 68 78 70 87 79 85 65 60 60 82
 i216460|Giménez|José María|Uruguay|CB|186|15 82 68 46 60 62 83 80 66 64 1 3 2 31|82 47 44 40 48 37 37 87 85 60 72 83 83 87
@@ -683,19 +683,19 @@ i81863|Xavi Espart||Spain|RB DM CM|179|20 67 77 46 64 66 64 56 75 55 1 4 3 19|62
 i88043|Bisiwu|Jesse Eugen|Belgium|LW RW ST LM|179|22 67 86 62 59 72 32 59 87 63 1 4 4 18|60 61 65 53 60 63 58 76 59 87 55 35 28 48`,
 DEP: `i258466|Leo Román||Spain|GK|189|1 77 49 74 73 78 49 75 49 44 1 3 1 26|12 14 12 15 10 12 14 67 68 50 25 14 14 23 78 74 78 75 73
 i220651|Angeliño||Spain|LB LM|179|3 78 70 70 79 80 74 65 77 77 -1 3 4 29|67 81 76 56 67 68 83 70 54 84 80 75 75 76
-i239403|Loureiro||Spain|CB RB DM|186|4 73 72 51 57 69 73 79 69 82 1 3 2 29|69 63 37 44 44 55 38 80 81 67 61 75 73 70
 i268082|Noubi|Lucas|Belgium|CB RB DM|186|5 73 74 26 55 65 71 79 75 70 1 3 2 21|65 44 20 34 23 26 34 91 85 65 62 72 73 74
-i269228|Alti||Spain|RB RM RW|179|2 73 76 66 71 73 68 68 76 80 1 3 3 25|63 74 48 45 63 65 73 74 62 67 65 69 68 66
-i264492|Yeremay||Spain|LM ST AM LW|179|8 77 86 74 73 80 22 55 85 73 1 3 4 23|32 73 59 76 76 72 75 57 51 93 73 24 20 44
+i198023|Ximo Navarro||Spain|RB CB|179|17 72 73 58 63 69 71 77 71 78 1 3 3 36|68 62 42 55 59 55 60 78 75 73 62 73 72 78
+i239403|Loureiro||Spain|CB RB DM|186|4 73 72 51 57 69 73 79 69 82 1 3 2 29|69 63 37 44 44 55 38 80 81 67 61 75 73 70
 i260877|Villares||Spain|CM DM|179|6 73 74 66 70 70 71 79 74 85 1 3 3 30|68 57 65 68 68 66 58 81 78 75 74 74 72 75
 i278096|Amatucci|Lorenzo|Italy|CM DM|179|10 73 72 55 72 74 74 72 67 86 1 3 2 22|52 65 62 50 53 55 62 65 67 84 75 77 77 70
+i264492|Yeremay||Spain|LM ST AM LW|179|8 77 86 74 73 80 22 55 85 73 1 3 4 23|32 73 59 76 76 72 75 57 51 93 73 24 20 44
+i260463|Mario Soriano||Spain|AM CM ST DM|179|7 75 81 72 72 77 54 72 80 72 1 3 3 24|42 67 65 60 72 70 66 70 77 84 73 57 56 58
 i277069|Luismi Cruz||Spain|RW AM LW RM|179|11 74 88 62 71 77 48 60 92 65 -1 3 3 25|44 72 66 55 62 62 72 68 60 88 66 44 52 54
 i188567|Aubameyang|Pierre-Emerick|Gabon|ST|179|9 79 82 81 71 78 36 63 74 60 1 4 4 37|73 72 75 81 77 82 76 79 70 69 64 42 35 43
-i260463|Mario Soriano||Spain|AM CM ST DM|179|7 75 81 72 72 77 54 72 80 72 1 3 3 24|42 67 65 60 72 70 66 70 77 84 73 57 56 58
 i236515|Álvaro Ferllo||Spain|GK|189|13 74 44 71 69 74 47 74 44 37 1 3 1 28|9 9 13 14 5 8 14 59 59 68 26 14 11 22 73 71 74 74 69
+i269228|Alti||Spain|RB RM RW|179|2 73 76 66 71 73 68 68 76 80 1 3 3 25|63 74 48 45 63 65 73 74 62 67 65 69 68 66
 i255580|Quagliata|Giacomo|Italy|LB LM LW|179|15 73 81 53 66 69 66 72 84 90 -1 3 2 26|54 69 38 43 48 50 63 70 59 82 59 68 69 83
 i278035|Mella||Spain|RM RB LM RW|179|16 73 92 67 64 74 25 56 91 79 -1 4 4 21|48 67 47 50 67 66 68 66 54 92 59 21 24 31
-i198023|Ximo Navarro||Spain|RB CB|179|17 72 73 58 63 69 71 77 71 78 1 3 3 36|68 62 42 55 59 55 60 78 75 73 62 73 72 78
 i251599|Riki||Spain|CM DM|179|19 72 68 66 70 72 59 63 72 79 1 3 3 28|46 62 68 65 69 66 66 61 58 81 72 66 66 57
 i262398|Eddahchouri|Zakaria|Holland|ST|179|21 72 65 72 66 67 43 73 66 67 1 3 3 26|72 52 50 65 68 74 60 81 78 62 67 34 38 68
 i278001|Dani Barcia||Spain|CB|186|23 71 58 51 51 62 70 73 62 61 -1 3 2 23|72 27 33 32 49 51 27 80 77 61 64 70 72 75
@@ -840,16 +840,16 @@ i74606|Jorge Salinas||Spain|LB CB|179|3 72 73 49 68 68 69 73 72 75 -1 2 3 19|65 
 i81732|Pedro Felipe||Brazil|CB|186|4 69 72 49 56 63 67 71 67 53 1 3 2 22|71 48 38 46 40 46 42 82 79 68 61 66 68 72
 i246455|Pablo Ramón||Spain|CB|186|5 69 60 40 59 62 69 71 57 72 1 3 2 25|68 47 38 48 40 34 50 72 72 64 64 70 71 68
 i269197|Mantilla||Spain|RB DM|179|2 71 80 26 59 62 67 75 79 81 1 3 2 26|71 65 29 34 24 24 50 87 76 44 56 67 68 61
-i190286|Sergio Canales||Spain|RM AM LM RW|179|8 78 77 76 80 77 63 70 77 67 -1 3 4 35|50 78 81 78 82 74 83 72 71 78 78 71 68 69
-i246928|Iván Martín||Spain|CM DM AM|179|6 77 70 71 78 78 69 63 72 76 -1 3 3 27|47 78 64 68 76 69 79 63 60 79 78 73 74 55
-i243792|Iñigo Vicente||Spain|LM AM LW CM|179|10 77 79 71 77 77 47 70 79 79 1 4 4 28|44 77 76 73 73 74 75 66 69 83 74 53 53 60
-i246044|Andrés Martín||Spain|RW RM|179|11 77 84 76 74 77 35 73 83 78 -1 5 3 27|62 75 72 73 75 78 74 81 74 84 70 35 25 60
-i193794|Villalibre||Spain|ST|179|9 74 70 76 56 70 39 83 68 70 -1 3 3 28|76 46 46 73 68 76 62 90 94 71 46 31 32 68
-i269639|Arana||Spain|ST|179|7 70 70 69 55 70 33 69 66 70 1 3 3 26|70 39 55 70 63 72 45 75 73 77 54 20 36 55
-i74624|Eriksson|Simon|Sweden|GK|189|13 69 29 70 67 69 29 70 29 26 1 3 1 20|14 13 11 17 9 9 14 55 58 45 20 7 11 25 68 70 69 70 67
 i273827|Puerta|Gustavo|Colombia|DM CM|179|15 74 63 64 72 74 69 78 66 80 1 3 2 23|61 69 67 54 66 62 72 75 77 79 73 70 70 78
-i83120|Guliashvili|Giorgi|Georgia|ST|179|16 69 73 70 63 70 31 62 77 58 1 3 2 24|67 58 71 68 70 69 66 75 62 69 59 25 24 65
 i74881|Gueye|Maguette|Senegal|DM CM|179|17 69 53 52 59 62 68 70 57 63 -1 2 2 23|60 45 49 53 55 49 46 69 72 51 66 69 69 74
+i243792|Iñigo Vicente||Spain|LM AM LW CM|179|10 77 79 71 77 77 47 70 79 79 1 4 4 28|44 77 76 73 73 74 75 66 69 83 74 53 53 60
+i246928|Iván Martín||Spain|CM DM AM|179|6 77 70 71 78 78 69 63 72 76 -1 3 3 27|47 78 64 68 76 69 79 63 60 79 78 73 74 55
+i190286|Sergio Canales||Spain|RM AM LM RW|179|8 78 77 76 80 77 63 70 77 67 -1 3 4 35|50 78 81 78 82 74 83 72 71 78 78 71 68 69
+i193794|Villalibre||Spain|ST|179|9 74 70 76 56 70 39 83 68 70 -1 3 3 28|76 46 46 73 68 76 62 90 94 71 46 31 32 68
+i74624|Eriksson|Simon|Sweden|GK|189|13 69 29 70 67 69 29 70 29 26 1 3 1 20|14 13 11 17 9 9 14 55 58 45 20 7 11 25 68 70 69 70 67
+i246044|Andrés Martín||Spain|RW RM|179|11 77 84 76 74 77 35 73 83 78 -1 5 3 27|62 75 72 73 75 78 74 81 74 84 70 35 25 60
+i269639|Arana||Spain|ST|179|7 70 70 69 55 70 33 69 66 70 1 3 3 26|70 39 55 70 63 72 45 75 73 77 54 20 36 55
+i83120|Guliashvili|Giorgi|Georgia|ST|179|16 69 73 70 63 70 31 62 77 58 1 3 2 24|67 58 71 68 70 69 66 75 62 69 59 25 24 65
 i243155|Manu Hernando||Spain|CB|186|19 69 59 42 50 63 69 74 53 71 1 3 2 28|68 44 49 42 51 34 45 74 80 72 54 68 69 65
 i277597|González|Facundo|Uruguay|CB|186|21 69 45 32 51 48 69 73 54 63 -1 3 2 23|69 37 28 42 29 26 34 75 81 34 60 69 69 66
 i254005|Íñigo Sainz-Maza||Spain|DM CM|179|23 67 71 36 58 64 63 76 72 90 1 3 2 28|50 56 44 33 44 29 49 70 71 70 61 67 70 70
@@ -863,14 +863,14 @@ i241811|Sergio Gómez||Spain|LB LM CM|179|3 78 79 75 79 81 71 67 81 82 -1 3 4 25
 i277225|Jon Martín||Spain|CB|186|4 78 68 31 57 67 78 77 65 69 1 3 2 20|80 27 24 36 27 21 25 84 80 56 69 79 77 76
 i233738|Zubeldia||Spain|CB|186|5 77 72 63 73 71 77 81 69 76 1 3 2 29|72 65 65 51 60 62 73 83 81 73 75 80 76 85
 i259848|Aramburu|Jon Mikel|Venezuela|RB|179|2 77 76 55 71 71 77 75 78 80 1 3 2 24|70 70 55 60 63 45 65 78 68 67 71 76 82 83
-i246672|Barrenetxea||Spain|LW LM RM RW|179|8 79 84 75 74 81 36 72 85 74 1 4 3 24|65 75 74 59 74 74 72 81 72 85 66 38 30 68
-i234153|Carlos Soler||Spain|CM AM DM|179|6 79 70 76 80 78 71 70 72 73 1 4 3 29|56 80 76 84 75 75 81 71 70 75 80 74 74 65
 i234060|Herrera|Yangel|Venezuela|CM DM|179|10 78 68 75 75 77 78 80 67 76 1 3 3 28|80 67 56 60 79 74 74 86 81 71 78 78 78 81
-i237681|Kubo|Takefusa|Japan|RM RW|179|11 80 85 75 76 83 43 65 87 74 -1 4 4 25|49 78 74 63 76 76 77 70 60 86 70 28 51 66
-i230142|Oyarzabal||Spain|ST|179|9 84 71 86 81 84 45 74 73 79 -1 3 3 29|76 78 76 92 85 86 81 82 73 77 77 32 47 68
-i224411|Guedes||Portugal|LW RM ST LM|179|7 80 81 82 77 78 37 68 84 71 1 4 4 29|70 79 70 74 82 80 75 73 67 81 68 50 34 64
-i265520|Unai Marrero||Spain|GK|189|13 74 32 74 65 74 31 72 32 24 1 3 1 24|10 10 10 15 9 5 12 56 59 31 17 9 10 16 73 74 74 72 65
+i234153|Carlos Soler||Spain|CM AM DM|179|6 79 70 76 80 78 71 70 72 73 1 4 3 29|56 80 76 84 75 75 81 71 70 75 80 74 74 65
 i74091|Gorrotxa||Spain|DM CM|179|15 78 70 60 70 72 75 80 68 90 1 3 2 23|62 60 58 44 62 58 59 76 78 68 73 77 78 75
+i224411|Guedes||Portugal|LW RM ST LM|179|7 80 81 82 77 78 37 68 84 71 1 4 4 29|70 79 70 74 82 80 75 73 67 81 68 50 34 64
+i230142|Oyarzabal||Spain|ST|179|9 84 71 86 81 84 45 74 73 79 -1 3 3 29|76 78 76 92 85 86 81 82 73 77 77 32 47 68
+i237681|Kubo|Takefusa|Japan|RM RW|179|11 80 85 75 76 83 43 65 87 74 -1 4 4 25|49 78 74 63 76 76 77 70 60 86 70 28 51 66
+i265520|Unai Marrero||Spain|GK|189|13 74 32 74 65 74 31 72 32 24 1 3 1 24|10 10 10 15 9 5 12 56 59 31 17 9 10 16 73 74 74 72 65
+i246672|Barrenetxea||Spain|LW LM RM RW|179|8 79 84 75 74 81 36 72 85 74 1 4 3 24|65 75 74 59 74 74 72 81 72 85 66 38 30 68
 i258775|Sučić|Luka|Croatia|CM AM ST|179|16 76 77 74 75 77 68 72 79 71 -1 3 4 23|62 70 70 77 76 69 77 78 72 76 72 73 70 70
 i262510|Turrientes||Spain|DM CM|179|17 76 65 67 74 76 73 71 66 78 1 3 2 24|59 66 71 56 68 67 69 67 65 73 76 75 75 78
 i269186|Óskarsson|Orri|Iceland|ST|179|19 74 74 75 63 70 31 73 73 69 1 3 2 22|74 52 54 70 70 76 60 84 76 66 58 26 25 69
@@ -912,16 +912,16 @@ i210455|Jonny||Spain|RB LB CB RM|179|3 76 72 53 72 74 76 69 76 71 1 4 3 32|66 71
 i244948|Protesoni|Carlos|Uruguay|DM CM CB|179|4 73 65 49 66 69 72 71 67 68 1 3 2 28|68 60 43 53 58 38 45 72 69 61 68 71 72 80
 i267681|Valentini|Nicolás|Argentina|CB|186|5 73 69 35 59 62 75 73 68 72 -1 3 2 25|72 52 34 38 40 28 48 87 73 62 62 76 75 72
 i240953|Tenaglia|Nahuel|Argentina|CB RB|186|2 77 69 44 65 74 78 79 68 80 1 3 3 30|73 67 40 40 51 36 45 81 76 71 61 81 77 83
-i205192|Denis Suárez||Spain|CM LM DM LW|179|8 74 63 70 77 75 64 57 59 59 1 3 3 32|49 75 69 63 70 69 80 56 58 72 77 66 67 54
 i261987|Antonio Blanco||Spain|DM CM|179|6 78 49 59 74 73 76 68 51 76 1 3 3 26|49 70 65 60 69 54 62 56 60 61 75 84 81 79
 i240458|Ander Guevara||Spain|DM CM|179|10 74 41 63 70 71 71 70 50 75 1 3 3 29|54 60 59 51 68 69 61 60 68 65 71 73 75 70
-i233113|Aleñá||Spain|LM CM RM LB|179|11 74 67 69 74 74 58 64 66 68 -1 2 4 28|31 75 73 73 72 68 70 53 61 69 73 67 59 68
-i234826|Toni Martínez||Spain|ST|179|9 78 75 80 62 72 31 79 72 75 1 3 3 29|79 50 57 69 78 81 56 89 83 69 59 23 34 71
+i205192|Denis Suárez||Spain|CM LM DM LW|179|8 74 63 70 77 75 64 57 59 59 1 3 3 32|49 75 69 63 70 69 80 56 58 72 77 66 67 54
 i222041|Boyé|Lucas|Argentina|ST AM|179|7 77 69 76 67 78 54 81 68 74 1 2 4 30|79 60 69 74 72 78 65 88 86 73 64 58 56 76
+i76768|Ángel Pérez||Spain|RM RB LM RW|179|17 72 88 63 63 72 67 71 87 83 1 3 3 24|66 68 45 48 60 65 64 81 68 76 60 67 68 63
+i234826|Toni Martínez||Spain|ST|179|9 78 75 80 62 72 31 79 72 75 1 3 3 29|79 50 57 69 78 81 56 89 83 69 59 23 34 71
 i253216|Adrián Rodríguez||Argentina|GK|189|13 68 28 60 50 75 30 62 28 19 1 2 1 25|11 13 11 12 8 8 11 57 66 31 20 14 13 28 75 60 75 62 50
+i233113|Aleñá||Spain|LM CM RM LB|179|11 74 67 69 74 74 58 64 66 68 -1 2 4 28|31 75 73 73 72 68 70 53 61 69 73 67 59 68
 i270834|Rebbach|Abde|Algeria|LW LM LB|179|15 73 79 71 69 75 55 71 77 74 1 3 3 28|55 74 67 69 70 70 58 75 71 79 66 57 57 67
 i264160|Pablo Ibáñez||Spain|CM DM|179|16 73 69 64 70 73 68 67 67 75 1 3 2 27|58 61 58 51 70 65 51 66 62 70 68 74 71 70
-i76768|Ángel Pérez||Spain|RM RB LM RW|179|17 72 88 63 63 72 67 71 87 83 1 3 3 24|66 68 45 48 60 65 64 81 68 76 60 67 68 63
 i258730|Miguel Rodríguez||Spain|RW RM|179|19 72 81 67 67 73 55 66 78 71 -1 3 3 23|57 66 42 57 66 70 66 71 61 75 65 44 57 72
 i278003|Yusi||Morocco|LB LM|179|21 70 79 45 63 69 66 59 80 68 -1 3 2 20|61 69 53 46 42 41 70 66 49 83 54 67 67 71
 i81776|Koski|Ville|Finland|CB DM|186|23 68 60 28 48 48 69 69 65 69 1 3 2 24|67 44 30 36 20 24 39 74 73 62 48 64 76 58
@@ -963,15 +963,15 @@ i271145|Abel Bretones||Spain|LB LM LW|179|3 76 77 68 71 71 72 80 75 81 -1 3 3 26
 i259066|Boyomo|Enzo|Cameroon|CB|186|4 79 77 38 59 57 78 86 74 80 1 2 2 24|76 51 28 47 32 35 34 91 90 61 63 77 79 80
 i243976|Catena||Spain|CB|186|5 77 58 39 61 54 77 78 63 76 1 3 2 31|82 39 31 44 32 38 42 85 78 53 76 77 77 78
 i234730|Rosier|Valentin|France|RB RM RW|179|2 78 80 60 72 77 75 76 80 79 1 2 3 30|63 73 45 42 60 58 73 72 73 84 70 78 77 79
+i206590|Moi Gómez||Spain|CM DM|179|10 76 59 71 78 77 66 62 67 77 1 5 4 32|60 78 72 59 73 71 80 65 55 71 78 74 66 59
+i208137|Lucas Torró||Spain|DM CM|179|16 76 45 64 68 67 75 76 46 77 1 3 2 32|76 52 50 60 70 59 58 76 76 63 75 75 76 77
 i258937|Aimar Oroz||Spain|AM CM LM LW|179|8 76 67 73 76 78 65 67 69 78 1 3 3 24|65 73 73 70 72 73 74 70 64 72 75 73 71 59
 i247495|Moncayola||Spain|CM DM RM AM|179|6 77 63 70 76 76 73 76 63 78 1 4 3 28|55 73 70 50 72 68 70 70 75 66 77 75 77 75
-i206590|Moi Gómez||Spain|CM DM|179|10 76 59 71 78 77 66 62 67 77 1 5 4 32|60 78 72 59 73 71 80 65 55 71 78 74 66 59
 i211022|Rubén García||Spain|RM RW|179|11 77 73 75 79 77 47 53 77 66 -1 2 4 33|54 82 82 69 78 72 80 59 44 80 76 38 54 60
 i188335|Budimir|Ante|Croatia|ST|179|9 82 65 83 63 74 36 81 62 75 -1 4 3 35|92 48 62 91 77 85 52 89 84 56 58 24 35 77
-i253416|Raúl García||Spain|ST AM|179|7 75 68 76 63 70 29 70 67 63 1 3 3 25|80 40 65 74 75 77 60 83 74 68 62 15 31 67
 i193314|Aitor Fernández||Spain|GK|189|13 77 58 74 68 80 56 76 58 39 1 2 1 35|20 30 14 24 12 12 34 65 52 55 35 24 13 15 77 74 80 76 68
 i220414|Diego Rico||Spain|LB CB|179|15 76 69 57 76 71 75 76 68 69 -1 2 2 33|68 78 76 47 67 43 75 78 79 62 72 77 78 75
-i208137|Lucas Torró||Spain|DM CM|179|16 76 45 64 68 67 75 76 46 77 1 3 2 32|76 52 50 60 70 59 58 76 76 63 75 75 76 77
+i253416|Raúl García||Spain|ST AM|179|7 75 68 76 63 70 29 70 67 63 1 3 3 25|80 40 65 74 75 77 60 83 74 68 62 15 31 67
 i258139|Raúl Moro||Spain|LW LM RM RW|179|17 75 84 66 70 78 27 51 83 55 1 3 3 23|31 72 43 47 62 67 73 53 47 84 68 23 26 54
 i263883|Dubasin||Spain|RW LW ST RM|179|19 74 78 73 69 73 36 64 88 75 1 4 4 26|68 68 58 68 72 74 61 79 60 78 66 32 33 56
 i272433|Herrando||Spain|CB|186|21 74 45 37 57 65 75 73 53 68 -1 3 2 25|77 41 24 43 41 26 27 77 73 51 67 75 75 77
@@ -1009,15 +1009,15 @@ i261339|Etienne Eto’o||Cameroon|ST AM|179|22 63 69 63 58 62 24 59 73 63 1 3 3 
 i79474|Samu Becerra||Spain|CM AM RM DM|179|25 61 67 54 61 64 54 54 68 65 1 2 2 20|37 62 35 40 50 56 57 44 48 65 62 53 58 58`,
 SEV: `i211990|Vlachodimos|Odysseas|Greece|GK|189|1 79 43 78 74 80 44 78 43 37 1 3 1 32|13 15 13 18 16 12 17 72 67 61 24 23 14 32 78 78 80 78 74
 i260178|Juan Iglesias||Spain|RB LB RM RW|179|3 76 83 39 62 68 73 72 81 86 1 4 3 28|70 68 40 42 33 36 58 79 67 66 51 71 80 66
-i271755|Kike Salas||Spain|CB LB DM|186|4 76 67 51 62 62 76 77 66 73 -1 3 2 24|79 60 29 38 36 50 45 84 78 54 64 76 76 78
 i262237|Sangante|Arouna|Senegal|CB RB|186|5 74 53 34 60 59 74 77 52 70 1 3 2 24|75 59 31 39 32 27 39 79 81 53 60 72 77 74
-i264172|Carmona||Spain|RB CB LB|179|2 77 85 66 70 71 74 77 84 82 1 3 3 24|66 71 59 50 64 67 73 81 72 76 67 77 75 82
-i238581|Vargas|Rubén|Switzerland|LW AM RW LM|179|8 78 87 72 73 80 56 67 88 79 1 4 4 28|66 75 73 68 75 70 68 79 64 91 69 53 55 54
-i246683|Agoumé|Lucien|France|DM CM AM|179|6 76 71 62 71 74 74 79 75 76 1 3 3 24|68 63 42 51 60 59 60 81 80 70 74 75 75 78
 i260813|Kochorashvili|Giorgi|Georgia|CM DM AM CB|179|10 74 71 71 72 75 68 77 70 84 1 3 2 27|62 62 75 70 75 68 64 74 74 77 75 71 68 75
+i264172|Carmona||Spain|RB CB LB|179|2 77 85 66 70 71 74 77 84 82 1 3 3 24|66 71 59 50 64 67 73 81 72 76 67 77 75 82
+i271755|Kike Salas||Spain|CB LB DM|186|4 76 67 51 62 62 76 77 66 73 -1 3 2 24|79 60 29 38 36 50 45 84 78 54 64 76 76 78
+i246683|Agoumé|Lucien|France|DM CM AM|179|6 76 71 62 71 74 74 79 75 76 1 3 3 24|68 63 42 51 60 59 60 81 80 70 74 75 75 78
 i238050|Ejuke|Chidera|Nigeria|LW LM RM RW|179|11 76 89 68 69 83 40 62 89 71 1 2 5 28|37 70 64 62 67 67 70 65 60 92 65 41 48 57
-i243034|Alfon||Spain|LW LM AM ST|179|9 75 76 73 71 77 38 66 77 72 1 3 3 27|58 72 55 65 75 73 64 72 63 78 66 43 31 64
 i69967|Isaac Romero||Spain|ST AM|179|7 74 82 72 68 73 26 75 79 76 -1 3 3 26|74 68 50 65 71 73 70 85 74 73 66 22 20 74
+i238581|Vargas|Rubén|Switzerland|LW AM RW LM|179|8 78 87 72 73 80 56 67 88 79 1 4 4 28|66 75 73 68 75 70 68 79 64 91 69 53 55 54
+i243034|Alfon||Spain|LW LM AM ST|179|9 75 76 73 71 77 38 66 77 72 1 3 3 27|58 72 55 65 75 73 64 72 63 78 66 43 31 64
 i278394|Fran González||Spain|GK|189|13 65 16 63 61 66 17 65 16 25 1 3 1 21|13 11 12 14 8 9 12 53 66 33 19 11 14 20 64 63 66 65 61
 i246113|Adrià Pedrosa||Spain|LB LM LW|179|15 74 86 61 69 74 66 72 88 86 -1 3 3 28|59 73 54 45 58 61 74 76 62 83 64 67 68 78
 i229649|Suazo|Gabriel|Chile|LB LM LW|179|16 74 74 59 70 71 70 75 76 80 -1 2 3 29|51 73 67 59 50 60 55 72 72 71 66 72 73 78
@@ -1038,9 +1038,9 @@ i270728|Carlos Romero||Spain|LB LM|179|3 80 81 75 77 80 77 74 83 83 -1 4 3 24|59
 i273906|Renato Veiga||Portugal|CB|186|4 78 78 60 73 72 77 82 76 80 -1 3 2 23|75 68 72 60 70 50 70 88 82 67 75 77 77 83
 i276493|Mouriño|Santiago|Uruguay|RB CB|179|5 78 78 41 65 73 79 82 77 78 1 3 2 24|75 62 31 29 35 36 52 88 82 66 68 82 83 84
 i237221|Foyth|Juan|Argentina|CB RB|186|2 79 66 47 72 71 80 76 67 66 1 3 3 28|78 73 47 47 42 43 61 84 79 67 69 79 81 80
-i264388|Moleiro||Spain|LM AM LW CM|179|8 82 86 76 77 84 51 68 87 79 1 4 4 22|57 72 70 59 75 78 78 75 65 88 74 48 55 60
 i241707|Gueye|Pape|Senegal|CM DM|179|6 80 72 73 75 78 78 82 70 83 -1 3 2 27|68 67 55 70 80 67 51 80 82 72 80 80 80 79
 i235781|Santi Comesaña||Spain|CM DM|179|10 79 59 72 74 75 77 77 58 81 1 4 3 29|67 60 55 53 75 73 50 72 75 61 81 77 81 77
+i264388|Moleiro||Spain|LM AM LW CM|179|8 82 86 76 77 84 51 68 87 79 1 4 4 22|57 72 70 59 75 78 78 75 65 88 74 48 55 60
 i208093|Gerard Moreno||Spain|ST RW AM RM|179|11 81 76 82 77 80 48 73 75 74 -1 4 3 34|78 77 62 85 81 83 77 86 76 76 75 50 45 63
 i226110|Pépé|Nicolas|Côte d Ivoire|RW ST RM AM|179|9 81 87 80 75 84 37 69 87 74 -1 2 4 31|63 74 79 85 81 79 81 83 76 90 69 33 34 43
 i215590|Ayoze||Spain|ST LW AM LM|179|7 80 81 81 78 81 59 66 84 66 1 4 4 33|80 80 60 78 78 83 76 84 60 80 72 49 61 76
@@ -1088,15 +1088,15 @@ i252327|Manu Sánchez||Spain|LB|179|3 76 78 45 67 70 72 67 79 78 -1 3 3 26|66 71
 i201143|Mandi|Aïssa|Algeria|CB RB|186|4 79 55 46 71 68 80 75 56 63 1 3 2 34|78 69 49 35 49 41 67 80 78 65 75 79 82 79
 i245290|Dela||Spain|CB RB|186|5 74 68 63 70 64 74 76 67 76 1 3 2 27|74 66 70 74 75 52 56 81 76 62 74 74 75 75
 i214622|Toljan|Jeremy|Germany|RB RM|179|2 74 84 53 69 71 67 71 84 78 1 5 3 32|49 76 33 39 42 56 68 71 70 70 65 69 73 65
-i262500|Olasagasti||Spain|CM DM LM AM|179|8 74 59 65 74 71 70 73 63 83 -1 3 2 26|62 69 65 59 64 65 74 69 68 64 76 72 72 76
-i274209|Carlos Álvarez||Spain|RM AM RW CM|179|6 77 76 73 75 81 40 58 77 72 -1 3 3 23|45 68 72 63 76 72 70 63 58 84 74 44 37 41
 i264095|Hugo Sotelo||Spain|CM DM|179|10 74 67 66 76 73 68 66 69 70 1 3 3 22|58 70 75 58 68 67 74 68 65 64 76 70 71 63
+i262500|Olasagasti||Spain|CM DM LM AM|179|8 74 59 65 74 71 70 73 63 83 -1 3 2 26|62 69 65 59 64 65 74 69 68 64 76 72 72 76
+i242279|Oriol Rey||Spain|CM DM CB|179|16 73 54 61 72 72 70 74 54 85 -1 3 2 28|58 63 62 63 65 58 62 66 72 77 73 73 75 66
 i241591|Brugui||Spain|ST LM RM LW|179|11 74 86 70 64 75 43 69 88 82 -1 3 3 29|74 62 68 69 64 75 62 83 61 89 57 40 48 67
 i264173|Iván Romero||Spain|ST LM LW AM|179|9 75 84 73 65 78 44 68 84 79 1 3 3 25|67 63 48 65 66 77 62 78 62 82 60 30 51 67
-i271414|Etta Eyong|Karl Edouard|Cameroon|ST|179|7 75 77 74 61 70 45 76 77 71 1 3 3 22|78 52 51 65 71 76 60 90 80 66 58 41 44 71
+i274209|Carlos Álvarez||Spain|RM AM RW CM|179|6 77 76 73 75 81 40 58 77 72 -1 3 3 23|45 68 72 63 76 72 70 63 58 84 74 44 37 41
 i271532|Pablo Campos||Spain|GK|189|13 69 24 67 65 73 26 66 24 29 1 4 1 24|13 14 11 11 8 7 14 57 67 30 26 15 12 27 70 67 73 66 65
+i271414|Etta Eyong|Karl Edouard|Cameroon|ST|179|7 75 77 74 61 70 45 76 77 71 1 3 3 22|78 52 51 65 71 76 60 90 80 66 58 41 44 71
 i275205|Fernández|Thiago|Argentina|LM LW|179|15 74 83 67 68 78 52 55 87 68 1 2 3 22|45 67 67 63 65 68 70 61 49 89 65 48 56 53
-i242279|Oriol Rey||Spain|CM DM CB|179|16 73 54 61 72 72 70 74 54 85 -1 3 2 28|58 63 62 63 65 58 62 66 72 77 73 73 75 66
 i267973|Bardeli|Enzo|France|CM AM LM LW|179|17 73 69 67 72 76 54 53 77 91 1 3 3 25|49 65 65 61 69 66 62 54 40 77 70 64 48 36
 i246011|Víctor García||Spain|RM RB|179|19 72 77 68 69 71 58 66 78 77 1 3 3 28|68 75 49 62 66 70 60 76 62 72 67 59 61 58
 i277684|Dani Requena||Spain|CM AM DM|179|21 70 67 62 69 74 59 70 63 70 1 3 3 22|56 65 49 57 65 63 67 70 74 77 68 57 64 60
@@ -1114,12 +1114,12 @@ i260404|Romero|Zaid|Argentina|CB LB|186|3 77 74 30 53 62 77 87 77 89 -1 3 2 26|7
 i273850|Boselli|Sebastián|Uruguay|CB RB DM|186|4 74 74 52 63 66 73 78 70 79 1 3 2 22|74 59 56 51 57 46 43 82 77 69 64 71 73 76
 i245628|Abqar|Abdelkabir|Morocco|CB|186|5 74 53 31 53 59 74 76 52 65 1 3 2 27|77 35 31 38 28 27 33 80 79 40 65 74 74 83
 i217940|Djené|Dakonam|Togo|CB RB DM CM|186|2 77 64 43 67 68 77 77 66 74 1 4 2 34|73 60 48 41 49 29 51 80 76 66 72 80 77 82
-i264325|Satriano|Martín|Uruguay|ST LW LM|179|8 77 74 76 66 74 45 79 69 75 1 3 3 25|79 63 53 69 73 78 58 86 81 72 60 37 45 76
+i73374|Uche|Christantus|Nigeria|ST AM CM DM|179|7 75 67 74 68 72 61 78 67 65 1 3 3 23|79 51 49 59 72 74 68 87 84 64 72 60 62 76
 i234078|Mangala|Orel|Belgium|DM CM|179|6 75 58 57 70 77 71 72 59 68 1 3 3 28|51 61 50 42 68 51 65 65 73 72 74 75 73 78
 i274555|Mario Martín||Spain|CM DM AM ST|179|10 74 66 63 70 73 71 78 64 86 1 3 3 22|76 60 48 45 65 66 62 79 70 70 74 71 75 87
-i226157|Javi Muñoz||Spain|CM AM RM RW|179|11 74 66 65 73 73 70 75 67 80 1 4 3 31|46 68 52 48 68 65 73 65 74 69 75 76 73 75
+i264325|Satriano|Martín|Uruguay|ST LW LM|179|8 77 74 76 66 74 45 79 69 75 1 3 3 25|79 63 53 69 73 78 58 86 81 72 60 37 45 76
 i228635|Borja Mayoral||Spain|ST|179|9 76 62 77 70 75 39 64 58 60 1 4 3 29|80 64 69 84 75 77 72 77 70 69 67 37 29 52
-i73374|Uche|Christantus|Nigeria|ST AM CM DM|179|7 75 67 74 68 72 61 78 67 65 1 3 3 23|79 51 49 59 72 74 68 87 84 64 72 60 62 76
+i226157|Javi Muñoz||Spain|CM AM RM RW|179|11 74 66 65 73 73 70 75 67 80 1 4 3 31|46 68 52 48 68 65 73 65 74 69 75 76 73 75
 i73373|Letáček|Jiří|Czech Republic|GK|189|13 69 42 68 65 71 37 69 42 39 1 2 1 27|16 17 13 24 13 14 16 71 81 45 28 12 14 24 70 68 71 69 65
 i214026|Mojica|Johan|Colombia|LB LM|179|15 76 86 65 74 74 70 72 86 71 -1 2 3 34|62 81 68 60 61 62 79 79 69 75 76 71 73 78
 i223197|Ünal|Enes|Turkey|ST|179|16 75 53 78 68 74 40 68 53 41 1 4 3 29|77 58 80 79 76 78 73 79 77 63 60 29 43 76
@@ -1140,14 +1140,14 @@ i258966|Cambiaso|Andrea|Italy|LB RB LM RM|179|3 80 80 72 78 80 74 72 80 83 -1 4 
 i239580|Bremer||Brazil|CB|186|4 86 85 52 59 68 87 85 84 73 1 2 2 29|86 52 46 55 55 43 48 95 89 65 67 86 88 86
 i224490|Çelik|Zeki|Turkey|RB CB RM|179|5 79 74 59 72 73 76 77 70 84 1 3 3 29|70 72 50 51 62 57 72 76 73 71 69 76 79 78
 i255654|Kalulu|Pierre|France|CB RB|186|2 81 79 53 68 72 83 79 74 87 1 3 2 26|75 70 45 50 59 43 65 82 74 73 65 80 86 80
-i277954|Yıldız|Kenan|Turkey|AM LM ST LW|179|10 84 85 81 79 85 59 70 85 81 1 5 4 21|72 76 70 76 84 80 84 84 71 83 74 58 60 50
 i222077|Locatelli|Manuel|Italy|DM CM|179|8 84 56 70 81 75 81 76 54 90 1 4 3 28|64 73 66 78 82 60 71 66 67 61 87 82 84 82
 i247246|Thuram|Khéphren|France|CM DM|179|6 81 79 74 78 79 81 85 78 87 1 4 3 25|76 72 56 60 76 74 72 89 83 70 81 81 84 84
+i277954|Yıldız|Kenan|Turkey|AM LM ST LW|179|10 84 85 81 79 85 59 70 85 81 1 5 4 21|72 76 70 76 84 80 84 84 71 83 74 58 60 50
+i240690|González|Nico|Argentina|LM RM AM LW|179|15 79 85 76 74 79 54 67 85 76 -1 2 4 28|80 75 54 83 73 75 75 83 58 82 69 50 57 76
 i238744|McKennie|Weston|United States|CM AM RM RW|179|11 80 78 74 79 79 79 81 79 87 1 4 3 28|86 78 63 61 78 70 77 92 77 73 81 76 80 82
 i261050|Francisco Conceição||Portugal|AM RM ST RW|179|9 80 88 72 76 86 44 55 88 79 -1 2 4 23|40 77 68 69 78 68 84 58 45 94 71 42 48 50
-i243630|David|Jonathan|Canada|ST|179|7 80 79 79 71 79 38 73 80 79 1 5 3 26|77 67 58 86 76 80 59 86 73 77 69 33 38 61
 i240091|Vicario|Guglielmo|Italy|GK|189|13 80 50 77 77 82 48 79 50 38 1 4 1 29|11 11 10 13 5 6 14 65 60 56 54 15 11 29 79 77 82 79 77
-i240690|González|Nico|Argentina|LM RM AM LW|179|15 79 85 76 74 79 54 67 85 76 -1 2 4 28|80 75 54 83 73 75 75 83 58 82 69 50 57 76
+i243630|David|Jonathan|Canada|ST|179|7 80 79 79 71 79 38 73 80 79 1 5 3 26|77 67 58 86 76 80 59 86 73 77 69 33 38 61
 i266872|Gatti|Federico|Italy|CB|186|16 79 77 42 56 67 80 82 77 73 1 3 2 28|79 58 46 52 40 30 48 91 85 57 67 80 81 84
 i240679|Koopmeiners|Teun|Holland|AM DM CB CM|179|17 78 66 74 82 77 74 71 66 75 -1 2 3 28|64 80 80 82 84 66 74 71 69 63 85 74 76 72
 i236499|Douglas Luiz||Brazil|DM CM|179|19 78 62 75 81 79 75 68 64 68 1 2 3 28|62 81 80 81 82 70 80 68 65 74 81 76 78 77
@@ -1211,23 +1211,23 @@ i275130|Elphege|Nesta|France|ST|179|12 65 52 64 47 59 30 73 39 56 -1 3 2 25|74 2
 i270485|Carboni|Franco|Argentina|LB LM LW|179|14 63 54 40 55 58 62 61 56 53 -1 2 2 23|62 62 48 41 39 36 62 65 64 50 47 62 62 61
 i278976|Amoran|Peter|Sweden|CB|186|18 63 59 28 45 50 62 67 58 55 1 2 2 22|59 33 30 40 25 22 22 69 75 51 51 63 62 61`,
 ROM: `i230872|Svilar|Mile|Serbia|GK|189|1 85 60 81 78 86 58 85 60 32 1 3 1 27|22 18 22 37 18 14 23 73 61 66 42 13 24 28 79 81 86 85 78
-i80170|Wesley||Brazil|LB RB LM RM|179|3 80 90 63 75 81 75 77 91 81 1 3 3 22|66 76 58 56 67 62 68 84 74 90 74 76 76 78
 i229582|Mancini|Gianluca|Italy|CB|186|4 84 69 50 61 66 85 82 57 85 1 3 2 30|84 45 34 47 59 48 38 82 79 35 74 86 85 87
 i236403|Ndicka|Evan|Côte d Ivoire|CB|186|5 83 74 53 69 70 83 84 69 84 -1 3 2 27|81 65 30 33 54 49 59 86 82 50 74 85 83 86
 i229668|Mario Hermoso||Spain|CB|186|2 81 71 49 72 69 82 80 71 76 -1 3 2 31|82 65 55 45 47 42 68 89 81 70 76 81 82 82
-i258826|Rensch|Devyne|Holland|RM LM CB RB|179|8 75 79 59 70 73 74 66 77 70 1 4 3 23|67 71 38 42 50 65 48 75 61 74 69 76 78 72
+i80170|Wesley||Brazil|LB RB LM RM|179|3 80 90 63 75 81 75 77 91 81 1 3 3 22|66 76 58 56 67 62 68 84 74 90 74 76 76 78
 i250723|Koné|Kouadio Manu|France|CM AM|179|6 81 74 74 77 83 77 83 77 82 1 3 4 25|71 69 53 54 78 72 70 86 84 79 79 76 81 82
 i208268|Cristante|Bryan|Italy|CM DM|179|10 81 54 74 79 76 79 82 53 92 1 4 3 31|76 74 66 68 79 68 68 78 78 58 84 78 83 78
 i233084|Molina|Nahuel|Argentina|RB RM|179|11 77 80 72 73 74 73 70 80 78 1 3 3 28|58 78 51 45 75 67 69 73 64 79 67 75 76 75
 i211110|Dybala|Paulo|Argentina|AM ST|179|21 85 77 84 85 86 42 62 83 72 -1 3 5 32|68 84 87 88 87 81 89 76 62 86 82 45 42 48
 i231447|Malen|Donyell|Holland|ST|179|9 83 86 83 73 85 38 68 89 71 1 4 4 27|74 72 61 74 76 86 76 77 66 88 61 34 33 65
-i211515|Gollini|Pierluigi|Italy|GK|189|7 74 46 72 71 76 47 74 46 40 1 2 1 31|19 17 15 21 17 14 13 67 68 56 25 18 12 19 74 72 76 74 71
 i265695|Soulé|Matías|Argentina|AM ST|179|13 80 82 76 79 81 48 66 85 86 -1 4 4 23|62 75 79 69 81 76 83 76 64 85 78 53 50 42
+i211515|Gollini|Pierluigi|Italy|GK|189|7 74 46 72 71 76 47 74 46 40 1 2 1 31|19 17 15 21 17 14 13 67 68 56 25 18 12 19 74 72 76 74 71
 i228251|Pellegrini|Lorenzo|Italy|AM CM|179|15 78 72 77 79 78 71 71 73 77 1 4 3 30|69 76 79 80 78 76 74 75 68 77 80 69 71 71
 i262745|El Aynaoui|Neil|Morocco|CM DM|179|16 77 64 63 76 76 72 75 62 82 1 3 3 25|69 75 53 79 64 61 66 81 75 69 79 78 74 64
 i267861|Castro|Santiago|Argentina|ST|179|17 77 78 77 64 77 43 74 80 75 1 4 4 21|74 62 56 65 79 78 58 84 71 77 56 40 48 78
 i72997|Rodrigo Mora||Portugal|AM CM LW ST|179|19 77 76 66 75 80 40 41 79 58 1 4 4 19|40 72 54 61 65 70 84 48 32 87 70 33 44 41
 i270077|Koulierakis|Konstantinos|Greece|CB|186|23 76 66 44 57 65 76 78 68 76 -1 2 2 22|73 42 38 44 60 24 52 81 78 58 72 78 75 82
+i258826|Rensch|Devyne|Holland|RM LM CB RB|179|8 75 79 59 70 73 74 66 77 70 1 4 3 23|67 71 38 42 50 65 48 75 61 74 69 76 78 72
 i268728|Salah-Eddine|Anass|Morocco|LB LM|179|24 75 78 45 71 77 70 67 80 72 -1 3 3 24|55 72 41 37 41 44 67 72 64 80 72 73 73 67
 i275291|Pisilli|Niccolò|Italy|CM AM|179|27 74 69 67 70 75 72 67 71 72 1 3 2 21|68 66 56 50 74 65 50 72 61 69 71 78 76 76
 i277695|Ghilardi|Daniele|Italy|CB|186|12 74 61 42 49 54 76 73 57 71 1 2 2 23|75 42 30 45 29 48 33 77 74 47 53 78 78 71
@@ -1267,15 +1267,15 @@ i240915|Juan Miranda||Spain|LB LM|179|3 76 78 62 74 71 72 70 77 78 -1 2 3 26|70 
 i248342|Heggem|Torbjørn|Norway|CB|186|4 75 69 48 61 66 74 82 65 80 -1 4 2 27|74 56 42 42 50 45 46 85 87 61 61 76 74 69
 i259748|Vitík|Martin|Czech Republic|CB|186|5 75 70 39 57 62 75 75 67 60 1 3 2 23|75 40 30 22 34 33 32 84 83 48 62 74 78 72
 i246656|Holm|Emil|Sweden|RB RM|179|2 75 82 62 67 68 71 77 80 67 1 3 3 26|62 74 45 59 65 57 62 84 83 55 64 71 76 75
-i266500|Rowe|Jonathan|England|LM RM LW RW|179|8 76 83 73 69 78 48 60 85 59 1 4 3 23|65 72 52 61 76 72 70 75 57 80 56 52 51 63
 i242280|Ferguson|Lewis|Scotland|DM CM|179|6 77 68 79 74 77 73 76 68 73 1 4 3 27|76 69 67 80 80 78 66 82 74 78 76 72 76 85
+i244270|Moro|Nikola|Croatia|DM CM|179|16 75 60 73 75 74 72 71 60 71 1 4 3 28|72 71 69 68 78 67 68 74 70 68 78 74 76 74
+i266500|Rowe|Jonathan|England|LM RM LW RW|179|8 76 83 73 69 78 48 60 85 59 1 4 3 23|65 72 52 61 76 72 70 75 57 80 56 52 51 63
 i234671|Odgaard|Jens|Denmark|AM CM|179|10 76 70 78 72 74 50 74 71 71 -1 3 3 27|69 70 58 59 80 79 67 80 77 69 70 51 50 68
 i233556|Orsolini|Riccardo|Italy|RM RW|179|11 82 80 82 78 83 54 69 81 78 -1 4 4 29|62 84 75 74 86 81 82 79 73 81 75 50 58 45
 i242458|Dovbyk|Artem|Ukraine|ST|179|9 79 80 79 67 75 33 79 78 73 -1 4 3 29|79 48 58 84 78 78 63 91 83 68 69 26 28 74
-i248385|Piccoli|Roberto|Italy|ST|179|7 75 79 75 56 67 35 78 78 68 1 3 2 25|72 46 45 69 70 78 42 89 84 54 50 28 41 71
 i75741|Pessina|Massimo|Italy|GK|189|13 62 25 61 65 61 28 62 25 28 1 3 1 18|14 11 11 18 8 9 14 51 55 22 27 13 11 26 61 61 61 62 65
 i268703|Cambiaghi|Nicolò|Italy|LM LW|179|15 76 73 74 72 79 43 60 72 56 1 5 3 25|63 76 52 58 72 75 70 69 58 75 70 48 51 69
-i244270|Moro|Nikola|Croatia|DM CM|179|16 75 60 73 75 74 72 71 60 71 1 4 3 28|72 71 69 68 78 67 68 74 70 68 78 74 76 74
+i248385|Piccoli|Roberto|Italy|ST|179|7 75 79 75 56 67 35 78 78 68 1 3 2 25|72 46 45 69 70 78 42 89 84 54 50 28 41 71
 i212404|Bernardeschi|Federico|Italy|RM RW|179|17 75 69 74 78 79 54 65 70 61 -1 3 4 32|58 80 79 74 79 69 83 69 69 78 71 58 52 58
 i252060|Pobega|Tommaso|Italy|DM CM|179|19 74 70 76 69 76 74 74 69 67 1 4 3 27|74 69 62 60 81 75 64 82 76 74 71 76 76 75
 i239770|Casale|Nicolò|Italy|CB|186|21 74 69 53 66 66 74 73 65 57 1 3 2 28|76 69 45 52 48 47 60 85 81 59 63 76 74 72
@@ -1287,21 +1287,21 @@ i269745|El Azzouzi|Oussama|Morocco|DM CM|179|14 70 62 61 67 72 65 64 64 59 1 3 3
 i170320|De Silvestri|Lorenzo|Italy|RB RM|179|18 69 48 63 70 65 70 71 38 54 1 3 2 38|74 70 59 52 68 58 66 73 79 63 70 70 69 72
 i278724|Helland|Eivind|Norway|CB|186|20 68 69 48 54 57 67 70 70 58 1 2 2 21|66 65 25 37 49 53 41 78 76 61 58 66 67 67`,
 UDI: `i257288|Okoye|Maduka|Nigeria|GK|189|1 76 23 76 72 78 24 74 23 34 1 3 1 27|11 15 12 14 6 6 13 61 75 32 45 18 16 26 75 76 78 74 72
-i220421|Kamara|Hassane|Côte d Ivoire|LB LM|179|3 72 78 62 67 74 66 60 78 75 -1 3 3 32|50 71 43 46 67 57 66 59 46 82 67 69 70 76
 i242238|Solet|Oumar|France|CB|186|4 78 84 43 62 68 77 81 84 78 1 4 2 26|70 31 34 42 39 34 35 88 84 60 76 78 78 77
 i190324|Kabasele|Christian|Belgium|CB|186|5 73 45 50 51 58 74 77 39 75 1 3 2 35|70 46 27 53 44 49 34 69 78 46 58 74 74 78
-i268656|Zanoli|Alessandro|Italy|RB RM|179|2 72 78 54 64 70 69 67 75 69 1 3 3 25|60 67 42 52 48 59 63 73 66 69 67 66 74 66
-i277708|Unai Gómez||Spain|AM LM CM LW|179|8 72 76 68 71 70 46 72 77 72 -1 3 3 23|73 64 62 60 62 70 73 82 70 69 66 35 51 72
+i271475|Bertola|Nicolò|Italy|CB|186|19 72 64 33 47 52 73 73 64 65 1 2 2 23|71 34 38 48 23 29 34 80 77 42 52 72 74 72
+i220421|Kamara|Hassane|Côte d Ivoire|LB LM|179|3 72 78 62 67 74 66 60 78 75 -1 3 3 32|50 71 43 46 67 57 66 59 46 82 67 69 70 76
 i243249|Ekkelenkamp|Jurgen|Holland|CM AM|179|6 75 67 69 74 74 66 75 64 77 1 3 3 26|66 66 68 55 69 69 70 75 76 67 75 66 68 72
 i214658|Karlström|Jesper|Sweden|DM CM|179|10 75 68 60 72 71 71 78 68 89 1 3 2 31|62 64 59 48 62 57 66 74 75 64 74 72 73 74
+i223866|Lovrič|Sandi|Slovenia|CM DM|179|15 73 54 64 74 73 66 59 55 58 1 3 3 28|55 66 65 50 68 62 68 58 55 62 76 68 68 68
 i228349|Vojvoda|Mërgim|Kosovo|RB RM|179|11 76 62 54 76 76 75 67 61 65 1 4 3 31|70 79 58 35 62 45 68 70 66 70 75 76 72 70
 i238067|Zaniolo|Nicolò|Italy|ST AM|179|9 76 74 77 73 75 47 75 73 65 -1 2 4 27|64 72 60 60 79 77 74 71 76 66 70 44 50 87
 i231743|Davis|Keinan|England|ST|179|7 76 79 76 56 75 40 68 80 59 -1 3 3 28|78 50 40 65 65 80 50 84 66 65 50 40 38 80
 i162297|Padelli|Daniele|Italy|GK|189|13 65 49 65 56 62 45 70 49 30 1 2 1 40|10 11 10 22 11 10 13 51 45 38 29 13 12 12 62 65 62 70 56
-i223866|Lovrič|Sandi|Slovenia|CM DM|179|15 73 54 64 74 73 66 59 55 58 1 3 3 28|55 66 65 50 68 62 68 58 55 62 76 68 68 68
+i268656|Zanoli|Alessandro|Italy|RB RM|179|2 72 78 54 64 70 69 67 75 69 1 3 3 25|60 67 42 52 48 59 63 73 66 69 67 66 74 66
+i277708|Unai Gómez||Spain|AM LM CM LW|179|8 72 76 68 71 70 46 72 77 72 -1 3 3 23|73 64 62 60 62 70 73 82 70 69 66 35 51 72
 i229973|Piotrowski|Jakub|Poland|CM DM|179|16 72 66 65 69 72 68 74 62 69 1 4 3 28|64 62 60 57 71 60 54 73 75 66 74 70 70 76
 i241168|Chakvetadze|Giorgi|Georgia|LM AM LW ST|179|17 72 74 68 71 75 41 64 75 62 1 3 4 27|39 70 73 60 72 65 74 62 70 74 69 45 48 50
-i271475|Bertola|Nicolò|Italy|CB|186|19 72 64 33 47 52 73 73 64 65 1 2 2 23|71 34 38 48 23 29 34 80 77 42 52 72 74 72
 i258615|Oier Zarraga||Spain|CM DM|179|21 71 65 61 71 74 64 57 73 53 1 3 3 27|58 64 55 54 64 62 65 67 58 79 72 66 68 58
 i274270|Rui Modesto||Angola|RB RM|179|23 70 89 59 63 71 62 65 88 75 1 4 3 26|51 69 42 47 64 58 62 70 59 80 60 60 68 66
 i275522|Miller|Lennon|Scotland|CM DM|179|24 70 78 64 70 70 64 62 78 61 1 4 2 20|59 64 67 65 66 60 67 70 59 64 74 66 66 70
@@ -1316,15 +1316,15 @@ i244717|Gallo|Antonino|Italy|LB LM|179|3 75 84 52 69 67 69 67 84 86 -1 2 2 26|65
 i275783|Gaspar|Kialonda|Angola|CB|186|4 72 58 30 42 51 72 84 56 77 1 2 2 28|70 32 29 47 20 25 29 80 92 41 44 68 75 76
 i259299|Siebert|Jamil|Germany|CB|186|5 70 66 33 50 52 68 79 64 68 1 3 2 24|68 30 29 35 35 23 31 73 88 51 61 64 72 74
 i253139|Pierotti|Santiago|Argentina|RM RW RB|179|2 71 72 68 65 71 60 74 72 69 1 3 3 25|63 61 49 55 70 67 67 78 76 64 65 58 64 73
-i271197|Banda|Lameck|Zambia|LM LW|179|8 70 86 66 59 76 30 44 86 50 1 4 3 25|48 63 49 66 63 65 65 56 40 76 56 25 35 41
+i236838|Maleh|Youssef|Morocco|CM DM|179|15 71 50 65 72 73 67 60 60 73 -1 3 3 28|51 71 63 64 59 65 76 55 51 74 72 70 69 68
+i263469|Kaba|Mohamed|France|DM CM|179|16 69 58 56 58 69 67 71 55 68 1 3 2 24|58 36 45 42 53 51 41 67 73 57 65 70 64 69
 i230107|Coulibaly|Lassana|Mali|DM CM AM|179|6 74 69 58 69 72 72 76 70 83 1 3 3 30|70 62 52 53 58 55 60 76 72 67 72 72 73 75
 i277840|Gandelman|Omri|Israel|AM CM DM|179|10 71 56 72 65 69 70 75 53 67 -1 3 3 26|76 46 55 55 68 74 55 81 79 65 69 67 74 73
-i271539|Danilo Veiga||Portugal|RB RM|179|11 69 68 57 60 68 67 70 69 66 1 3 2 23|65 63 48 57 54 56 57 75 73 68 58 67 72 67
 i241266|Geubbels|Willem|France|ST|179|9 72 78 72 60 72 27 67 76 73 1 3 3 25|62 54 46 74 63 75 57 76 70 71 53 21 21 50
 i273915|Štulić|Nikola|Serbia|ST|179|7 70 48 73 60 66 28 74 35 62 1 3 2 24|72 59 59 68 69 75 50 73 82 63 48 30 28 67
 i239573|Bleve|Marco|Italy|GK|189|13 69 21 69 74 74 19 66 21 28 1 3 1 30|11 10 10 10 7 8 12 48 53 24 27 8 15 19 72 69 74 66 74
-i236838|Maleh|Youssef|Morocco|CM DM|179|15 71 50 65 72 73 67 60 60 73 -1 3 3 28|51 71 63 64 59 65 76 55 51 74 72 70 69 68
-i263469|Kaba|Mohamed|France|DM CM|179|16 69 58 56 58 69 67 71 55 68 1 3 2 24|58 36 45 42 53 51 41 67 73 57 65 70 64 69
+i271197|Banda|Lameck|Zambia|LM LW|179|8 70 86 66 59 76 30 44 86 50 1 4 3 25|48 63 49 66 63 65 65 56 40 76 56 25 35 41
+i271539|Danilo Veiga||Portugal|RB RM|179|11 69 68 57 60 68 67 70 69 66 1 3 2 23|65 63 48 57 54 56 57 75 73 68 58 67 72 67
 i271198|Berisha|Medon|Albania|CM AM|179|17 69 43 59 68 67 61 57 52 61 1 4 2 22|54 52 64 49 56 58 74 52 50 63 72 70 66 72
 i70555|Tiago Gabriel||Portugal|CB|186|19 69 56 35 46 52 69 78 53 69 1 2 2 21|69 28 35 47 22 35 35 77 87 54 42 67 72 68
 i270888|Jean|Gaby|France|CB|186|21 69 46 33 46 50 70 72 45 66 -1 3 2 26|71 38 29 48 34 26 37 72 74 42 53 69 71 72
@@ -1393,17 +1393,17 @@ i258976|Parisi|Fabiano|Italy|LB RB CM|179|3 75 75 66 70 77 73 63 76 64 -1 3 2 25
 i240777|Ranieri|Luca|Italy|CB|186|4 75 74 42 60 68 75 72 74 70 -1 3 2 27|74 63 41 48 37 37 61 80 70 61 61 76 74 76
 i260105|Drăgușin|Radu|Romania|CB|186|5 74 67 38 57 64 75 74 65 67 1 3 2 24|74 46 33 49 40 27 49 81 77 56 60 75 75 72
 i278928|Álex Jiménez||Spain|RB RM|179|2 79 85 55 71 78 76 64 87 82 1 4 2 21|65 78 48 46 50 55 73 70 46 83 67 77 78 83
-i238004|Guðmundsson|Albert|Iceland|ST LW AM LM|179|8 77 86 77 71 81 37 68 86 71 1 4 3 29|74 65 63 80 76 78 74 85 69 85 64 31 40 55
 i225439|Mandragora|Rolando|Italy|CM DM|179|6 77 46 74 75 74 76 69 46 80 -1 3 3 29|67 71 64 55 84 69 66 64 64 66 76 76 78 67
-i272783|Atta|Arthur|France|CM AM|179|10 76 78 70 73 78 64 76 78 76 1 3 4 23|60 60 54 58 74 66 70 80 78 73 77 66 68 70
-i234112|Dodô||Brazil|RB RM|179|11 78 85 59 75 79 71 65 83 91 1 3 3 27|58 78 52 50 52 60 71 66 48 80 68 72 72 74
-i236610|Kean|Moise|Italy|ST|179|9 82 85 82 59 81 41 74 84 82 1 3 3 26|79 53 48 65 71 88 69 88 73 79 46 33 38 65
-i240452|Nzola|M Bala|Angola|ST|179|7 73 79 70 61 70 29 79 80 57 -1 3 2 30|71 52 54 74 66 68 60 93 93 65 60 29 24 68
-i236758|Christensen|Oliver|Denmark|GK|189|13 71 45 69 69 74 44 69 45 42 1 2 1 27|9 10 11 10 6 5 16 62 64 33 44 13 15 32 72 69 74 69 69
-i279173|Mastantuono|Franco|Argentina|RM RW AM|179|15 77 74 71 75 79 50 65 78 71 -1 3 3 19|47 72 74 70 72 70 74 65 60 82 72 53 51 69
 i260823|Fagioli|Nicolò|Italy|DM CM|179|16 76 78 65 79 80 71 60 78 70 1 4 3 25|60 71 68 68 74 56 79 68 51 76 81 72 75 66
+i238004|Guðmundsson|Albert|Iceland|ST LW AM LM|179|8 77 86 77 71 81 37 68 86 71 1 4 3 29|74 65 63 80 76 78 74 85 69 85 64 31 40 55
+i272783|Atta|Arthur|France|CM AM|179|10 76 78 70 73 78 64 76 78 76 1 3 4 23|60 60 54 58 74 66 70 80 78 73 77 66 68 70
+i279173|Mastantuono|Franco|Argentina|RM RW AM|179|15 77 74 71 75 79 50 65 78 71 -1 3 3 19|47 72 74 70 72 70 74 65 60 82 72 53 51 69
+i236610|Kean|Moise|Italy|ST|179|9 82 85 82 59 81 41 74 84 82 1 3 3 26|79 53 48 65 71 88 69 88 73 79 46 33 38 65
+i236758|Christensen|Oliver|Denmark|GK|189|13 71 45 69 69 74 44 69 45 42 1 2 1 27|9 10 11 10 6 5 16 62 64 33 44 13 15 32 72 69 74 69 69
+i234112|Dodô||Brazil|RB RM|179|11 78 85 59 75 79 71 65 83 91 1 3 3 27|58 78 52 50 52 60 71 66 48 80 68 72 72 74
 i257290|João Mário||Portugal|RB RM|179|17 76 77 63 72 76 72 55 85 68 1 4 3 26|74 79 47 67 61 60 57 74 45 79 68 74 72 61
 i246431|Sottil|Riccardo|Italy|LM LW|179|19 74 85 66 68 76 34 44 86 43 1 3 4 27|42 69 45 69 64 66 60 54 42 77 62 30 35 50
+i240452|Nzola|M Bala|Angola|ST|179|7 73 79 70 61 70 29 79 80 57 -1 3 2 30|71 52 54 74 66 68 60 93 93 65 60 29 24 68
 i271019|Fabbian|Giovanni|Italy|CM AM|179|21 73 61 70 72 74 67 64 65 49 1 4 3 23|71 65 64 58 73 69 68 76 70 75 74 70 69 66
 i238370|Pongračić|Marin|Croatia|CB|186|23 73 52 27 54 62 72 79 44 67 1 3 2 28|74 30 25 30 25 21 34 77 86 62 63 74 72 76
 i236791|Barák|Antonín|Czech Republic|AM CM|179|24 72 70 72 73 73 65 77 71 74 -1 3 4 31|68 75 72 70 71 69 76 83 84 75 74 67 65 64
@@ -1523,14 +1523,14 @@ i270039|Diego Moreira||Belgium|RM LM RB LB|179|3 79 89 69 70 83 64 69 88 85 -1 3
 i268804|Mario Gila||Spain|CB|186|4 81 85 53 68 75 81 79 82 85 1 4 2 26|80 64 48 38 56 48 64 88 74 74 69 80 79 84
 i232756|Tomori|Fikayo|England|CB|186|5 80 85 40 63 68 80 80 84 76 1 4 2 28|79 64 40 27 45 33 42 91 79 74 65 78 85 86
 i242664|Saelemaekers|Alexis|Belgium|RB RM|179|2 80 78 67 76 82 74 62 82 86 1 4 4 27|65 81 67 45 74 68 78 68 46 86 70 74 79 69
-i241721|Rafael Leão||Portugal|LW LM ST AM|179|8 83 93 79 79 83 30 73 92 74 1 4 5 27|73 84 60 63 78 81 79 89 77 84 70 27 27 60
-i210008|Rabiot|Adrien|France|CM DM|179|6 85 81 79 81 81 78 85 80 91 -1 3 3 31|81 78 59 69 78 79 73 91 83 70 81 76 79 80
 i177003|Modrić|Luka|Croatia|CM DM AM|179|14 85 65 75 87 86 73 59 74 74 1 4 4 40|55 86 78 83 84 68 85 62 48 89 88 79 74 65
-i227796|Pulisic|Christian|United States|AM RW RM ST|179|10 83 87 83 81 84 47 60 87 70 1 5 4 27|50 84 75 80 82 85 84 66 51 90 75 42 45 70
-i256903|Gonçalo Ramos||Portugal|ST|179|11 80 72 79 65 76 47 79 73 78 1 4 2 25|83 58 51 77 68 82 64 89 79 72 63 45 45 78
-i232411|Nkunku|Christopher|France|ST AM|179|9 80 75 83 79 82 41 56 76 56 1 3 4 28|69 79 78 85 79 84 81 74 61 82 78 40 38 40
-i205812|Terracciano|Pietro|Italy|GK|189|7 76 40 74 72 78 41 78 40 33 1 2 1 36|15 13 12 22 11 11 12 62 60 48 21 16 11 21 76 74 78 78 72
+i210008|Rabiot|Adrien|France|CM DM|179|6 85 81 79 81 81 78 85 80 91 -1 3 3 31|81 78 59 69 78 79 73 91 83 70 81 76 79 80
 i245630|Fofana|Youssouf|France|CM AM|179|13 80 75 69 76 79 78 74 75 80 1 3 3 27|63 66 56 64 74 66 66 74 69 70 79 79 83 80
+i241721|Rafael Leão||Portugal|LW LM ST AM|179|8 83 93 79 79 83 30 73 92 74 1 4 5 27|73 84 60 63 78 81 79 89 77 84 70 27 27 60
+i256903|Gonçalo Ramos||Portugal|ST|179|11 80 72 79 65 76 47 79 73 78 1 4 2 25|83 58 51 77 68 82 64 89 79 72 63 45 45 78
+i227796|Pulisic|Christian|United States|AM RW RM ST|179|10 83 87 83 81 84 47 60 87 70 1 5 4 27|50 84 75 80 82 85 84 66 51 90 75 42 45 70
+i205812|Terracciano|Pietro|Italy|GK|189|7 76 40 74 72 78 41 78 40 33 1 2 1 36|15 13 12 22 11 11 12 62 60 48 21 16 11 21 76 74 78 78 72
+i232411|Nkunku|Christopher|France|ST AM|179|9 80 75 83 79 82 41 56 76 56 1 3 4 28|69 79 78 85 79 84 81 74 61 82 78 40 38 40
 i240277|Gabbia|Matteo|Italy|CB|186|15 80 55 35 59 66 82 81 55 85 1 3 2 26|82 41 28 42 41 22 47 82 78 56 70 81 81 84
 i213666|Loftus-Cheek|Ruben|England|AM CM|179|16 79 80 76 77 79 76 79 80 61 1 4 4 30|82 75 57 56 75 76 70 95 88 75 78 78 75 75
 i253473|Ricci|Samuele|Italy|CM DM|179|17 78 75 62 74 80 74 72 74 70 1 3 3 25|57 62 62 52 69 56 60 74 72 78 79 78 76 75
@@ -1595,25 +1595,25 @@ i80893|Bakoune|Adam|Italy|RB RM|179|14 65 64 40 50 58 63 63 69 64 1 3 2 20|59 61
 i75256|Martins|Kevin|Italy|RM RW|179|18 62 85 54 53 66 33 53 84 51 1 3 3 21|40 54 46 51 51 56 59 61 58 78 48 33 33 42
 i74926|Kouadio|Eddy|Italy|CB|186|20 62 61 30 41 49 63 61 59 56 1 3 2 20|61 29 35 45 25 24 30 66 65 56 42 60 67 58`,
 VEN: `i215363|Montipò|Lorenzo|Italy|GK|189|1 76 40 72 70 79 42 74 40 35 1 3 1 30|17 15 15 29 14 20 17 60 55 46 33 18 21 31 74 72 79 74 70
-i275087|Sagrado|Richie|Belgium|LB CM|179|3 69 81 55 59 68 63 68 81 73 1 3 2 22|62 67 32 45 50 58 51 78 68 83 54 66 62 60
 i276820|Moreno|Matías|Argentina|CB|186|4 73 54 31 51 55 73 75 55 66 1 2 2 22|75 29 34 44 24 25 26 79 80 59 60 73 73 75
 i247497|Bella-Kotchap|Armel|Germany|CB|186|5 72 68 26 53 53 72 76 58 56 1 4 2 24|74 42 22 33 20 20 22 76 89 55 65 74 72 66
+i235800|Šverko|Marin|Croatia|CB|186|24 70 66 39 55 61 68 78 64 73 -1 3 2 28|67 54 39 38 42 30 52 80 85 62 59 67 71 66
 i247832|Thierry Correia||Portugal|RB LB RM LM|179|2 74 89 50 68 72 69 69 88 71 1 4 3 27|58 71 42 46 54 43 71 77 67 74 60 70 72 70
-i210384|Haps|Ridgeciano|Suriname|LB LM CM LW|179|8 69 82 63 66 69 62 65 79 71 -1 3 3 33|62 74 47 50 63 63 70 74 60 85 60 65 60 68
-i242332|Busio|Gianluca|United States|CM DM|179|6 75 75 68 72 77 67 59 79 89 1 4 3 24|61 60 66 60 75 67 73 62 40 90 74 71 69 68
 i245275|Bašić|Toma|Croatia|CM AM|179|10 75 40 71 76 74 74 75 44 68 1 3 3 29|77 72 77 51 79 65 77 77 79 66 74 77 76 71
+i242332|Busio|Gianluca|United States|CM DM|179|6 75 75 68 72 77 67 59 79 89 1 4 3 24|61 60 66 60 75 67 73 62 40 90 74 71 69 68
+i236760|Kike Pérez||Spain|CM DM|179|15 75 55 65 72 75 64 71 62 82 -1 3 3 29|61 58 65 45 74 66 74 69 70 77 75 69 65 59
 i271856|Hainaut|Antoine|France|RB RM|179|11 71 65 56 64 67 70 68 69 67 1 2 2 24|59 62 40 46 57 51 61 69 67 61 62 74 72 69
 i277565|Rrahmani|Albion|Kosovo|ST|179|9 77 74 78 65 74 34 74 72 75 1 4 2 26|74 50 57 74 72 82 68 83 77 75 63 29 32 64
 i266256|Adams|Akor Jerome|Nigeria|ST|179|7 75 76 76 60 70 30 78 75 73 1 3 3 26|76 48 54 78 74 76 64 90 85 67 54 24 25 66
 i269271|Stanković|Filip|Serbia|GK|189|13 74 58 74 74 75 50 71 58 24 1 3 1 24|10 11 11 19 8 6 11 61 51 42 25 11 13 24 72 74 75 71 74
-i236760|Kike Pérez||Spain|CM DM|179|15 75 55 65 72 75 64 71 62 82 -1 3 3 29|61 58 65 45 74 66 74 69 70 77 75 69 65 59
 i244634|Sohm|Simon|Switzerland|CM DM|179|16 74 73 70 71 73 71 78 75 72 1 3 3 25|72 65 50 50 71 69 56 87 82 73 71 72 72 75
 i242755|Yeboah|John|Ecuador|ST AM|179|17 73 92 70 67 79 30 54 91 84 -1 3 4 26|65 66 50 58 66 74 65 68 42 92 63 22 33 42
 i259107|Adorante|Andrea|Italy|ST|179|19 73 72 72 58 71 39 77 73 85 1 4 2 26|74 52 51 70 66 75 62 83 75 68 51 25 34 70
 i208535|Duncan|Alfred|Ghana|DM CM|179|21 72 67 62 70 73 69 73 69 63 -1 3 3 33|69 69 59 48 72 50 64 76 73 74 70 71 68 85
 i239418|Lauberbach|Lion|Germany|ST|179|23 70 80 65 59 68 40 79 70 64 1 4 3 28|68 59 45 52 57 68 53 84 91 68 48 27 43 65
-i235800|Šverko|Marin|Croatia|CB|186|24 70 66 39 55 61 68 78 64 73 -1 3 2 28|67 54 39 38 42 30 52 80 85 62 59 67 71 66
 i277214|Schingtienne|Joël Marcel|Belgium|CB|186|27 70 53 29 50 52 70 80 52 83 1 3 2 24|68 35 28 42 20 24 24 75 83 52 57 70 70 71
+i275087|Sagrado|Richie|Belgium|LB CM|179|3 69 81 55 59 68 63 68 81 73 1 3 2 22|62 67 32 45 50 58 51 78 68 83 54 66 62 60
+i210384|Haps|Ridgeciano|Suriname|LB LM CM LW|179|8 69 82 63 66 69 62 65 79 71 -1 3 3 33|62 74 47 50 63 63 70 74 60 85 60 65 60 68
 i254928|Franjić|Bartol|Croatia|CB|186|12 69 70 51 66 62 68 73 74 67 -1 3 2 26|70 65 56 58 53 45 51 81 76 61 68 71 66 72
 i79093|Dagasso|Matteo|Italy|CM AM|179|14 69 63 60 66 74 55 56 70 59 -1 2 2 22|52 52 62 58 68 52 67 58 53 77 69 62 62 58
 i234894|Bohinen|Emil|Norway|CM DM|179|18 68 55 62 68 67 66 70 61 66 -1 3 3 27|56 63 64 65 64 60 68 68 72 71 69 67 68 70
@@ -1703,18 +1703,18 @@ i233965|Castro-Montes|Alessio|Belgium|RM LM RB LB|179|3 74 69 69 74 74 70 69 72 
 i75577|Simpson-Pusey|Jahmai|England|CB|186|4 72 67 28 59 65 72 70 66 61 1 3 2 20|67 33 29 36 25 23 37 75 74 59 73 70 74 68
 i234727|Hübers|Timo|Germany|CB|186|5 72 61 40 56 57 72 70 66 53 1 3 2 30|74 42 39 40 40 34 38 81 76 60 65 73 73 72
 i254638|Sebulonsen|Sebastian|Norway|RB RM CB|179|2 74 83 66 65 69 70 77 82 86 1 2 2 26|64 62 50 51 65 64 61 83 76 69 66 70 72 69
-i71178|El Mala|Saïd|Germany|LM ST LW AM|179|8 78 89 78 68 84 41 67 87 65 1 3 4 20|49 66 54 58 78 79 75 81 72 86 62 39 37 51
 i225126|Skhiri|Ellyes|Tunisia|DM CM|179|6 76 62 72 71 74 75 74 65 83 1 3 3 31|75 67 55 58 72 74 72 76 69 74 75 77 76 75
 i251392|Krauß|Tom|Germany|DM CM|179|10 74 74 65 65 71 72 78 74 78 1 3 2 25|64 51 47 69 71 59 50 78 75 69 70 71 76 84
-i220085|Waldschmidt|Luca|Germany|AM ST RM CM|179|11 73 70 78 68 74 29 59 73 67 -1 2 3 30|56 64 63 83 78 75 75 68 61 76 65 28 19 44
-i235360|Ache|Ragnar|Germany|ST|179|9 76 77 75 53 68 29 78 78 70 1 3 3 28|82 41 40 63 64 77 47 87 85 67 47 17 19 68
+i71178|El Mala|Saïd|Germany|LM ST LW AM|179|8 78 89 78 68 84 41 67 87 65 1 3 4 20|49 66 54 58 78 79 75 81 72 86 62 39 37 51
 i252021|Dallinga|Thijs|Holland|ST AM|179|7 75 67 74 67 72 38 64 64 64 1 4 2 26|75 60 51 69 71 76 65 78 71 53 58 39 34 42
+i254660|Thielmann|Jan|Germany|RM RW RB|179|21 72 78 69 66 72 55 67 80 82 1 3 3 24|60 65 44 55 69 69 67 72 58 75 63 61 45 71
+i235360|Ache|Ragnar|Germany|ST|179|9 76 77 75 53 68 29 78 78 70 1 3 3 28|82 41 40 63 64 77 47 87 85 67 47 17 19 68
 i186148|Zieler|Ron-Robert|Germany|GK|189|13 73 46 70 69 73 48 76 46 32 1 3 1 37|13 15 10 24 14 10 11 60 55 43 22 21 12 32 71 70 73 76 69
 i246814|Jóhannesson|Ísak Bergmann|Iceland|CM AM DM|179|15 74 72 64 74 74 63 71 72 86 -1 3 3 23|45 68 68 66 65 60 73 63 63 73 74 65 63 73
 i244390|Bülter|Marius|Germany|ST LM LW AM|179|16 74 70 77 67 70 48 76 69 76 1 3 3 33|64 72 47 70 70 78 69 76 77 67 64 38 53 73
 i247124|Mensah|Gideon|Ghana|LB LM|179|17 74 76 57 65 72 69 67 77 79 -1 2 3 28|63 71 49 46 54 54 67 71 56 72 63 74 70 76
+i220085|Waldschmidt|Luca|Germany|AM ST RM CM|179|11 73 70 78 68 74 29 59 73 67 -1 2 3 30|56 64 63 83 78 75 75 68 61 76 65 28 19 44
 i242997|Maina|Linton|Germany|LM ST LW AM|179|19 73 87 62 66 73 30 56 88 77 1 4 3 27|44 69 50 47 50 69 66 59 48 85 62 31 28 51
-i254660|Thielmann|Jan|Germany|RM RW RB|179|21 72 78 69 66 72 55 67 80 82 1 3 3 24|60 65 44 55 69 69 67 72 58 75 63 61 45 71
 i258412|Schmied|Joël|Switzerland|CB|186|23 72 72 33 43 43 73 73 64 61 1 2 2 27|76 26 30 35 19 36 25 84 79 56 52 68 76 71
 i259442|van den Berg|Rav|Holland|CB|186|24 71 71 35 52 61 71 71 67 68 1 3 2 22|67 30 26 46 30 31 33 77 76 53 63 71 71 61
 i258464|Lochoshvili|Luka|Georgia|CB|186|27 71 46 28 40 49 71 82 48 72 -1 2 2 28|70 26 24 31 24 22 23 76 89 36 50 69 72 78
@@ -1751,23 +1751,23 @@ i266236|Ibrahimović|Arijon|Germany|LM RM LW RW|179|20 75 85 68 71 77 30 58 84 8
 i186569|Ulreich|Sven|Germany|GK|189|22 73 41 69 62 74 41 73 41 29 1 2 1 38|8 14 15 22 11 12 12 60 63 36 30 14 18 25 74 69 74 73 62
 i85225|Sapoko Ndiaye|Bara|Senegal|CM DM|179|25 64 81 55 61 70 62 57 77 45 1 3 3 18|55 50 46 52 50 56 53 68 58 70 61 62 66 65`,
 BVB: `i235073|Kobel|Gregor|Switzerland|GK|189|1 87 38 85 64 88 44 86 38 32 1 3 1 28|13 13 12 12 10 10 13 71 81 37 33 14 15 24 88 85 88 86 64
-i224196|Bensebaini|Ramy|Algeria|CB LB LM|186|3 79 73 70 70 77 79 78 72 74 -1 4 3 31|84 73 62 86 65 72 67 88 77 67 68 74 82 81
 i247819|Schlotterbeck|Nico|Germany|CB|186|4 87 81 60 76 74 86 84 77 75 -1 2 2 26|87 70 55 38 67 51 67 92 87 68 89 83 87 84
 i229476|Anton|Waldemar|Germany|CB|186|5 84 69 47 68 67 85 85 65 79 1 3 2 30|82 55 39 48 45 42 39 87 87 56 74 82 88 86
-i229891|Ryerson|Julian|Norway|RB LB RM LM|179|2 82 75 63 76 77 78 82 77 86 1 3 2 28|68 89 76 44 61 62 77 75 80 76 69 74 76 86
-i259716|Svensson|Daniel|Sweden|LB LM LW|179|8 79 75 60 76 77 75 75 77 94 -1 4 3 24|64 75 63 44 63 56 71 76 68 81 77 72 75 69
+i208333|Can|Emre|Germany|CB DM|186|16 81 70 76 71 72 81 82 64 69 1 4 3 32|81 63 64 86 78 71 77 80 85 64 74 78 85 91
+i254117|Beier|Maximilian|Germany|AM ST LM LW|179|7 81 86 80 74 81 56 65 86 91 1 3 3 23|75 71 53 65 77 83 74 78 53 81 65 56 39 57
 i246863|Nmecha|Felix|Germany|CM DM|179|6 85 83 78 78 84 82 88 79 84 1 2 4 25|83 64 61 57 85 75 72 94 91 77 85 84 85 85
 i253109|Veerman|Joey|Holland|CM DM AM|179|10 82 48 74 84 77 66 71 65 76 1 2 3 27|55 80 77 67 82 72 76 62 71 71 88 68 66 68
-i70497|Karetsas|Konstantinos|Greece|AM RM CM RW|179|11 76 76 71 74 80 24 47 85 67 -1 4 4 18|26 69 70 55 75 73 79 52 45 90 75 21 31 28
-i215441|Guirassy|Serhou|Guinea|ST|179|9 85 72 85 75 81 45 83 73 81 1 4 3 30|90 65 67 80 80 86 76 92 85 77 72 33 44 76
-i254117|Beier|Maximilian|Germany|AM ST LM LW|179|7 81 86 80 74 81 56 65 86 91 1 3 3 23|75 71 53 65 77 83 74 78 53 81 65 56 39 57
-i241050|Meyer|Alexander|Germany|GK|189|13 74 39 71 79 75 41 74 39 19 1 3 1 35|11 13 10 12 9 8 12 68 79 22 29 8 10 22 72 71 75 74 79
+i229891|Ryerson|Julian|Norway|RB LB RM LM|179|2 82 75 63 76 77 78 82 77 86 1 3 2 28|68 89 76 44 61 62 77 75 80 76 69 74 76 86
 i204923|Sabitzer|Marcel|Austria|CM DM AM|179|15 81 74 79 80 80 78 77 76 82 1 4 3 32|62 77 78 80 79 75 77 71 75 76 81 82 77 79
-i208333|Can|Emre|Germany|CB DM|186|16 81 70 76 71 72 81 82 64 69 1 4 3 32|81 63 64 86 78 71 77 80 85 64 74 78 85 91
+i215441|Guirassy|Serhou|Guinea|ST|179|9 85 72 85 75 81 45 83 73 81 1 4 3 30|90 65 67 80 80 86 76 92 85 77 72 33 44 76
 i259633|Konstantelias|Giannis|Greece|AM LW LM CM|179|17 79 80 69 76 84 38 63 82 75 1 4 4 23|45 71 67 63 66 71 78 65 57 89 74 34 38 64
+i241050|Meyer|Alexander|Germany|GK|189|13 74 39 71 79 75 41 74 39 19 1 3 1 35|11 13 10 12 9 8 12 68 79 22 29 8 10 22 72 71 75 74 79
+i224196|Bensebaini|Ramy|Algeria|CB LB LM|186|3 79 73 70 70 77 79 78 72 74 -1 4 3 31|84 73 62 86 65 72 67 88 77 67 68 74 82 81
+i259716|Svensson|Daniel|Sweden|LB LM LW|179|8 79 75 60 76 77 75 75 77 94 -1 4 3 24|64 75 63 44 63 56 71 76 68 81 77 72 75 69
 i259356|Chukwuemeka|Carney|Austria|AM CM DM|179|19 78 74 69 75 83 65 70 75 65 1 3 4 22|58 72 52 60 63 71 71 69 77 80 74 61 67 57
 i252037|Fábio Silva||Portugal|ST AM LW LM|179|21 78 76 75 67 81 33 76 79 77 1 3 4 24|78 45 46 75 69 76 52 80 74 80 70 22 28 77
 i270964|Bellingham|Jobe|England|CM DM|179|23 77 70 69 73 76 80 83 68 85 1 3 3 20|74 64 59 56 69 69 65 90 82 70 77 86 80 80
+i70497|Karetsas|Konstantinos|Greece|AM RM CM RW|179|11 76 76 71 74 80 24 47 85 67 -1 4 4 18|26 69 70 55 75 73 79 52 45 90 75 21 31 28
 i210772|Drewes|Patrick|Germany|GK|189|24 71 30 70 67 70 30 71 30 41 1 2 1 33|15 15 14 26 12 14 18 65 77 31 28 21 15 35 73 70 70 71 67
 i83748|Inácio|Samuele|Italy|AM ST|179|27 70 73 58 67 77 36 49 79 66 1 3 4 18|42 66 44 60 43 65 63 53 45 85 62 39 32 39
 i71350|Gadou|Joane|France|CB|186|12 68 73 34 49 51 67 72 69 64 1 2 2 19|69 26 27 38 28 30 34 79 79 48 62 68 69 65
@@ -1806,16 +1806,16 @@ BMG: `i235018|Nicolas|Moritz|Germany|GK|189|1 79 18 80 77 79 21 78 18 28 1 2 1 2
 i224841|Diks|Kevin|Indonesia|CB LB RB CM|186|3 77 79 67 70 72 77 78 77 76 1 4 3 29|73 71 52 80 70 66 60 86 79 73 72 77 78 75
 i233152|Itakura|Ko|Japan|CB DM CM|186|4 76 65 56 62 73 76 75 75 69 1 4 3 29|74 34 40 38 56 55 41 84 76 69 74 77 76 76
 i243354|Sander|Philipp|Germany|CB DM CM|186|5 75 70 67 73 74 77 72 72 76 1 3 2 28|72 73 50 39 74 62 62 78 66 74 76 80 78 81
-i264194|Castrop|Jens|Korea Republic|LM RB CM LB|179|2 75 80 66 71 77 66 71 80 79 1 3 3 23|54 66 54 42 70 67 63 70 62 86 73 66 69 86
 i239367|Hack|Robin|Germany|LM ST LW AM|179|8 77 77 76 71 80 33 60 81 79 1 4 4 28|49 71 73 58 75 78 77 66 58 86 64 29 31 38
+i264194|Castrop|Jens|Korea Republic|LM RB CM LB|179|2 75 80 66 71 77 66 71 80 79 1 3 3 23|54 66 54 42 70 67 63 70 62 86 73 66 69 86
 i262669|Leopold|Enzo|Germany|CM DM|179|6 74 68 60 73 76 65 70 73 92 1 3 3 26|49 66 69 43 64 58 72 64 62 84 73 68 69 64
-i204497|Stöger|Kevin|Austria|AM CM LM DM|179|10 74 51 72 79 76 64 61 55 66 -1 3 3 33|45 77 79 71 75 71 80 56 63 78 81 68 66 50
 i220876|Honorat|Franck|France|RM ST RW AM|179|11 78 82 75 77 76 54 63 80 82 1 3 4 30|59 86 60 68 75 73 88 70 56 79 75 59 46 57
+i204497|Stöger|Kevin|Austria|AM CM LM DM|179|10 74 51 72 79 76 64 61 55 66 -1 3 3 33|45 77 79 71 75 71 80 56 63 78 81 68 66 50
 i214096|Kleindienst|Tim|Germany|ST|179|9 80 64 80 62 70 44 86 58 84 -1 5 2 31|90 50 53 70 75 83 54 89 88 51 63 52 39 84
-i228859|Lidberg|Isac|Sweden|ST|179|7 73 79 71 58 69 40 81 76 85 1 4 3 27|68 51 43 53 60 77 41 77 82 69 55 41 38 75
+i234943|Neuhaus|Florian|Germany|CM AM DM|179|16 73 59 69 74 72 65 67 60 66 1 3 4 29|55 68 59 56 73 68 76 65 66 76 73 67 67 70
 i199803|Batz|Daniel|Germany|GK|189|13 75 36 73 67 78 35 75 36 29 1 3 1 35|20 16 10 23 12 11 10 62 61 44 34 14 17 23 76 73 78 75 67
 i243133|Scally|Joe|United States|RB CB RM|179|15 74 79 54 60 69 73 77 79 85 1 3 2 23|64 54 32 39 56 55 60 80 74 75 58 73 77 73
-i234943|Neuhaus|Florian|Germany|CM AM DM|179|16 73 59 69 74 72 65 67 60 66 1 3 4 29|55 68 59 56 73 68 76 65 66 76 73 67 67 70
+i228859|Lidberg|Isac|Sweden|ST|179|7 73 79 71 58 69 40 81 76 85 1 4 3 27|68 51 43 53 60 77 41 77 82 69 55 41 38 75
 i263804|Konoplia|Yukhym|Ukraine|RB RM LB|179|17 73 82 47 71 69 66 71 85 72 1 2 2 27|65 75 42 39 46 41 70 79 67 75 74 70 67 80
 i271119|Ullrich|Lukas|Germany|LB LM|179|19 72 68 56 63 72 71 70 70 75 -1 2 2 22|64 70 31 35 51 59 57 72 68 71 58 71 73 68
 i245622|Machino|Shuto|Japan|ST AM LW CM|179|21 72 76 73 67 72 40 71 74 74 1 4 3 26|69 58 69 74 71 73 66 87 74 76 62 34 35 58
@@ -1833,11 +1833,11 @@ i262666|Treu|Philipp|Germany|RB LB RM CM|179|3 76 78 46 68 78 68 67 79 92 1 3 3 
 i207862|Ginter|Matthias|Germany|CB|186|4 83 55 58 71 66 86 77 54 66 1 3 2 32|83 68 42 67 46 54 44 83 84 54 74 84 87 73
 i231366|Lienhart|Philipp|Austria|CB|186|5 79 65 28 59 64 80 77 62 68 1 3 2 30|82 41 40 41 34 24 28 85 80 63 70 79 81 77
 i208335|Kübler|Lukas|Germany|RB CB DM|179|2 75 76 54 61 67 73 76 74 73 1 2 2 34|58 70 32 58 54 49 46 77 79 66 57 83 73 72
-i212096|Grifo|Vincenzo|Italy|LM LW|179|8 79 66 74 81 80 43 66 68 79 1 2 4 33|47 86 86 75 73 69 88 62 65 76 76 45 41 52
 i226168|Eggestein|Maximilian|Germany|DM CM|179|6 76 61 62 69 71 73 79 63 87 1 4 3 29|63 67 48 60 67 54 64 74 76 68 71 75 75 78
 i250931|Osterhage|Patrick|Germany|DM CM|179|10 74 74 56 62 68 76 73 72 78 -1 3 3 26|64 53 47 45 60 51 59 76 71 72 66 78 77 72
-i240451|Beste|Jan-Niklas|Germany|RM LM RB LB|179|11 77 76 67 78 78 61 62 78 78 -1 3 3 27|41 83 84 58 72 65 86 60 55 82 74 64 63 62
+i212096|Grifo|Vincenzo|Italy|LM LW|179|8 79 66 74 81 80 43 66 68 79 1 2 4 33|47 86 86 75 73 69 88 62 65 76 76 45 41 52
 i255185|Suzuki|Yuito|Japan|AM ST|179|9 77 85 68 71 79 48 57 86 82 1 4 3 24|46 62 58 54 68 67 61 61 45 87 67 49 50 56
+i240451|Beste|Jan-Niklas|Germany|RM LM RB LB|179|11 77 76 67 78 78 61 62 78 78 -1 3 3 27|41 83 84 58 72 65 86 60 55 82 74 64 63 62
 i259750|Matanović|Igor|Croatia|ST|179|7 77 67 74 56 68 35 84 61 78 1 4 2 23|83 38 39 62 55 80 45 89 90 54 52 32 24 75
 i268428|Backhaus|Mio|Germany|GK|189|13 77 19 71 71 82 23 76 19 25 1 4 1 22|12 12 13 12 6 8 13 53 56 39 30 13 10 18 78 71 82 76 71
 i209846|Günter|Christian|Germany|LB LM|179|15 75 76 59 68 70 71 80 74 76 -1 2 3 33|61 75 69 46 60 51 76 80 81 64 63 72 73 80
@@ -2011,19 +2011,19 @@ i80218|Lenz|Cajetan|Germany|DM CM|179|20 69 60 54 64 65 67 71 63 69 1 3 2 20|64 
 i75654|Vogt|Alessandro|Switzerland|ST|179|22 69 68 70 47 64 25 73 66 68 1 2 3 21|67 28 37 64 59 74 51 78 80 67 34 23 18 60
 i73072|Petersson|Lúkas|Iceland|GK|189|25 65 38 60 59 69 35 64 38 27 1 2 1 22|18 12 11 10 9 8 13 61 66 29 29 7 10 28 70 60 69 64 59`,
 FCA: `i242818|Dahmen|Finn|Germany|GK|189|1 76 52 70 80 79 52 75 52 33 1 3 1 28|12 14 12 11 6 8 13 63 55 52 36 13 12 20 76 70 79 75 80
-i76922|Behrens|Hennes|Germany|LB LM CM|179|3 73 70 39 62 73 71 63 71 75 -1 2 2 21|58 69 37 45 34 35 44 64 53 75 55 73 74 75
 i258432|Matsima|Chrislain|France|CB|186|4 77 80 34 52 58 79 78 73 72 1 3 2 24|80 38 23 43 24 29 31 89 82 48 54 77 81 75
 i202201|Gouweleeuw|Jeffrey|Holland|CB|186|5 76 68 58 66 64 78 73 66 56 1 2 2 35|76 60 54 44 76 46 45 83 78 65 74 77 78 77
-i224425|Wolf|Marius|Germany|RB RM RW|179|2 73 73 70 70 71 69 76 74 75 1 4 2 31|57 73 70 52 70 71 69 76 76 66 64 68 72 77
+i244068|Schlotterbeck|Keven|Germany|CB|186|15 76 62 30 53 56 77 73 56 54 -1 3 2 29|78 25 32 39 26 23 29 83 84 54 64 78 78 67
 i266433|Kade|Anton|Germany|RM LM AM RW|179|8 76 81 73 71 75 41 69 82 79 1 3 3 22|57 71 55 50 75 73 60 75 69 78 71 29 35 56
 i246594|Massengo|Han-Noah|France|DM CM|179|6 76 69 53 70 75 73 75 67 86 1 3 3 25|62 56 44 51 56 45 58 72 71 85 75 75 75 72
+i257889|Jakić|Kristijan|Croatia|DM CM|179|16 75 63 62 64 68 75 79 68 78 1 3 2 29|69 53 45 49 70 52 41 77 76 65 70 73 76 88
 i269305|Fellhauer|Robin|Germany|RM CM DM RW|179|10 75 80 60 70 73 72 76 77 91 1 3 2 28|64 73 43 39 57 59 61 77 70 69 69 73 74 70
-i259306|Rieder|Fabian|Switzerland|AM CM RM DM|179|11 76 75 71 73 76 55 67 75 90 -1 3 3 24|38 59 74 68 74 70 75 58 59 77 76 57 59 60
 i236477|Claude-Maurice|Alexis|France|AM ST|179|9 77 75 73 73 82 68 66 77 74 1 3 4 28|59 64 69 64 76 72 82 71 61 87 72 68 71 69
 i199439|Gregoritsch|Michael|Austria|ST|179|7 76 51 78 68 69 42 75 39 65 -1 3 3 32|84 62 73 64 73 79 78 82 87 53 58 33 40 58
+i259306|Rieder|Fabian|Switzerland|AM CM RM DM|179|11 76 75 71 73 76 55 67 75 90 -1 3 3 24|38 59 74 68 74 70 75 58 59 77 76 57 59 60
 i271949|Labrović|Nediljko|Croatia|GK|189|13 72 41 67 63 75 40 72 41 28 1 2 1 26|12 12 14 18 8 9 11 68 78 46 41 15 18 31 73 67 75 72 63
-i244068|Schlotterbeck|Keven|Germany|CB|186|15 76 62 30 53 56 77 73 56 54 -1 3 2 29|78 25 32 39 26 23 29 83 84 54 64 78 78 67
-i257889|Jakić|Kristijan|Croatia|DM CM|179|16 75 63 62 64 68 75 79 68 78 1 3 2 29|69 53 45 49 70 52 41 77 76 65 70 73 76 88
+i76922|Behrens|Hennes|Germany|LB LM CM|179|3 73 70 39 62 73 71 63 71 75 -1 2 2 21|58 69 37 45 34 35 44 64 53 75 55 73 74 75
+i224425|Wolf|Marius|Germany|RB RM RW|179|2 73 73 70 70 71 69 76 74 75 1 4 2 31|57 73 70 52 70 71 69 76 76 66 64 68 72 77
 i253036|Mbuku|Nathanaël|Congo DR|RM LM CM RW|179|17 73 89 63 68 74 33 58 90 73 -1 2 4 24|37 70 56 64 58 62 66 61 54 87 66 29 36 48
 i274226|Kömür|Mert|Germany|AM ST CM|179|19 73 71 67 66 76 38 53 75 65 1 4 3 21|56 53 53 61 67 67 67 62 49 79 65 26 35 48
 i73731|Banks|Noahkai|United States|CB|186|21 72 66 35 54 59 73 73 62 66 1 3 2 19|75 42 35 48 30 32 42 81 78 57 56 68 76 66
@@ -2041,16 +2041,16 @@ i223697|Gosens|Robin|Germany|LB|179|3 78 68 73 72 74 76 75 73 84 -1 3 3 32|78 74
 i231838|Wöber|Maximilian|Austria|CB LB|186|4 73 54 52 66 64 73 70 54 51 -1 2 2 28|74 63 69 58 62 41 65 69 76 60 68 74 73 81
 i225487|Kuruçay|Hasan|Turkey|CB|186|5 72 64 49 55 55 70 80 61 76 1 4 2 29|70 25 40 55 54 42 26 79 83 57 67 70 71 77
 i254245|Becker|Timo|Germany|RB CB RM|179|2 72 74 58 60 65 71 79 72 79 1 3 2 29|71 63 35 49 59 55 45 86 82 51 62 67 73 68
-i248573|Dina Ebimbe|Junior|Cameroon|LM RM LW RW|179|8 72 79 64 69 73 69 74 80 66 1 3 3 25|59 65 49 57 57 66 59 79 76 76 70 74 71 77
 i262936|El-Faouzi|Soufiane|Germany|CM DM AM|179|6 73 74 61 69 75 67 72 76 94 1 4 3 24|45 57 59 50 58 63 70 63 59 82 70 70 71 80
-i253102|Aouchiche|Adil|Algeria|AM LM CM LW|179|10 72 75 65 71 76 54 57 77 63 1 3 4 24|58 71 71 55 67 64 74 67 54 90 68 45 57 54
+i239099|Schallenberg|Ron|Germany|DM CM CB|179|17 71 66 49 59 63 68 75 62 90 1 3 2 27|66 46 39 35 49 48 42 70 68 62 64 74 68 76
+i248573|Dina Ebimbe|Junior|Cameroon|LM RM LW RW|179|8 72 79 64 69 73 69 74 80 66 1 3 3 25|59 65 49 57 57 66 59 79 76 76 70 74 71 77
+i212240|Karaman|Kenan|Turkey|AM ST CM|179|7 74 73 73 70 75 32 74 75 82 1 3 3 32|73 67 52 77 68 75 62 82 72 73 68 30 24 66
 i240916|Ljubičić|Dejan|Austria|CM AM RM RW|179|11 73 68 68 70 73 69 76 67 80 1 4 3 28|66 66 47 57 68 69 64 75 74 71 72 69 71 75
 i180930|Džeko|Edin|Bosnia and Herzegovina|ST|179|9 78 47 81 73 76 40 75 44 68 1 5 3 40|86 67 54 67 76 83 67 75 82 62 75 50 28 65
-i212240|Karaman|Kenan|Turkey|AM ST CM|179|7 74 73 73 70 75 32 74 75 82 1 3 3 32|73 67 52 77 68 75 62 82 72 73 68 30 24 66
 i202873|Müller|Kevin|Germany|GK|189|13 70 49 66 65 71 48 70 49 31 1 2 1 35|13 12 16 20 15 13 13 70 76 48 34 20 10 41 70 66 71 70 65
+i253102|Aouchiche|Adil|Algeria|AM LM CM LW|179|10 72 75 65 71 76 54 57 77 63 1 3 4 24|58 71 71 55 67 64 74 67 54 90 68 45 57 54
 i237708|Sylla|Moussa|Mali|ST|179|15 72 85 71 59 72 25 67 86 76 1 3 3 26|66 54 45 65 68 74 61 80 67 81 52 16 24 52
 i244204|Katić|Nikola|Bosnia and Herzegovina|CB|186|16 72 58 35 46 53 70 86 49 82 1 2 2 29|72 29 26 33 43 27 27 80 89 33 56 68 73 85
-i239099|Schallenberg|Ron|Germany|DM CM CB|179|17 71 66 49 59 63 68 75 62 90 1 3 2 27|66 46 39 35 49 48 42 70 68 62 64 74 68 76
 i257877|Adamu|Junior|Austria|ST|179|19 70 78 70 55 70 26 61 79 68 1 3 3 25|67 43 58 72 65 69 63 76 61 77 41 24 21 48
 i229472|Porath|Finn|Germany|RM LM LB RB|179|21 69 75 63 66 71 63 68 79 75 1 4 3 29|58 67 55 59 67 59 65 73 63 81 63 63 63 71
 i256753|Tanaka|Satoshi|Japan|DM CB CM|179|23 69 69 57 65 69 66 67 76 66 -1 4 2 24|62 57 53 44 55 56 45 76 68 75 70 66 72 62
@@ -2089,21 +2089,21 @@ i244233|Pfeiffer|Luca|Germany|ST AM CM|179|20 66 34 66 50 59 33 78 35 56 1 3 2 3
 i73004|Gerezgiher|Filimon|Germany|RM LM ST RW|179|22 63 75 58 58 65 36 61 77 52 -1 3 3 26|50 58 46 60 51 59 59 69 65 67 51 45 31 60
 i189917|Lehmann|Frank|Germany|GK|189|25 61 32 62 65 60 33 57 32 27 1 3 1 37|9 9 8 36 16 12 9 55 65 41 32 15 10 34 63 62 60 57 65`,
 PAD: `i262322|Noll|Nahuel|Germany|GK|189|1 69 54 65 74 72 57 69 54 29 1 4 1 23|12 9 11 10 8 8 12 56 49 43 38 11 12 24 70 65 72 69 74
-i250926|Hoffmeier|Marcel|Germany|CB LB LM|186|3 67 75 44 61 65 66 73 76 78 1 3 2 27|64 55 42 44 38 40 51 79 72 71 63 66 67 67
 i236467|Götze|Felix|Germany|CB DM|186|4 72 68 51 64 67 72 73 65 74 1 2 3 28|68 45 52 33 48 52 59 74 72 69 69 72 72 72
 i278178|Scheller|Tjark|Germany|CB CM DM|186|5 71 58 36 53 54 71 74 55 69 1 3 2 24|72 44 27 39 38 31 36 78 78 42 58 65 74 68
-i276367|Curda|Laurin|Germany|RM RB CB|179|2 72 82 58 70 66 68 84 78 86 1 3 3 24|70 72 41 46 56 58 59 88 87 65 71 66 70 75
-i267899|Vidović|Gabriel|Croatia|LM LW AM|179|8 68 68 67 61 74 26 54 70 64 1 3 4 22|48 52 56 60 72 68 71 58 57 73 48 22 24 34
-i270901|Ulrich|Laurin|Germany|CM AM LW DM|179|6 71 69 61 69 74 60 64 73 81 1 4 4 21|53 55 54 48 61 59 55 65 59 85 74 58 65 54
-i276311|Castañeda|Santiago|United States|DM CM|179|10 70 66 49 65 68 67 68 75 84 1 4 2 21|62 45 40 41 49 46 45 72 61 68 72 67 67 62
+i276371|Hansen|Mattes|Germany|CB DM CM|186|15 69 63 40 63 63 69 70 65 69 1 3 2 22|66 51 39 41 32 38 36 71 69 69 70 65 72 72
 i238363|Obermair|Raphael|Philippines|LM RM LW RB|179|11 72 83 64 67 71 65 71 86 85 1 4 3 30|56 72 70 59 65 63 72 76 67 74 56 65 68 63
+i276311|Castañeda|Santiago|United States|DM CM|179|10 70 66 49 65 68 67 68 75 84 1 4 2 21|62 45 40 41 49 46 45 72 61 68 72 67 67 62
+i270901|Ulrich|Laurin|Germany|CM AM LW DM|179|6 71 69 61 69 74 60 64 73 81 1 4 4 21|53 55 54 48 61 59 55 65 59 85 74 58 65 54
+i239925|Klaas|Sebastian|Germany|CM AM|179|16 68 73 62 69 70 49 53 82 75 1 3 3 28|40 63 58 42 60 61 58 50 42 80 68 59 45 52
+i276367|Curda|Laurin|Germany|RM RB CB|179|2 72 82 58 70 66 68 84 78 86 1 3 3 24|70 72 41 46 56 58 59 88 87 65 71 66 70 75
 i244024|Batista Meier|Oliver|Germany|AM LM ST CM|179|9 70 73 66 68 75 32 54 77 73 1 3 3 25|51 63 67 56 65 67 70 60 49 89 62 20 29 42
 i279116|Zeitler|Deniz|Germany|ST LW AM LM|179|7 68 75 68 56 69 40 56 72 59 1 4 3 19|63 51 49 53 66 72 44 71 60 67 51 39 44 40
 i234383|Schubert|Markus|Germany|GK|189|13 65 45 63 62 67 39 60 45 27 1 3 1 28|10 12 13 12 9 8 14 65 56 44 30 16 11 23 67 63 67 60 62
-i276371|Hansen|Mattes|Germany|CB DM CM|186|15 69 63 40 63 63 69 70 65 69 1 3 2 22|66 51 39 41 32 38 36 71 69 69 70 65 72 72
-i239925|Klaas|Sebastian|Germany|CM AM|179|16 68 73 62 69 70 49 53 82 75 1 3 3 28|40 63 58 42 60 61 58 50 42 80 68 59 45 52
+i267899|Vidović|Gabriel|Croatia|LM LW AM|179|8 68 68 67 61 74 26 54 70 64 1 3 4 22|48 52 56 60 72 68 71 58 57 73 48 22 24 34
 i238656|Tigges|Steffen|Germany|ST|179|17 68 59 66 57 56 45 80 54 68 -1 3 2 28|73 59 33 55 57 67 42 82 88 37 48 40 42 75
 i276287|ter Horst|Jano|Germany|RB CB|179|19 68 73 37 54 61 67 68 69 74 1 3 2 24|68 60 23 37 35 32 36 73 69 66 58 69 65 57
+i250926|Hoffmeier|Marcel|Germany|CB LB LM|186|3 67 75 44 61 65 66 73 76 78 1 3 2 27|64 55 42 44 38 40 51 79 72 71 63 66 67 67
 i229184|Baack|Tom|Germany|CM DM CB|179|21 67 64 57 62 64 65 76 66 86 1 4 2 27|57 45 39 33 59 55 56 70 72 69 67 64 66 73
 i257307|Bätzner|Nick|Germany|AM RM CM RW|179|23 67 68 60 70 70 53 59 71 70 1 4 3 26|37 66 64 54 62 61 68 54 56 83 70 55 56 53
 i270008|Gayret|Timur|Germany|CM AM RM DM|179|24 67 70 58 63 71 55 62 74 81 -1 3 4 28|39 52 52 48 54 61 45 55 55 73 65 59 54 58
@@ -2196,12 +2196,12 @@ i211256|Tagliafico|Nicolás|Argentina|LB LM|179|3 78 68 56 70 75 77 76 74 78 -1 
 i225859|Niakhaté|Moussa|Senegal|CB|186|4 81 68 49 65 64 82 81 59 77 -1 3 2 30|77 63 36 74 38 49 49 76 84 50 70 82 83 81
 i208364|Clinton Mata||Angola|CB|186|5 77 79 61 68 74 77 78 73 84 1 3 3 33|74 65 70 49 67 53 71 82 75 73 71 79 78 76
 i225782|Maitland-Niles|Ainsley|England|RB RM CM RW|179|2 77 79 65 74 76 72 74 76 77 1 3 3 29|55 72 50 82 63 66 68 75 73 73 74 73 76 72
-i256420|Fofana|Malick|Belgium|LM LW|179|8 77 85 69 70 83 40 46 87 65 1 5 4 21|32 71 52 58 66 74 64 50 35 90 64 35 43 51
 i219683|Tolisso|Corentin|France|CM DM AM|179|6 82 68 79 80 76 79 82 66 84 1 2 3 32|85 75 69 72 82 75 74 87 81 62 85 79 80 81
 i265459|Morton|Tyler|England|DM CM|179|10 79 65 65 80 77 74 74 67 84 1 3 3 23|68 76 73 62 69 61 77 72 68 73 84 76 75 75
+i256420|Fofana|Malick|Belgium|LM LW|179|8 77 85 69 70 83 40 46 87 65 1 5 4 21|32 71 52 58 66 74 64 50 35 90 64 35 43 51
+i247050|Šulc|Pavel|Czech Republic|AM ST|179|7 79 74 77 75 78 47 73 74 86 1 3 3 25|57 74 55 66 75 81 68 71 68 77 75 43 51 70
 i268763|Nuamah|Ernest|Ghana|RM RW|179|11 74 81 70 69 78 24 58 85 61 -1 3 4 22|37 71 58 49 71 71 75 64 62 78 61 17 21 41
 i243580|Openda|Loïs|Belgium|ST AM|179|9 80 94 79 69 78 30 75 94 69 1 4 3 26|76 69 53 74 70 80 66 93 77 83 59 26 23 74
-i247050|Šulc|Pavel|Czech Republic|AM ST|179|7 79 74 77 75 78 47 73 74 86 1 3 3 25|57 74 55 66 75 81 68 71 68 77 75 43 51 70
 i234371|Descamps|Rémy|France|GK|189|13 75 45 72 65 76 43 75 45 28 -1 4 1 30|14 10 12 12 6 9 18 64 63 29 24 17 11 29 74 72 76 75 65
 i263815|Abner Vinícius||Brazil|LB LM CM|179|15 76 80 60 73 74 71 69 79 72 -1 2 3 26|54 77 51 42 55 59 75 71 67 79 74 72 74 69
 i256104|Tessmann|Tanner|United States|DM CM|179|16 75 53 65 71 71 72 80 47 79 1 4 3 24|69 62 60 48 72 58 58 73 84 61 75 72 76 72
@@ -2300,17 +2300,17 @@ i261616|Merlin|Quentin|France|LB LM|179|3 77 74 59 75 76 72 66 76 81 -1 2 3 24|6
 i254121|Cresswell|Charlie|England|CB|186|4 78 56 31 52 59 79 77 54 68 1 3 2 24|83 36 30 41 23 23 41 83 80 35 62 76 80 80
 i251380|Brassier|Lilian|France|CB|186|5 76 67 37 63 69 76 76 64 71 -1 2 2 26|76 61 40 45 28 32 55 83 78 60 63 73 79 75
 i212138|Frankowski|Przemysław|Poland|RB RM|179|2 76 87 70 74 75 69 71 85 79 1 3 3 31|57 76 62 76 72 68 71 76 67 74 72 73 70 69
-i259191|Al Tamari|Mousa|Jordan|LM RM LW RW|179|8 77 89 71 68 81 56 70 88 80 -1 4 3 29|39 70 58 62 69 71 74 67 67 93 58 63 60 66
 i208787|Thomasson|Adrien|France|CM DM|179|6 81 57 74 82 80 71 75 62 94 1 4 3 32|61 83 70 68 75 74 78 68 65 77 82 75 78 78
 i223874|Rongier|Valentin|France|DM CM|179|10 80 60 66 75 78 74 78 67 87 1 4 3 31|53 68 55 65 68 62 62 69 75 77 80 79 80 76
+i259191|Al Tamari|Mousa|Jordan|LM RM LW RW|179|8 77 89 71 68 81 56 70 88 80 -1 4 3 29|39 70 58 62 69 71 74 67 67 93 58 63 60 66
 i235973|Szymański|Sebastian|Poland|CM AM RM DM|179|11 77 77 74 79 76 61 66 79 83 -1 2 3 27|58 79 74 54 75 74 82 69 56 85 78 64 65 70
+i231102|Blas|Ludovic|France|RM AM RW CM|179|17 76 70 77 76 79 58 63 76 68 -1 2 4 28|56 72 69 81 80 74 77 71 63 77 74 66 64 55
 i70415|Lepaul|Estéban|France|ST|179|9 81 76 83 61 78 39 71 77 85 1 3 3 26|80 43 58 80 76 85 66 85 71 72 50 37 34 51
-i253121|Soumaré|Issa|Senegal|LM ST LW|179|7 75 83 68 68 75 37 62 83 72 1 2 3 25|82 71 48 68 68 68 60 87 62 78 61 30 35 41
 i228255|Lemaître|Nicolas|France|GK|189|13 70 34 69 67 70 33 69 34 29 -1 2 1 29|23 22 14 22 15 17 19 45 30 24 19 26 11 19 71 69 70 69 67
 i243631|Camara|Mahdi|France|CM DM AM|179|15 77 74 67 73 77 76 78 69 88 1 2 3 28|69 63 47 55 67 68 67 76 74 75 77 79 78 76
 i216320|Fofana|Seko|Côte d Ivoire|CM DM|179|16 76 68 76 73 75 71 79 64 75 1 4 3 31|58 62 62 56 80 73 72 74 82 73 74 73 75 76
-i231102|Blas|Ludovic|France|RM AM RW CM|179|17 76 70 77 76 79 58 63 76 68 -1 2 4 28|56 72 69 81 80 74 77 71 63 77 74 66 64 55
 i252512|Rouault|Anthony|France|CB|186|19 76 58 30 61 61 77 74 60 69 1 3 2 25|78 47 35 43 24 25 44 82 76 60 74 76 77 73
+i253121|Soumaré|Issa|Senegal|LM ST LW|179|7 75 83 68 68 75 37 62 83 72 1 2 3 25|82 71 48 68 68 68 60 87 62 78 61 30 35 41
 i242907|Reynolds|Bryan|United States|RB RM RW|179|21 74 69 47 67 72 69 75 71 86 1 3 2 25|65 74 34 54 42 47 58 76 73 70 68 69 70 66
 i257946|Seidu|Alidu|Ghana|CB RB RM|186|23 74 62 43 61 70 75 68 64 58 1 3 2 26|71 66 31 37 41 35 55 75 70 63 61 76 75 75
 i71114|Cissé|Djaoui|France|CM DM|179|24 73 62 69 69 75 68 68 65 75 1 3 3 22|61 60 54 48 78 66 53 70 70 63 72 69 73 53
@@ -2569,25 +2569,25 @@ i78766|Rossignol|Martin|France|CM DM|179|20 64 59 62 63 69 45 43 56 37 1 2 2 22|
 i79109|Vercruysse|Jean|France|CM AM|179|22 63 65 61 68 65 49 72 69 76 1 3 2 26|46 70 76 71 59 58 72 69 81 66 69 29 52 46
 i78756|Delbecque|Augustin|France|GK|189|25 57 23 59 51 59 21 62 23 19 1 3 1 24|10 11 12 16 9 7 12 45 53 36 26 14 10 22 56 59 59 62 51`,
 SLB: `i250753|Trubin|Anatoliy|Ukraine|GK|189|1 80 49 76 77 84 45 83 49 33 1 2 1 25|40 11 13 18 8 9 13 76 69 36 32 9 11 28 77 76 84 83 77
-i252495|Kamiński|Jakub|Poland|LM AM RM LB|179|3 77 84 70 69 79 57 62 83 87 1 3 3 24|68 69 54 52 68 76 69 73 54 85 62 55 57 49
 i266096|Tomás Araújo||Portugal|CB RB|186|4 78 82 30 69 72 77 79 81 75 1 2 3 24|74 58 30 39 22 25 52 90 83 63 79 78 80 73
 i220440|Lenglet|Clément|France|CB|186|5 77 53 45 69 66 77 75 52 67 -1 4 2 31|79 53 35 49 44 38 59 80 79 56 76 78 76 75
-i245235|Bah|Alexander|Denmark|RB RM|179|2 78 88 65 72 75 73 80 86 80 1 4 3 28|71 75 64 51 65 59 75 81 78 79 70 73 74 83
-i231416|Lukébakio|Dodi|Belgium|RW RM LW LM|179|8 80 85 79 75 82 31 65 84 71 -1 3 4 28|55 75 68 80 78 78 84 77 71 80 67 26 29 38
+i268913|Circati|Alessandro|Australia|CB|186|27 74 50 41 58 51 74 79 42 77 1 3 2 22|74 48 50 40 72 24 72 75 81 37 65 71 78 75
+i260952|Schjelderup|Andreas|Norway|LW LM|179|15 80 81 75 75 82 42 59 83 77 1 4 3 22|39 77 65 69 69 79 76 61 55 85 66 36 47 47
 i231913|Aursnes|Fredrik|Norway|CM DM RM RW|179|6 81 75 72 78 80 77 82 73 92 1 3 3 30|68 76 63 66 72 72 72 80 78 80 80 78 78 80
 i262881|Ríos|Richard|Colombia|CM DM AM|179|10 78 81 69 76 81 72 85 83 89 1 3 3 26|70 74 72 53 70 65 73 87 83 84 77 68 79 86
+i231416|Lukébakio|Dodi|Belgium|RW RM LW LM|179|8 80 85 79 75 82 31 65 84 71 -1 3 4 28|55 75 68 80 78 78 84 77 71 80 67 26 29 38
 i216547|Rafa||Portugal|AM RW RM|179|11 80 86 75 77 84 48 57 88 77 1 2 4 33|49 78 56 59 76 75 81 65 51 89 75 58 47 47
 i229188|Pavlidis|Vangelis|Greece|ST|179|9 82 79 82 72 80 47 82 81 87 1 4 3 27|80 62 54 81 79 84 76 84 82 76 72 42 46 77
-i247172|Durán|Jhon|Colombia|ST|179|7 78 80 81 62 75 34 80 76 70 -1 2 3 22|72 53 60 68 81 80 60 87 84 68 58 28 33 83
-i270060|Samuel Soares||Portugal|GK|189|13 70 60 67 83 72 59 68 60 33 1 2 1 24|14 12 13 15 23 9 13 73 75 57 60 22 13 31 69 67 72 68 83
-i260952|Schjelderup|Andreas|Norway|LW LM|179|15 80 81 75 75 82 42 59 83 77 1 4 3 22|39 77 65 69 69 79 76 61 55 85 66 36 47 47
 i259913|Sudakov|Georgiy|Ukraine|AM LM LW|179|16 78 80 76 77 80 60 72 82 79 1 4 3 24|68 75 68 78 77 74 77 80 70 80 78 58 58 68
+i270060|Samuel Soares||Portugal|GK|189|13 70 60 67 83 72 59 68 60 33 1 2 1 24|14 12 13 15 23 9 13 73 75 57 60 22 13 31 69 67 72 68 83
+i245235|Bah|Alexander|Denmark|RB RM|179|2 78 88 65 72 75 73 80 86 80 1 4 3 28|71 75 64 51 65 59 75 81 78 79 70 73 74 83
+i247172|Durán|Jhon|Colombia|ST|179|7 78 80 81 62 75 34 80 76 70 -1 2 3 22|72 53 60 68 81 80 60 87 84 68 58 28 33 83
+i252495|Kamiński|Jakub|Poland|LM AM RM LB|179|3 77 84 70 69 79 57 62 83 87 1 3 3 24|68 69 54 52 68 76 69 73 54 85 62 55 57 49
 i245253|Barreiro|Leandro|Luxembourg|CM DM AM|179|17 77 80 70 69 79 73 69 81 85 1 3 3 26|52 54 46 53 67 74 62 68 58 90 72 79 74 79
 i246871|Barrenechea|Enzo|Argentina|DM CM|179|19 77 57 69 72 74 72 73 58 82 1 3 3 25|45 54 54 62 73 66 63 60 69 64 79 75 76 76
 i277252|Dahl|Samuel|Sweden|LB LM|179|21 75 83 52 68 76 68 70 81 83 -1 3 3 23|50 71 42 47 49 50 68 70 63 77 66 67 73 73
 i211368|Bruma||Portugal|LW LM|179|23 75 81 74 70 78 32 59 80 54 1 3 4 31|53 70 74 72 75 74 79 69 60 87 61 38 27 60
 i269292|Prestianni|Gianluca|Argentina|RW RM AM ST|179|24 75 87 64 65 81 44 53 91 71 1 3 4 20|26 68 49 61 63 64 56 49 34 92 60 55 44 79
-i268913|Circati|Alessandro|Australia|CB|186|27 74 50 41 58 51 74 79 42 77 1 3 2 22|74 48 50 40 72 24 72 75 81 37 65 71 78 75
 i274105|Manu Silva||Portugal|DM CB CM|179|12 72 57 51 66 64 69 80 58 77 1 3 2 25|68 57 46 54 65 38 58 78 85 54 75 68 73 72
 i81674|Gonçalo Moreira||Portugal|AM CM|179|14 66 69 62 62 75 36 47 73 61 1 3 3 20|34 59 58 61 61 62 61 41 35 92 59 33 35 61
 i79687|Wynder|Joshua|United States|CB|186|18 66 60 31 44 54 65 68 61 56 1 2 2 21|66 32 29 42 24 27 28 73 73 49 46 65 66 68
@@ -2621,18 +2621,18 @@ i231474|João Costa||Portugal|GK|189|20 69 18 67 68 73 25 70 18 23 1 1 1 30|10 1
 i274078|Vasco Sousa||Portugal|AM CM DM|179|22 69 69 58 68 73 49 46 70 68 1 3 3 23|35 64 55 59 59 52 60 39 33 73 70 48 53 52
 i85894|Bernardo Lima||Portugal|CM DM|179|25 63 71 58 61 63 60 67 71 66 1 3 3 18|58 48 55 55 68 51 53 70 67 61 64 59 62 68`,
 SCP: `i210385|Rui Silva||Portugal|GK|189|1 81 31 78 77 84 31 81 31 27 -1 3 1 32|14 13 20 30 14 20 19 67 76 34 30 27 10 19 82 78 84 81 77
-i254817|Araújo|Maximiliano|Uruguay|LM LB LW|179|3 81 85 69 76 81 71 75 87 82 -1 2 4 26|62 79 58 60 54 76 74 79 70 85 73 73 71 79
 i257179|Gonçalo Inácio||Portugal|CB|186|4 80 76 37 71 73 81 81 75 82 -1 2 2 25|81 52 27 40 28 23 64 83 82 76 84 82 82 78
 i254262|Debast|Zeno|Belgium|CB DM CM|186|5 78 70 56 76 74 78 77 66 81 1 4 3 22|77 77 71 42 65 51 77 81 74 61 81 78 80 77
 i252144|Eduardo Quaresma||Portugal|CB RB|186|2 78 81 54 68 74 78 75 84 69 1 3 3 24|74 65 35 43 60 45 62 88 77 68 72 77 81 75
-i240950|Pedro Gonçalves||Portugal|LM AM LW|179|8 82 72 82 82 83 63 68 72 77 1 4 4 28|59 82 81 82 83 83 82 70 64 82 79 71 65 64
-i251377|Zalazar|Rodrigo|Uruguay|AM CM RW|179|6 82 82 83 80 82 66 76 79 84 1 4 3 27|54 75 77 82 85 82 83 73 71 85 81 71 68 81
+i254817|Araújo|Maximiliano|Uruguay|LM LB LW|179|3 81 85 69 76 81 71 75 87 82 -1 2 4 26|62 79 58 60 54 76 74 79 70 85 73 73 71 79
 i252143|Daniel Bragança||Portugal|CM AM DM|179|10 77 76 71 76 79 66 63 76 68 -1 2 3 27|49 65 73 66 72 74 76 66 61 77 78 72 70 59
-i266097|Geny Catamo||Mozambique|RM LM RW LW|179|11 79 92 74 69 82 64 62 93 79 -1 3 4 25|52 72 54 53 78 74 74 71 55 91 59 65 66 56
-i245158|Suárez|Luis Javier|Colombia|ST|179|9 82 83 82 69 80 42 78 82 79 1 4 3 28|77 66 60 76 76 85 68 88 76 74 57 56 41 77
-i258015|Ioannidis|Fotis|Greece|ST|179|7 76 77 75 62 77 35 77 76 75 1 4 3 26|75 50 50 80 72 77 70 87 80 75 59 34 35 70
-i237704|João Virgínia||Portugal|GK|189|13 72 54 74 66 75 52 70 54 16 -1 3 1 26|10 14 13 12 9 8 11 62 57 30 29 10 10 29 73 74 75 70 66
 i276471|Altimira||Spain|DM CM|179|15 77 69 65 71 73 76 77 68 75 1 3 3 25|67 58 44 46 63 65 70 78 80 65 76 77 78 72
+i266097|Geny Catamo||Mozambique|RM LM RW LW|179|11 79 92 74 69 82 64 62 93 79 -1 3 4 25|52 72 54 53 78 74 74 71 55 91 59 65 66 56
+i240950|Pedro Gonçalves||Portugal|LM AM LW|179|8 82 72 82 82 83 63 68 72 77 1 4 4 28|59 82 81 82 83 83 82 70 64 82 79 71 65 64
+i245158|Suárez|Luis Javier|Colombia|ST|179|9 82 83 82 69 80 42 78 82 79 1 4 3 28|77 66 60 76 76 85 68 88 76 74 57 56 41 77
+i251377|Zalazar|Rodrigo|Uruguay|AM CM RW|179|6 82 82 83 80 82 66 76 79 84 1 4 3 27|54 75 77 82 85 82 83 73 71 85 81 71 68 81
+i237704|João Virgínia||Portugal|GK|189|13 72 54 74 66 75 52 70 54 16 -1 3 1 26|10 14 13 12 9 8 11 62 57 30 29 10 10 29 73 74 75 70 66
+i258015|Ioannidis|Fotis|Greece|ST|179|7 76 77 75 62 77 35 77 76 75 1 4 3 26|75 50 50 80 72 77 70 87 80 75 59 34 35 70
 i266253|Fresneda||Spain|RB RM|179|16 76 81 51 61 75 72 72 80 85 1 4 3 21|62 68 30 41 48 57 50 76 69 71 53 71 76 62
 i227890|Nuno Santos||Portugal|LM LB LW|179|17 75 73 78 74 75 69 72 77 72 -1 2 4 31|59 75 78 71 80 74 79 74 68 75 72 70 70 79
 i255634|Vagiannidis|Georgios|Greece|RB RM|179|19 75 81 54 70 75 70 70 83 81 1 3 3 24|59 73 45 42 51 52 71 75 65 78 65 71 71 68
@@ -2651,15 +2651,15 @@ i269420|Leonardo Lelo||Portugal|LM LB|179|3 76 81 59 73 75 71 73 82 90 -1 3 3 26
 i255471|Vítor Carvalho||Brazil|DM CM CB|179|4 75 76 60 64 71 72 80 77 84 1 2 2 29|53 46 45 49 60 58 67 76 80 69 71 74 74 78
 i264191|Lagerbielke|Gustaf|Sweden|CB|186|5 75 52 37 61 64 74 78 40 69 1 3 2 26|80 34 28 37 22 35 33 79 84 44 76 73 74 74
 i245597|Víctor Gómez||Spain|RB RM RW|179|2 78 83 51 75 78 72 75 85 86 1 4 3 26|63 78 52 46 60 40 72 79 69 82 74 71 74 76
-i279769|Diogo Travassos||Portugal|RB LB RM LM|179|8 74 88 64 70 76 67 73 90 79 1 5 3 22|58 74 66 73 62 64 69 78 69 81 66 68 68 75
 i162347|João Moutinho||Portugal|CM DM|179|6 77 36 67 80 75 70 65 41 75 1 4 3 39|62 75 80 70 68 62 80 58 59 58 83 71 70 69
 i264418|Gorby|Jean Baptiste|France|DM CM|179|10 74 45 55 67 69 71 72 44 72 1 3 2 24|56 54 48 53 61 50 55 62 72 57 72 71 74 76
 i213516|Ricardo Horta||Portugal|AM LW RM CM|179|11 82 78 81 81 82 46 70 78 81 1 4 3 31|55 78 80 77 84 80 82 71 64 83 77 55 50 69
-i259070|Pau Víctor||Spain|ST RW AM RM|179|9 75 73 75 70 76 51 69 75 63 1 3 3 24|69 62 60 66 69 77 69 76 69 79 68 48 52 73
 i241522|Wind|Jonas|Denmark|ST AM|179|7 75 52 76 71 75 36 74 55 60 1 3 4 27|77 58 65 73 72 77 73 82 82 69 70 35 29 67
-i241976|Tiago Sá||Portugal|GK|189|13 66 45 65 63 64 44 65 45 26 1 2 1 31|10 13 12 13 6 9 14 62 67 55 29 14 14 26 65 65 64 65 63
-i264438|Gabri Martínez||Spain|LM RM LW RW|179|15 74 83 66 66 76 59 67 82 82 1 3 4 23|40 67 40 64 60 69 64 65 67 83 64 62 60 50
+i259070|Pau Víctor||Spain|ST RW AM RM|179|9 75 73 75 70 76 51 69 75 63 1 3 3 24|69 62 60 66 69 77 69 76 69 79 68 48 52 73
 i271132|Gabriel Silva||Brazil|LW ST RM LM|179|16 74 95 70 67 74 29 62 94 72 1 3 3 24|57 66 70 72 68 73 70 78 64 90 65 26 24 41
+i241976|Tiago Sá||Portugal|GK|189|13 66 45 65 63 64 44 65 45 26 1 2 1 31|10 13 12 13 6 9 14 62 67 55 29 14 14 26 65 65 64 65 63
+i279769|Diogo Travassos||Portugal|RB LB RM LM|179|8 74 88 64 70 76 67 73 90 79 1 5 3 22|58 74 66 73 62 64 69 78 69 81 66 68 68 75
+i264438|Gabri Martínez||Spain|LM RM LW RW|179|15 74 83 66 66 76 59 67 82 82 1 3 4 23|40 67 40 64 60 69 64 65 67 83 64 62 60 50
 i258315|Arrey-Mbi|Bright|Germany|CB LB|186|17 74 84 29 53 66 72 80 76 80 -1 3 2 23|74 35 29 33 24 25 31 88 82 70 62 72 75 71
 i240453|Niakaté|Sikou|Mali|CB|186|19 74 72 39 52 64 74 79 70 78 -1 3 2 27|75 43 32 43 34 30 36 84 80 62 56 75 74 77
 i247138|Fran Navarro||Spain|ST|179|21 73 73 74 56 71 36 75 71 76 1 3 3 28|75 43 49 77 71 73 55 83 75 72 53 33 33 70
@@ -2674,16 +2674,15 @@ i279896|Bajrami|Adrian|Switzerland|CB LB DM|186|22 67 65 27 44 44 68 67 63 65 -1
 AJX: `i192448|ter Stegen|Marc-André|Germany|GK|189|1 82 41 82 85 82 44 81 41 35 1 4 1 34|11 18 12 25 10 14 18 68 75 37 63 22 13 43 81 82 82 81 85
 i264220|Baas|Youri|Holland|CB LB CM|186|3 78 73 41 72 74 79 73 67 70 -1 2 2 23|74 69 35 42 35 42 61 86 75 71 75 76 80 66
 i190815|Blind|Daley|Holland|CB LB CM|186|4 75 34 62 82 75 77 68 34 56 -1 3 3 36|75 80 62 54 64 56 84 68 72 66 81 77 78 71
-i74140|Janse|Dies|Holland|CB|186|5 70 63 36 61 63 68 79 61 71 -1 3 2 20|69 58 28 41 31 29 56 80 87 46 67 67 67 67
 i265390|Regeer|Youri|Holland|DM CM RB CB|179|2 73 69 57 71 72 71 69 70 75 1 3 3 23|59 64 55 51 54 59 64 70 69 71 74 74 70 60
 i232440|Caio Henrique||Brazil|LB LM|179|8 77 77 58 77 77 72 66 76 80 -1 2 3 29|62 83 72 48 60 54 80 71 57 71 70 73 75 69
-i212194|Brandt|Julian|Germany|AM CM DM|179|6 82 69 77 83 84 45 69 67 83 1 4 4 30|57 78 78 55 76 76 82 70 71 78 83 54 32 44
 i274288|Gloukh|Oscar|Israel|AM LW CM LM|179|10 77 72 74 73 82 34 49 83 67 1 4 4 22|52 66 67 68 74 75 74 59 39 87 64 27 31 48
+i212194|Brandt|Julian|Germany|AM CM DM|179|6 82 69 77 83 84 45 69 67 83 1 4 4 30|57 78 78 55 76 76 82 70 71 78 83 54 32 44
+i203483|Klaassen|Davy|Holland|CM DM|179|15 76 41 77 72 70 74 75 50 73 1 3 3 33|75 65 53 75 74 77 64 74 75 61 75 73 75 76
 i200260|Berghuis|Steven|Holland|RW AM RM CM|179|11 76 62 75 84 76 42 66 67 73 -1 2 3 34|48 84 75 82 73 73 85 54 62 74 84 40 40 70
 i277797|Marcos Leonardo||Brazil|ST AM|179|9 78 77 77 60 73 27 66 75 71 1 3 3 23|80 51 49 75 69 80 55 93 74 84 52 26 17 34
 i228687|Dolberg|Kasper|Denmark|ST|179|7 77 68 78 66 75 30 67 66 62 1 3 3 28|74 50 75 84 77 78 75 81 80 71 55 23 24 38
 i236571|Paes|Maarten|Indonesia|GK|189|13 71 31 68 66 72 31 72 31 34 1 3 1 28|13 13 10 10 8 10 12 57 60 35 25 12 12 19 72 68 72 72 66
-i203483|Klaassen|Davy|Holland|CM DM|179|15 76 41 77 72 70 74 75 50 73 1 3 3 33|75 65 53 75 74 77 64 74 75 61 75 73 75 76
 i258911|Arokodare|Tolu|Nigeria|ST|179|16 75 76 74 56 65 31 82 70 70 1 3 2 25|77 35 55 66 73 75 57 91 94 40 52 18 35 64
 i279841|Carrizo|Maher|Argentina|RW RM|179|17 74 86 69 66 78 42 71 85 72 -1 3 3 20|68 70 64 67 65 70 76 83 73 78 58 34 50 61
 i253399|Edvardsen|Oliver|Norway|LW RW LM RM|179|19 72 80 67 64 74 56 72 84 70 1 3 3 27|68 64 44 50 61 72 62 88 70 91 59 56 52 77
@@ -2691,6 +2690,7 @@ i272357|Lucas Rosa||Brazil|RB LB DM|179|21 72 78 42 62 67 69 70 76 78 1 4 3 26|5
 i269153|Gaaei|Anton|Denmark|RB RM|179|23 71 86 66 63 65 62 75 83 92 1 1 2 23|52 72 44 64 68 58 67 72 67 71 53 64 65 74
 i236572|Wijndal|Owen|Holland|LB LM|179|24 71 78 54 69 69 65 71 80 75 -1 2 3 26|56 70 44 42 53 48 70 66 67 75 67 67 67 75
 i71351|Mokio|Jorthy|Congo DR|DM CM LB|179|27 71 67 50 64 72 69 70 69 70 -1 3 2 18|59 58 22 39 46 56 36 74 76 65 71 71 71 56
+i74140|Janse|Dies|Holland|CB|186|5 70 63 36 61 63 68 79 61 71 -1 3 2 20|69 58 28 41 31 29 56 80 87 46 67 67 67 67
 i76944|Bounida|Rayane|Morocco|RW AM RM|179|12 69 66 62 72 74 33 55 73 64 1 4 4 20|30 71 71 61 60 58 77 52 55 81 67 26 31 42
 i76116|Bouwman|Aaron|Holland|CB|186|14 68 57 51 56 61 68 70 60 67 1 3 2 19|68 53 42 59 40 49 49 73 72 63 56 68 69 66
 i80146|Heerkens|Joeri|Holland|GK|189|18 66 24 63 67 69 22 68 24 29 1 3 1 20|10 16 13 13 7 9 14 51 59 32 32 12 12 20 67 63 69 68 67
@@ -2728,17 +2728,17 @@ i251804|Dest|Sergiño|United States|RB LB RM LM|179|3 79 87 60 75 83 72 75 89 88
 i235149|Schouten|Jerdy|Holland|CB DM CM|186|4 80 57 59 74 78 81 74 58 73 1 3 4 29|70 60 36 58 58 58 56 73 75 66 79 83 81 73
 i241187|Geertruida|Lutsharel|Holland|CB RB DM RM|186|5 78 70 62 70 75 78 77 72 76 1 3 2 26|79 70 30 63 52 66 56 87 78 69 74 77 81 73
 i241509|Mauro Júnior||Brazil|LB DM RB LM|179|2 81 83 66 76 82 76 60 82 88 -1 3 4 27|58 74 73 68 69 63 76 55 40 90 75 80 77 77
-i208574|Kostić|Filip|Serbia|LB LM|179|8 77 80 71 80 76 71 70 79 67 -1 2 3 33|60 83 78 66 78 62 82 75 69 69 78 72 75 76
 i277809|Sano|Kodai|Japan|CM DM|179|6 77 67 62 75 81 70 68 79 86 1 3 3 22|51 68 58 61 64 62 70 67 59 83 77 78 73 67
+i266237|Wanner|Paul|Austria|AM CM RW DM|179|19 76 72 66 74 77 57 66 77 80 -1 3 4 20|53 63 73 61 65 65 67 69 64 76 76 58 62 52
+i206467|Pléa|Alassane|France|ST AM LW LM|179|16 77 73 78 80 79 38 69 74 72 1 3 4 33|72 79 73 70 78 78 82 81 73 75 78 39 38 53
 i254789|Mijnans|Sven|Holland|AM CM DM|179|10 77 52 71 77 77 65 73 76 88 -1 3 3 26|67 74 74 52 79 67 77 69 69 76 75 66 64 64
 i181458|Perišić|Ivan|Croatia|LW RW LM RM|179|11 81 74 80 81 79 68 77 74 84 1 5 4 37|76 85 75 77 79 77 82 84 75 73 77 68 68 71
 i235663|Til|Guus|Holland|AM ST CM DM|179|9 78 79 77 74 74 65 76 75 83 1 3 3 28|77 67 64 66 75 80 65 77 73 68 77 68 61 74
-i251223|Pepi|Ricardo|United States|ST|179|7 78 71 80 61 73 46 73 75 75 1 2 3 23|87 47 51 70 72 85 66 82 74 69 61 48 40 67
 i224241|Olij|Nick|Holland|GK|189|13 75 50 74 60 78 50 73 50 26 1 2 1 31|16 18 20 27 17 17 16 61 52 31 45 27 14 24 78 74 78 73 60
+i251223|Pepi|Ricardo|United States|ST|179|7 78 71 80 61 73 46 73 75 75 1 2 3 23|87 47 51 70 72 85 66 82 74 69 61 48 40 67
+i208574|Kostić|Filip|Serbia|LB LM|179|8 77 80 71 80 76 71 70 79 67 -1 2 3 33|60 83 78 66 78 62 82 75 69 69 78 72 75 76
 i239978|Man|Dennis|Romania|RW RM|179|15 77 88 74 71 78 45 72 90 73 -1 2 4 28|67 70 68 71 74 74 69 84 72 80 65 40 48 67
-i206467|Pléa|Alassane|France|ST AM LW LM|179|16 77 73 78 80 79 38 69 74 72 1 3 4 33|72 79 73 70 78 78 82 81 73 75 78 39 38 53
 i278661|Yarek||Spain|CB LB|186|17 77 70 52 65 68 77 76 62 73 -1 3 2 21|76 53 34 53 55 50 50 82 77 67 72 77 77 75
-i266237|Wanner|Paul|Austria|AM CM RW DM|179|19 76 72 66 74 77 57 66 77 80 -1 3 4 20|53 63 73 61 65 65 67 69 64 76 76 58 62 52
 i270633|Flamingo|Ryan|Holland|CB|186|21 76 61 63 66 67 75 78 69 61 1 4 3 23|75 59 41 68 60 60 52 85 84 69 71 78 75 80
 i269823|Bajraktarević|Esmir|Bosnia and Herzegovina|RW RM|179|23 74 78 66 69 79 44 61 83 67 -1 2 4 21|45 68 56 54 69 66 72 67 61 84 67 46 44 52
 i275592|van Bommel|Ruben|Holland|LW LM|179|24 74 86 70 65 76 25 68 80 69 1 2 3 22|36 66 55 55 69 72 71 59 73 76 60 23 26 55
@@ -2754,14 +2754,14 @@ i259754|Elmalı|Evren Eren|Turkey|LB LM|179|3 75 83 58 72 72 69 78 80 86 -1 2 2 
 i220793|Sánchez|Davinson|Colombia|CB|186|4 80 81 57 62 72 80 86 79 84 1 2 2 30|80 36 27 44 44 59 31 86 88 72 76 81 81 85
 i229905|Bardakcı|Abdülkerim|Turkey|CB|186|5 79 55 50 70 69 79 85 56 82 -1 2 2 31|81 72 35 48 47 38 67 85 87 62 75 78 80 84
 i234171|Sallai|Roland|Hungary|RB RM|179|2 78 80 70 72 76 75 77 80 82 1 4 4 29|63 76 45 66 65 73 58 79 74 76 68 77 76 77
-i239892|Akgün|Yunus|Turkey|AM RM LM RW|179|8 79 85 75 75 81 46 58 87 81 -1 3 4 26|52 70 67 67 77 75 78 58 47 89 72 44 50 59
 i223959|Torreira|Lucas|Uruguay|DM CM|179|6 81 72 72 78 75 78 76 74 91 1 3 3 30|57 71 70 56 75 69 70 71 66 81 80 82 80 85
+i212811|Lemina|Mario|Gabon|DM CM CB|179|13 78 73 67 74 74 78 84 70 76 1 4 3 32|80 69 66 68 72 59 77 89 88 73 77 79 75 82
+i263205|Yılmaz|Barış Alper|Turkey|LM RM ST LW|179|9 80 93 75 72 80 69 86 93 92 1 4 4 26|70 71 50 58 70 74 70 89 82 86 69 68 68 89
 i270571|Gabriel Sara||Brazil|CM DM AM|179|10 80 79 75 83 81 68 76 76 80 -1 4 4 27|68 82 79 68 76 72 84 79 73 79 85 65 66 79
 i222492|Leroy Sané||Germany|RM LM RW LW|179|11 80 84 79 78 83 29 65 85 69 -1 2 4 30|49 76 80 65 78 78 83 63 64 87 70 30 29 65
 i232293|Osimhen|Victor|Nigeria|ST|179|45 85 89 84 65 78 51 86 88 81 1 4 3 27|85 62 52 85 73 88 63 90 87 75 54 55 49 88
-i263205|Yılmaz|Barış Alper|Turkey|LM RM ST LW|179|9 80 93 75 72 80 69 86 93 92 1 4 4 26|70 71 50 58 70 74 70 89 82 86 69 68 68 89
 i211908|Güvenç|Günay|Turkey|GK|189|7 72 56 72 74 72 57 70 56 37 1 4 1 35|16 17 17 21 10 20 19 69 68 59 64 23 14 25 72 72 72 70 74
-i212811|Lemina|Mario|Gabon|DM CM CB|179|13 78 73 67 74 74 78 84 70 76 1 4 3 32|80 69 66 68 72 59 77 89 88 73 77 79 75 82
+i239892|Akgün|Yunus|Turkey|AM RM LM RW|179|8 79 85 75 75 81 46 58 87 81 -1 3 4 26|52 70 67 67 77 75 78 58 47 89 72 44 50 59
 i252802|Singo|Wilfried|Côte d Ivoire|CB RB|186|15 78 82 61 68 74 77 84 76 80 1 2 3 25|78 71 40 46 58 55 67 91 85 78 70 76 78 84
 i186942|Gündoğan|İlkay|Germany|CM DM AM|179|16 78 52 77 80 77 69 64 50 61 1 4 3 35|47 77 78 79 77 76 84 56 63 59 81 73 70 70
 i257084|Ugochukwu|Lesley|France|DM CM AM|179|17 76 65 62 70 72 74 76 64 73 1 3 3 22|75 60 45 56 62 61 67 81 78 57 73 75 76 74
@@ -2780,19 +2780,19 @@ i208920|Aké|Nathan|Holland|CB LB DM|186|3 80 66 53 71 74 82 71 67 54 -1 3 2 31|
 i232363|Škriniar|Milan|Slovakia|CB|186|4 81 54 52 60 65 83 82 53 68 1 2 2 31|83 43 30 56 39 52 47 85 88 47 71 81 84 83
 i219693|Diego Carlos||Brazil|CB|186|5 78 68 46 63 67 79 69 66 39 1 4 2 33|77 38 69 41 55 32 54 83 77 62 72 76 80 81
 i227928|Nélson Semedo||Portugal|RB RM|179|2 77 80 63 71 78 73 73 81 78 1 3 4 32|59 76 43 38 65 62 66 76 69 80 69 75 76 77
-i258580|Aktürkoğlu|Kerem|Turkey|LM ST LW AM|179|8 79 86 76 75 79 42 58 90 86 1 3 4 27|58 75 77 73 78 78 78 66 44 90 70 36 43 57
 i215914|Kanté|N Golo|France|DM CM|179|6 83 74 65 73 80 83 79 78 90 1 3 2 35|57 68 49 54 65 64 55 75 71 79 76 88 88 85
-i220834|Marco Asensio||Spain|AM CM|179|10 82 73 81 82 82 44 63 75 75 -1 3 4 30|59 81 78 72 84 79 83 70 63 79 80 45 43 45
-i260236|Nene|Dorgeles|Mali|RM LM RW LW|179|11 75 85 73 69 76 39 62 85 78 1 4 3 23|56 67 60 64 71 73 71 69 52 90 60 29 42 64
+i236496|Guendouzi|Mattéo|France|DM CM|179|15 81 72 73 79 80 77 79 73 91 1 3 4 27|67 71 67 70 76 71 75 75 70 83 81 80 80 85
 i246147|Greenwood|Mason|England|RM AM RW ST|179|9 83 83 85 78 84 37 63 82 79 -1 5 4 24|67 78 72 83 82 87 78 75 60 87 76 34 39 49
+i220834|Marco Asensio||Spain|AM CM|179|10 82 73 81 82 82 44 63 75 75 -1 3 4 30|59 81 78 72 84 79 83 70 63 79 80 45 43 45
+i212523|Anderson Talisca||Brazil|AM ST|179|16 81 78 83 80 81 40 73 75 73 -1 4 4 32|81 78 84 77 84 82 87 79 74 78 79 31 38 68
 i192505|Lukaku|Romelu|Belgium|ST|179|7 82 77 82 75 73 41 78 70 57 -1 4 3 33|83 68 60 88 73 84 74 91 92 55 70 36 40 68
 i241671|Livaković|Dominik|Croatia|GK|189|13 78 57 75 70 80 56 78 57 32 1 2 1 31|13 13 11 15 9 12 12 73 75 65 60 21 20 26 78 75 80 78 70
-i236496|Guendouzi|Mattéo|France|DM CM|179|15 81 72 73 79 80 77 79 73 91 1 3 4 27|67 71 67 70 76 71 75 75 70 83 81 80 80 85
-i212523|Anderson Talisca||Brazil|AM ST|179|16 81 78 83 80 81 40 73 75 73 -1 4 4 32|81 78 84 77 84 82 87 79 74 78 79 31 38 68
 i223710|Muriqi|Vedat|Kosovo|ST|179|17 81 62 83 66 71 33 83 56 73 -1 4 3 32|90 45 58 84 81 85 58 89 91 37 64 28 31 74
+i258580|Aktürkoğlu|Kerem|Turkey|LM ST LW AM|179|8 79 86 76 75 79 42 58 90 86 1 3 4 27|58 75 77 73 78 78 78 66 44 90 70 36 43 57
 i224158|Amrabat|Sofyan|Morocco|DM CM|179|19 79 73 70 74 76 76 84 70 80 1 2 3 30|65 64 65 57 73 65 73 80 86 65 77 77 80 86
 i260466|Yüksek|İsmail|Turkey|DM CM|179|21 77 74 59 70 75 76 79 77 85 1 3 3 27|73 63 58 48 66 53 69 83 73 81 73 80 81 83
 i258168|Oosterwolde|Jayden|Holland|CB LB|186|23 76 88 42 64 72 75 81 86 80 -1 2 2 25|71 68 38 41 41 31 62 82 80 76 67 76 77 86
+i260236|Nene|Dorgeles|Mali|RM LM RW LW|179|11 75 85 73 69 76 39 62 85 78 1 4 3 23|56 67 60 64 71 73 71 69 52 90 60 29 42 64
 i264001|Aydın|Oğuz|Turkey|LM RM LW RW|179|24 74 84 70 68 76 56 67 84 78 1 4 3 25|51 71 51 68 67 70 70 71 62 84 66 50 58 66
 i225403|Kahveci|İrfan Can|Turkey|RM DM CM RW|179|27 74 71 74 75 75 58 67 73 68 -1 3 3 31|52 77 78 58 81 70 80 60 66 75 75 62 59 68
 i232119|Söyüncü|Çağlar|Turkey|CB|186|12 74 69 47 57 64 73 79 66 69 1 4 2 30|74 46 39 52 44 39 39 84 83 64 66 71 76 82
@@ -2806,16 +2806,16 @@ i256033|Topçu|Emirhan|Turkey|CB LB|186|3 74 73 33 57 65 75 76 74 69 -1 2 2 25|7
 i258575|Agbadou|Emmanuel|Côte d Ivoire|CB|186|4 77 80 50 63 65 76 81 69 68 1 3 2 29|75 48 45 46 40 51 49 79 89 51 76 76 77 78
 i252339|Tiago Djaló||Portugal|CB|186|5 74 76 42 61 63 73 75 72 59 1 3 2 26|72 57 32 47 38 36 53 86 83 65 65 72 76 74
 i237841|Murillo|Amir|Panama|RB CB RM|179|2 74 80 58 70 72 69 76 76 79 1 3 3 30|68 74 68 62 51 56 74 80 74 71 66 70 71 75
+i226790|Ndidi|Wilfred|Nigeria|DM CM|179|10 75 64 65 71 72 73 80 61 80 1 4 3 29|71 72 60 56 64 61 59 79 78 66 72 74 74 83
+i235407|Özcan|Salih|Turkey|DM CM|179|17 74 63 59 67 72 75 78 73 73 1 3 2 28|71 62 53 57 53 59 59 84 78 75 69 76 76 82
 i207421|Trossard|Leandro|Belgium|LW LM|179|8 82 76 82 79 85 30 59 77 76 1 5 4 31|65 79 69 75 83 83 83 71 55 90 77 18 31 47
 i243245|Kökçü|Orkun|Turkey|CM DM AM|179|6 82 72 80 84 80 70 80 76 90 1 5 3 25|41 81 82 81 85 78 82 68 75 79 85 74 74 82
-i226790|Ndidi|Wilfred|Nigeria|DM CM|179|10 75 64 65 71 72 73 80 61 80 1 4 3 29|71 72 60 56 64 61 59 79 78 66 72 74 74 83
 i216860|Černý|Václav|Czech Republic|RM AM CM RW|179|11 77 85 72 71 77 39 65 87 89 -1 3 4 28|43 71 59 51 73 74 80 62 54 85 65 36 38 61
 i246430|Vlahović|Dušan|Serbia|ST|179|9 81 77 84 69 75 35 84 76 75 -1 4 3 26|78 57 89 84 84 84 82 91 89 69 60 24 42 80
-i248712|Oh Hyeon Gyu||Korea Republic|ST|179|7 75 78 75 55 69 43 82 72 79 1 4 3 25|73 48 58 71 71 77 53 79 85 71 47 29 47 78
 i245822|Alemdar|Doğan|Turkey|GK|189|13 68 38 66 66 69 38 70 38 31 1 2 1 23|12 14 10 10 5 7 10 60 65 35 24 6 11 19 67 66 69 70 66
+i248712|Oh Hyeon Gyu||Korea Republic|ST|179|7 75 78 75 55 69 43 82 72 79 1 4 3 25|73 48 58 71 71 77 53 79 85 71 47 29 47 78
 i229167|Rashica|Milot|Kosovo|RM LM RW LW|179|15 74 81 75 71 75 56 71 80 75 1 4 4 30|50 71 69 74 73 73 78 71 68 79 67 52 57 72
 i212814|João Mário||Portugal|LM RM AM LW|179|16 74 65 72 76 77 60 64 67 68 1 4 3 33|55 74 67 84 71 71 75 66 65 76 72 60 60 56
-i235407|Özcan|Salih|Turkey|DM CM|179|17 74 63 59 67 72 75 78 73 73 1 3 2 28|71 62 53 57 53 59 59 84 78 75 69 76 76 82
 i252308|Al Musrati|Ali|Libya|DM CM|179|19 74 43 66 68 66 72 77 36 65 1 2 2 30|71 60 48 57 68 61 43 66 84 46 75 74 72 76
 i232144|Uduokhai|Felix|Germany|CB|186|21 74 69 39 55 61 74 78 68 65 -1 3 2 28|75 35 31 38 35 33 34 78 86 66 68 74 73 72
 i274616|Kılıçsoy|Semih|Turkey|ST AM|179|23 73 69 74 67 77 32 67 72 59 1 4 4 21|65 64 58 66 69 76 69 74 69 69 67 26 29 72
@@ -2853,22 +2853,22 @@ i260951|Kenny|Johnny|Republic of Ireland|ST AM|179|18 70 82 69 54 66 33 71 79 66
 i76125|Donovan|Colby|Scotland|RB CB RM|179|20 68 73 48 61 64 64 69 71 71 1 3 3 19|65 66 47 50 45 47 53 74 67 69 58 62 67 71
 i263561|Murray|Dane|Scotland|CB|186|22 67 64 34 56 59 68 59 64 35 1 3 2 23|72 33 23 41 34 27 25 75 66 60 67 67 68 66`,
 RAN: `i258585|Pandur|Ivor|Croatia|GK|189|1 72 37 69 66 76 39 70 37 32 1 3 1 26|11 14 10 14 7 6 14 48 44 54 28 6 10 21 73 69 76 70 66
-i232212|Penrice|James|Scotland|LB LM LW|179|3 71 77 51 70 71 64 66 78 75 -1 2 3 27|58 75 73 49 53 49 73 72 63 77 65 64 67 60
+i274057|Rommens|Tuur|Belgium|LB LM LW|179|8 71 68 47 65 69 67 65 64 68 -1 3 2 23|65 73 45 48 39 52 55 70 66 72 69 66 71 58
 i263304|Fernandez|Emmanuel|Nigeria|CB|186|4 74 71 46 54 63 71 81 68 64 1 3 2 24|77 45 30 34 48 44 27 89 88 55 63 70 70 82
 i238071|Sterling|Dujon|England|CB LB RB LM|186|5 73 75 51 67 70 71 75 72 67 1 3 3 26|67 68 34 43 42 50 60 79 76 72 71 71 72 80
 i225793|Godfrey|Ben|England|CB RB LB|186|2 72 81 43 60 60 70 75 77 63 1 3 2 28|68 60 32 43 54 34 54 83 79 65 61 73 69 78
-i274057|Rommens|Tuur|Belgium|LB LM LW|179|8 71 68 47 65 69 67 65 64 68 -1 3 2 23|65 73 45 48 39 52 55 70 66 72 69 66 71 58
 i239810|Raskin|Nicolas|Belgium|DM CM|179|6 79 73 69 76 78 75 74 78 84 1 4 3 25|73 68 67 58 75 68 69 80 65 82 78 74 79 82
 i246006|Devlin|Cameron|Australia|DM CM|179|10 74 68 53 65 73 72 72 73 90 1 3 2 28|57 56 53 46 54 52 50 69 61 78 70 73 80 80
+i232212|Penrice|James|Scotland|LB LM LW|179|3 71 77 51 70 71 64 66 78 75 -1 2 3 27|58 75 73 49 53 49 73 72 63 77 65 64 67 60
+i259185|Aasgaard|Thelo|Norway|AM CM DM|179|21 71 67 70 71 72 46 63 65 71 1 4 3 24|61 66 73 55 71 70 72 69 66 71 70 48 46 44
 i271716|Gassama|Djeidi|Mauritania|LM RM LW RW|179|11 74 83 71 66 77 26 62 81 64 1 4 4 22|55 72 57 58 70 75 63 74 66 81 58 18 26 46
 i216218|Shankland|Lawrence|Scotland|ST AM|179|9 77 63 78 69 75 28 80 65 82 1 4 2 31|76 55 56 79 77 80 65 85 82 73 72 19 23 72
-i270866|Chermiti|Youssef|Portugal|ST|179|7 74 73 71 58 71 33 73 72 71 1 3 2 22|75 45 40 67 61 76 54 78 79 59 60 33 25 61
 i225203|Kelly|Liam|Scotland|GK|189|13 67 29 66 67 69 33 66 29 32 1 3 1 30|16 13 20 13 20 20 20 42 37 53 49 24 14 27 68 66 69 66 67
+i270866|Chermiti|Youssef|Portugal|ST|179|7 74 73 71 58 71 33 73 72 71 1 3 2 22|75 45 40 67 61 76 54 78 79 59 60 33 25 61
 i258483|Neil|Dan|England|DM CM|179|15 73 72 64 70 72 68 77 74 91 1 4 2 24|62 66 51 57 65 66 71 74 70 76 71 67 70 78
 i253970|Barron|Connor|Scotland|DM CM|179|16 72 70 61 72 69 66 74 68 90 1 4 3 24|52 69 61 49 72 52 76 65 66 61 75 65 67 78
 i212516|Souttar|John|Scotland|CB|186|17 72 73 48 64 70 70 76 69 66 1 4 2 29|75 50 41 49 47 42 61 85 83 63 74 68 70 70
 i74207|Nedeljković|Kosta|Serbia|RB RM|179|19 71 78 44 65 69 68 66 80 67 1 2 2 20|61 69 51 45 44 42 65 75 64 68 61 69 69 69
-i259185|Aasgaard|Thelo|Norway|AM CM DM|179|21 71 67 70 71 72 46 63 65 71 1 4 3 24|61 66 73 55 71 70 72 69 66 71 70 48 46 44
 i274191|Yokota|Daisuke|Japan|RW AM RM CM|179|23 71 82 60 67 77 46 49 81 75 -1 3 4 26|30 60 55 61 51 64 68 45 34 90 66 53 45 53
 i269953|Miovski|Bojan|North Macedonia|ST|179|24 71 72 71 62 69 28 73 68 79 -1 4 3 27|72 54 52 80 65 71 69 79 71 67 60 24 26 67
 i255137|Cifuentes|José|Ecuador|CM DM|179|27 70 71 61 67 72 69 78 67 77 1 4 3 27|68 56 34 37 59 60 63 78 79 83 66 63 72 75
@@ -2908,12 +2908,12 @@ i210843|Kadish|Hassan|Saudi Arabia|LB CB DM|179|3 70 76 49 62 62 66 77 77 88 -1 
 i200888|Danilo Pereira||Portugal|CB|186|4 82 52 64 68 71 82 85 45 81 1 3 3 34|84 56 53 58 67 58 54 82 88 58 70 84 81 81
 i259190|Lopy|Dion|Senegal|DM CM CB|179|5 73 76 62 69 73 71 81 76 79 1 3 2 24|70 63 45 55 62 60 60 85 83 69 75 72 73 76
 i242156|Al Shanqeeti|Muhannad|Saudi Arabia|RB LB CM|179|2 72 83 49 64 67 66 71 80 80 1 3 2 27|54 72 28 35 37 53 58 72 68 76 63 68 71 67
-i225953|Bergwijn|Steven|Holland|AM LM LW CM|179|8 78 81 76 75 82 41 71 82 70 1 1 4 28|60 76 65 74 76 74 80 74 77 77 66 33 36 57
 i270613|Doumbia|Mahamadou|Mali|CM DM AM|179|6 71 77 69 68 80 62 72 82 73 1 4 4 22|49 59 54 54 76 66 66 73 72 87 72 65 62 70
 i232901|Ali|Mukhtar|Saudi Arabia|DM CM|179|10 68 65 56 67 68 59 72 65 80 1 3 3 28|38 48 61 47 57 55 64 59 74 72 73 63 61 60
+i225953|Bergwijn|Steven|Holland|AM LM LW CM|179|8 78 81 76 75 82 41 71 82 70 1 1 4 28|60 76 65 74 76 74 80 74 77 77 66 33 36 57
+i234906|Aouar|Houssem|Algeria|AM CM DM ST|179|7 78 68 74 75 81 65 67 71 72 1 3 4 28|65 65 70 79 71 76 80 72 64 77 76 68 64 68
 i241852|Diaby|Moussa|France|RM RW LM LW|179|11 82 94 69 76 85 44 59 94 81 -1 3 4 27|41 79 56 60 72 67 75 61 46 91 74 48 36 62
 i235410|En-Nesyri|Youssef|Morocco|ST|179|9 80 78 81 62 70 35 81 72 79 -1 3 3 29|86 60 56 70 75 84 65 91 83 70 58 33 31 76
-i234906|Aouar|Houssem|Algeria|AM CM DM ST|179|7 78 68 74 75 81 65 67 71 72 1 3 4 28|65 65 70 79 71 76 80 72 64 77 76 68 64 68
 i279593|Al Absi|Mohammed|Saudi Arabia|GK|189|13 58 17 58 55 62 21 53 17 21 1 2 1 23|14 10 12 16 6 8 13 47 56 25 28 6 10 25 58 58 62 53 55
 i263828|Roger Fernandes||Portugal|LM RM LW RW|179|15 75 90 67 66 78 57 61 89 71 -1 4 3 20|48 71 52 58 66 69 62 67 55 91 64 61 58 60
 i273546|Ilenikhena|George|Nigeria|ST|179|16 72 79 70 56 71 27 62 76 62 -1 3 3 20|73 42 45 68 66 70 59 84 73 72 54 17 28 28
@@ -2930,19 +2930,19 @@ i263884|Al Mousa|Saad|Saudi Arabia|CB|186|20 64 53 25 53 55 64 71 53 65 1 3 2 23
 i241963|Al Ghamdi|Hamed|Saudi Arabia|CM AM DM|179|22 61 68 62 62 69 51 43 69 61 1 3 2 27|46 64 51 43 68 62 56 51 35 85 65 50 56 36
 i271569|Al Mermesh|Osama|Saudi Arabia|GK|189|25 55 40 51 50 59 39 50 40 20 1 3 1 23|13 12 11 13 9 9 13 50 54 41 25 14 12 20 56 51 59 50 50`,
 NAS: `i73562|Bento||Brazil|GK|189|1 80 39 71 78 83 39 81 39 19 1 2 1 27|13 11 13 15 9 5 14 61 58 34 23 9 13 22 80 71 83 81 78
-i254685|Boushal|Nawaf|Saudi Arabia|LB RB LM RM|179|3 71 84 45 58 68 66 74 84 84 1 3 2 26|42 65 42 47 48 42 58 74 68 80 51 70 70 74
+i253440|Yahya|Ayman|Saudi Arabia|LB RM LM RW|179|16 70 85 62 61 69 65 69 84 77 -1 3 3 25|56 59 51 45 58 66 49 74 63 74 56 65 67 72
 i204525|Iñigo Martínez||Spain|CB LB|186|4 83 70 56 72 67 82 83 67 74 -1 3 2 35|82 57 71 40 73 42 72 87 85 63 81 83 83 86
 i243854|Simakan|Mohamed|France|CB RB|186|5 82 78 43 66 70 83 83 74 81 1 3 2 26|82 60 32 47 33 39 55 90 85 67 71 82 85 81
-i232477|Al Ghannam|Sultan|Saudi Arabia|RB RM|179|2 71 83 60 71 72 62 70 84 85 1 4 3 32|56 75 49 52 57 59 70 66 63 77 68 68 62 69
-i208722|Mané|Sadio|Senegal|LM RM ST LW|179|8 82 81 81 78 85 44 75 82 78 1 4 4 34|78 77 69 75 77 81 77 87 73 84 71 35 42 75
+i254685|Boushal|Nawaf|Saudi Arabia|LB RB LM RM|179|3 71 84 45 58 68 66 74 84 84 1 3 2 26|42 65 42 47 48 42 58 74 68 80 51 70 70 74
 i255566|Samú Costa||Portugal|DM CM|179|6 78 63 66 69 70 77 80 65 86 -1 2 2 25|78 58 52 54 72 61 47 82 76 67 75 76 79 81
 i272829|Ângelo||Brazil|CM LM RM DM|179|10 76 85 66 74 82 63 63 86 66 -1 2 5 21|42 68 57 63 73 65 77 69 70 89 77 74 72 40
+i208722|Mané|Sadio|Senegal|LM RM ST LW|179|8 82 81 81 78 85 44 75 82 78 1 4 4 34|78 77 69 75 77 81 77 87 73 84 71 35 42 75
+i242444|João Félix||Portugal|AM ST LW LM|179|9 83 81 81 79 84 45 71 83 77 1 4 5 26|69 76 71 73 79 82 83 78 66 89 72 45 47 72
 i213345|Coman|Kingsley|France|RM LM RW LW|179|11 83 87 75 79 87 30 64 89 72 1 3 5 30|61 80 70 65 72 73 83 78 68 90 73 24 27 38
 i20801|Cristiano Ronaldo||Portugal|ST|179|7 84 67 88 75 78 33 75 65 70 1 4 4 41|87 76 79 93 84 89 78 93 81 69 69 29 31 61
-i242444|João Félix||Portugal|AM ST LW LM|179|9 83 81 81 79 84 45 71 83 77 1 4 5 26|69 76 71 73 79 82 83 78 66 89 72 45 47 72
 i255368|Al Aqidi|Nawaf|Saudi Arabia|GK|189|13 71 46 68 73 73 47 65 46 29 1 3 1 26|19 15 10 14 8 7 14 65 64 45 34 10 11 19 74 68 73 65 73
 i241197|Al Amri|Abdulelah|Saudi Arabia|CB|186|15 73 68 36 53 51 71 81 63 76 1 2 2 29|78 50 32 45 32 30 29 93 81 56 63 72 70 85
-i253440|Yahya|Ayman|Saudi Arabia|LB RM LM RW|179|16 70 85 62 61 69 65 69 84 77 -1 3 3 25|56 59 51 45 58 66 49 74 63 74 56 65 67 72
+i232477|Al Ghannam|Sultan|Saudi Arabia|RB RM|179|2 71 83 60 71 72 62 70 84 85 1 4 3 32|56 75 49 52 57 59 70 66 63 77 68 68 62 69
 i237721|Al Khaibari|Abdullah|Saudi Arabia|DM CM|179|17 69 73 43 62 64 66 74 76 85 1 3 3 30|53 54 39 40 47 35 44 71 69 66 65 65 70 72
 i242223|Al Hamdan|Abdullah|Saudi Arabia|ST AM LW CM|179|19 66 74 65 65 62 41 69 73 64 1 4 2 26|63 64 60 64 61 68 58 78 74 67 60 31 37 61
 i242863|Al Hassan|Ali|Saudi Arabia|DM CM|179|21 65 69 53 59 64 60 71 69 71 1 3 2 29|54 46 37 43 48 57 50 69 72 63 65 62 64 69
@@ -2960,12 +2960,12 @@ i270331|Hawsawi|Zakaria|Saudi Arabia|LB LM LW|179|3 68 91 37 58 73 59 66 90 65 -
 i247257|Ibañez||Brazil|CB RB|186|4 83 87 48 58 69 83 86 87 85 1 2 3 27|83 38 35 46 49 44 42 95 86 72 64 85 84 86
 i238160|Demiral|Merih|Turkey|CB|186|5 80 72 41 53 61 80 83 70 72 1 2 2 28|81 31 23 41 38 34 48 90 87 68 64 79 79 85
 i242506|Majrashi|Ali|Saudi Arabia|RB CM|179|2 72 87 44 52 65 67 77 88 82 1 3 3 26|54 61 29 31 48 36 42 78 73 82 51 68 76 82
-i239482|Galeno||Brazil|LM LW|179|8 81 91 77 76 82 45 70 90 86 1 3 4 28|41 74 70 61 80 75 85 69 68 90 66 51 46 56
 i255074|Bondarenko|Artem|Ukraine|AM CM DM|179|6 77 75 71 76 76 63 64 73 70 -1 2 3 26|62 71 66 69 71 72 73 71 60 70 74 67 64 64
 i275137|Atangana|Valentin|France|DM CM|179|10 75 69 58 67 74 72 72 74 80 1 3 2 21|62 52 44 49 55 62 49 73 67 83 72 74 76 76
+i239482|Galeno||Brazil|LM LW|179|8 81 91 77 76 82 45 70 90 86 1 3 4 28|41 74 70 61 80 75 85 69 68 90 66 51 46 56
+i238545|Al Brikan|Feras|Saudi Arabia|ST LM AM LW|179|7 73 81 69 61 69 47 76 85 87 -1 3 3 26|75 61 34 73 59 72 45 91 80 72 54 43 42 50
 i244778|Trincão||Portugal|AM RM RW CM|179|11 83 80 81 80 84 40 72 80 85 -1 2 4 26|66 77 75 71 82 82 84 79 73 84 77 37 36 50
 i212228|Toney|Ivan|England|ST|179|9 83 75 84 71 77 52 84 73 77 1 3 3 30|85 63 75 94 73 88 65 92 88 70 65 52 51 83
-i238545|Al Brikan|Feras|Saudi Arabia|ST LM AM LW|179|7 73 81 69 61 69 47 76 85 87 -1 3 3 26|75 61 34 73 59 72 45 91 80 72 54 43 42 50
 i263867|Al Sanbi|Abdulrahman|Saudi Arabia|GK|189|13 61 45 55 54 64 43 62 45 28 1 3 1 25|15 10 13 14 13 8 12 47 44 45 28 9 10 26 60 55 64 62 54
 i87127|Spertsyan|Eduard|Armenia|AM LW RW CM|179|15 73 67 70 73 73 44 59 65 69 1 3 3 26|44 75 49 69 68 70 64 54 56 70 77 55 44 57
 i78049|Kinteh|Abubacarr Sedi|Gambia|CB|186|16 71 81 26 49 58 67 83 78 72 -1 3 2 19|64 28 22 40 21 22 31 88 92 56 62 66 70 74

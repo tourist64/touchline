@@ -38,6 +38,23 @@ void GoalieDefaultStrategy::RequestInput(ElizaController *controller,
 
   float maxVelocity = sprintVelocity;
 
+  // Touchline: at a penalty he picks a side and goes
+  const int id = controller->GetTeam()->GetID();
+  Match *game = controller->GetMatch();
+  if (game->Unsighted(id)) {
+    direction = controller->GetPlayer()->GetDirectionVec();
+    velocity = idleVelocity;
+    return;
+  }
+  if (game->Guessing(id)) {
+    const Vector3 to((pitchHalfW - 0.5f) * controller->GetTeam()->GetDynamicSide(),
+                     game->guess[id].y * (id == 1 ? -1.0f : 1.0f), 0);
+    const Vector3 way = to - controller->GetPlayer()->GetPosition();
+    direction = way.GetNormalized(controller->GetPlayer()->GetDirectionVec());
+    velocity = clamp(way.GetLength() * distanceToVelocityMultiplier, 0.0f, sprintVelocity);
+    return;
+  }
+
   if (ballPos.coords[0] * controller->GetTeam()->GetDynamicSide() > 0) {
     DO_VALIDATION;  // optimization
 

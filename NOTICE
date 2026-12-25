@@ -18,7 +18,14 @@ site/engine.wasm and src/engine.glue.js are built from them. What was changed:
   - people always get the man nearest to the ball
   - a person's side marks wide opponents more closely, and somebody always goes
     to a man who stands still with the ball
-  - keepers' kicks are slower and higher
+  - keepers' kicks, lobs and crosses are slower and higher
+  - a side without the ball closes up into a block, its last line only goes so high, and formations keep more of
+    their own shape
+  - tackles, blocks and saves send the ball away from opponents where they can
+  - more attacking runs, into the most open space, and fewer of them offside
+  - free kicks, corners and penalties can be aimed from outside; the wall has two
+    to five men, hides the ball from the keeper for a moment, and keepers pick a
+    side at penalties
   - finesse and low shots
   - people take their own goal kicks, and turn before a throw-in
   - restarts can be ordered from outside, and there is time to celebrate a goal

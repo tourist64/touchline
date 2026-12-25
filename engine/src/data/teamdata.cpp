@@ -195,8 +195,9 @@ TeamData::TeamData(int teamDatabaseID, const std::deque<FormationEntry> &f) {
   // Touchline: the formation of the page, blended with the roles in the same way
   for (int num = 0; num < player_count && num < (int)f.size(); num++) {
     formation[num].role = f[num].role;
-    formation[num].position = f[num].position * 0.6f +
-        GetDefaultRolePosition(f[num].role) * 0.4f;
+    // Touchline: was .6 and .4, which made every formation look alike
+    formation[num].position = f[num].position * 0.9f +
+        GetDefaultRolePosition(f[num].role) * 0.1f;
   }
 
   // make sure players have some personal space, don't step in each other's aura
