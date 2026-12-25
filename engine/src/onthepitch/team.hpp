@@ -97,6 +97,8 @@ class Team {
     void UpdateDesignatedTeamPossessionPlayer();
     Player *GetBestPossessionPlayer();
     float GetTeamPossessionAmount() const;
+    void KeepSelected(int ms);  // Touchline
+    bool HasPeople() const { return !humanGamers.empty(); }  // Touchline
     float GetFadingTeamPossessionAmount() const;
     void SetFadingTeamPossessionAmount(float value);
 
@@ -164,6 +166,9 @@ class Team {
     std::list<int> switchPriority;
     Player *lastTouchPlayer = nullptr;
     Player *mainSelectedPlayer = nullptr;
+    // Touchline: until when a person keeps the man they have
+    unsigned long keepSelectedUntil_ms = 0, selectedAt_ms = 0;
+    void SelectNearestToBall();
 
     blunted::intrusive_ptr < Resource<Surface> > kit;
     int side = -1;

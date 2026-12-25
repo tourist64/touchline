@@ -17,6 +17,7 @@ export function drawKit(g, k, i, cv) {
     if (k.pat === 'sash') { g.beginPath(); const f = b ? 1 : -1; g.moveTo(256 - f * 330, 30); g.lineTo(256 - f * 330 + f * 150, -40); g.lineTo(256 + f * 330, 430); g.lineTo(256 + f * 200, 520); g.fill(); }
     if (k.pat === 'fade') { const q = g.createLinearGradient(0, 120, 0, 512); q.addColorStop(0, k.a); q.addColorStop(1, k.b); g.fillStyle = q; g.fillRect(0, 0, 512, 512); }
     if (k.pat === 'band') g.fillRect(0, 170, 512, 96);
+    if (k.pat === 'centre') { g.fillRect(186, 0, 140, 512); g.fillStyle = k.trim; g.fillRect(176, 0, 10, 512); g.fillRect(326, 0, 10, 512); }
     if (k.pat === 'pin') for (let x = 16; x < 512; x += 32) g.fillRect(x, 0, 4, 512);
     if (k.pat === 'chev') { g.lineWidth = 34; g.strokeStyle = k.b; for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(60, 120 + j * 62); g.lineTo(256, 210 + j * 62); g.lineTo(452, 120 + j * 62); g.stroke(); } }
     // side panels, tonal geometric print, shoulder trim

@@ -3,7 +3,7 @@ const src = (f) => import('file://' + path.join(__dirname, '../src', f));
 
 test('six seasons of career mode stay consistent', async () => {
 	const { TEAMS } = await src('teams.js'), K = await src('career.js');
-	const C = K.newCareer(TEAMS, 'CPU', { seed: 42 }); let bought = 0, sold = 0;
+	const C = K.newCareer(TEAMS, 'COV', { seed: 42 }); let bought = 0, sold = 0;
 	for (let s = 0; s < 6; s++) {
 		while (!C.done) {
 			for (const o of C.offers.slice()) { const d = C.clubs[C.me].players.find((p) => p.id === o.pid); if (d && K.sell(C, d, o.to, o.fee).ok) sold++; }

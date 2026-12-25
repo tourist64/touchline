@@ -14,6 +14,11 @@ site/engine.wasm and src/engine.glue.js are built from them. What was changed:
     players, ball and referee out
   - a person's pass looks for an open team-mate near the direction held, keeps to
     him when the keys are let go, and is hit more firmly; through balls lead further
+    and forward passes come first when the way is open
+  - people always get the man nearest to the ball
+  - a person's side marks wide opponents more closely, and somebody always goes
+    to a man who stands still with the ball
+  - keepers' kicks are slower and higher
   - finesse and low shots
   - people take their own goal kicks, and turn before a throw-in
   - restarts can be ordered from outside, and there is time to celebrate a goal

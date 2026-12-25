@@ -1075,7 +1075,7 @@ static bool IsThrowIn(Match *match) {
 // better.
 static float AI_RatePersonsPass(Player *player, e_FunctionType passType,
                                 const Vector3 &from, const Vector3 &to,
-                                float inputPower) {
+                                float inputPower, const Vector3 &pointing) {
   const float distance = (to - from).GetLength();
   const bool high = passType == e_FunctionType_HighPass;
   float wish = (high ? 30.0f : passType == e_FunctionType_LongPass ? 20.0f : 15.0f) + inputPower * 22.0f;
@@ -1102,6 +1102,23 @@ static float AI_RatePersonsPass(Player *player, e_FunctionType passType,
     const float off = (rel - line * along).GetLength();
     const float reach = 0.7f + along * 0.09f;  // the later the ball comes past, the further they get
     blocked = std::max(blocked, clamp(1.0f - (off - reach * 0.5f) / reach, 0.0f, 1.0f));
+  }
+  if (!thrown) {
+    // Forward first, but only where the way is open and the man is free. Who
+    // points at their own goal wants the ball to go back, and gets that.
+    const float gain = (to.coords[0] - from.coords[0]) * side;
+    const float wanted = clamp(1.0f + pointing.GetNormalized(0).coords[0] * side * 1.6f, 0.0f, 1.0f);
+    float nearest = 100.0f, last = -pitchHalfW, secondLast = -pitchHalfW;
+    for (Player *opponent : opponents) {
+      nearest = std::min(nearest, (opponent->GetPosition() + opponent->GetMovement() * 0.25f - to).GetLength());
+      const float x = opponent->GetPosition().coords[0] * side;
+      if (x > last) { secondLast = last; last = x; } else if (x > secondLast) secondLast = x;
+    }
+    const float open = clamp(1.0f - blocked * 2.0f, 0.0f, 1.0f) * NormalizedClamp(nearest, 1.5f, 4.5f);
+    if (gain > 0.0f) rating -= 0.45f * wanted * open * clamp(gain / 14.0f, 0.0f, 1.0f);
+    else rating += 0.45f * wanted * clamp(-gain / 10.0f, 0.0f, 1.0f);
+    const float line = std::max(std::max(secondLast, from.coords[0] * side), 0.0f);
+    if (gain > 0.0f && to.coords[0] * side > line + 0.4f) rating += 0.5f;  // offside
   }
   return rating + blocked * (high ? 0.4f : 1.25f);
 }
@@ -1197,7 +1214,7 @@ void AI_GetPass(Player *player, e_FunctionType passType,
           // Touchline: a person only points. The best team-mate is near that
           // line, at a sensible range for the kind of ball (a longer press
           // reaches further), and has no opponent in the way.
-          distanceRating = AI_RatePersonsPass(player, passType, playerPos, targetPos, inputPower);
+          distanceRating = AI_RatePersonsPass(player, passType, playerPos, targetPos, inputPower, inputDirection);
           angleRating *= passType == e_FunctionType_HighPass ? 2.0f : 1.6f;
         }
         if (distanceRating + angleRating < bestRating) {
@@ -1275,7 +1292,8 @@ void AI_GetPass(Player *player, e_FunctionType passType,
   AI_GetAutoPass(passType, resultingTargetRel, resultingDirection, resultingPower);
   // Touchline: firmer balls along the ground for people
   if (fullAutoPower && !forcedTargetPlayer && passType != e_FunctionType_HighPass)
-    resultingPower *= IsThrowIn(player->GetTeam()->GetMatch()) ? 0.4f : 1.25f;
+    resultingPower *= IsThrowIn(player->GetTeam()->GetMatch()) ? 0.4f
+                      : player->GetFormationEntry().role == e_PlayerRole_GK ? 0.95f : 1.25f;
 }
 
 Vector3 AI_GetShotDirection(Player *player, const Vector3 &inputDirection,

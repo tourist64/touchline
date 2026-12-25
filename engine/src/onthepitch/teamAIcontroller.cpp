@@ -210,6 +210,14 @@ void TeamAIController::Process() {
     }
   */
 
+  // Touchline: somebody always goes to a man who stands still with the ball
+  Player *holder = match->GetTeam(1 - team->GetID())->GetDesignatedTeamPossessionPlayer();
+  const bool still = match->GetTeam(1 - team->GetID())->HasUniquePossession() &&
+                     match->GetBallRetainer() == 0 &&
+                     holder->GetMovement().GetLength() < 1.5f;
+  heldStill = still ? heldStill + 1 : 0;
+  if (heldStill > 200 && heldStill % 40 == 1) ApplyTeamPressure();
+
   // trigger attacking runs
 
   if (match->GetActualTime_ms() % 500 == 0 &&
@@ -650,7 +658,8 @@ void TeamAIController::CalculateManMarking() {
 
   // new method
 
-  int numMarkedOpponents = 3;//std::min(match->GetTeam(0)->GetActivePlayerCount(), match->GetTeam(1)->GetActivePlayerCount());
+  int numMarkedOpponents = team->HasPeople() ? 5 : 3;  // Touchline: was 3
+  //std::min(match->GetTeam(0)->GetActivePlayerCount(), match->GetTeam(1)->GetActivePlayerCount());
 
   const std::vector<TacticalOpponentInfo> &oppInfo = GetTacticalOpponentInfo();
 
@@ -1354,6 +1363,7 @@ void TeamAIController::ProcessState(EnvState *state) {
   state->process(attackingRunPlayer);
   state->process(endApplyTeamPressure_ms);
   state->process(teamPressurePlayer);
+  state->process(heldStill);
   state->process(endApplyKeeperRush_ms);
   state->process(forwardSupportPlayer);
   int size = tacticalOpponentInfo.size();
