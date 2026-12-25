@@ -1,25 +1,23 @@
-Parts of this game are adapted from Google Research Football
+This game is played by Google Research Football
 (https://github.com/google-research/football), which is built on GameplayFootball
 by Bastiaan Konings Schuiling.
 
 Copyright 2019 Google LLC & Bastiaan Konings
-Licensed under the Apache License, Version 2.0. See licenses/Apache-2.0.txt.
+Licensed under the Apache License, Version 2.0. See licenses/Apache-2.0.txt and
+engine/LICENSE. GameplayFootball itself is in the public domain, see
+engine/LICENSE-gameplayfootball.
 
-Translated from C++ to JavaScript and changed:
-  src/ball.js     flight, bounce, rolling, spin and the woodwork
-  src/body.js     choosing and following steps, time to reach the ball
-  src/touch.js    dribbling touches and what makes a first touch hard
-  src/contact.js  players meeting, and the ball coming off a body
-  src/strike.js   how the body, pace and balance of a man change a shot or a pass
-  src/brain.js    team shape, swapping places, holding the line, marking, hunting,
-                  support positions, runs, and what to do with the ball
-Each file says at the top what was changed.
+engine/src and engine/data are copies of that engine and its animations.
+site/engine.wasm and src/engine.glue.js are built from them. What was changed:
+  - it is compiled for the browser, without its renderer, window and Python layer
+  - engine/bridge.cpp is new: it starts matches, passes keys in and reads the
+    players, ball and referee out
+  - a person's pass looks for an open team-mate near the direction held, keeps to
+    him when the keys are let go, and is hit more firmly; through balls lead further
+  - finesse and low shots
+  - people take their own goal kicks, and turn before a throw-in
+  - restarts can be ordered from outside, and there is time to celebrate a goal
+Changed places in Google's files are marked "Touchline".
 
-src/steps.js holds movement data read from the engine's animation clips, taken
-from the copy in League-Soccer (https://github.com/awest813/League-Soccer,
-Apache License 2.0).
-
-src/strike.js, the worn pitch in src/ball.js and the keeper who keeps reading the
-ball in src/sim.js also follow changes made to the engine by zocram4cc's fork,
-GameplayFootball (https://github.com/zocram4cc/GameplayFootball, Apache License
-2.0). Translated to JavaScript and retuned.
+engine/data/font.ttf is Alegreya Sans SC, SIL Open Font License 1.1, see
+licenses/Alegreya-OFL.txt.
