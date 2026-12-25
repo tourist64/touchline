@@ -32,7 +32,7 @@ Controls, on the main menu, has the full list of keys. Every menu works with the
 ## Where things are
 
 - `src/sim.js`: the match itself, no graphics, 60 steps a second. `src/ball.js`: the ball as a rigid body (grass, air, wind, spin, skid, bounce, net). `src/body.js`: how a man runs, turns, tires and barges, the two feels and PlayStyles. `src/touch.js`: dribbling and first touch; the ball is free between touches. `src/options.js`: match options and accessibility. `src/contact.js`: bodies and the ball meeting. `src/setpieces.js`: every restart. `src/tactics.js`: styles of play. `src/brain.js`: team AI (shape, marking, support, runs, decisions). `src/command.js`: what the buttons mean (pass target, where a shot is aimed) and tackles. `src/stride.js`: plays the engine's running and dribbling clips for the steps being taken.
-- `src/scene.js`, `src/human.js`, `src/anim.js`, `src/moves.js`, `src/view.js`, `src/guides.js`: stadium, players, movement, cameras and replays.
+- `src/pitchside.js`: stewards, photographers, benches and cameras round the pitch. `src/scene.js`, `src/human.js`, `src/anim.js`, `src/moves.js`, `src/view.js`, `src/guides.js`: stadium, players, movement, cameras and replays.
 - `src/teams.js`, `src/squads.js`, `src/db.js`, `src/store.js`: clubs and formations, the squad importer, and saving in the browser.
 - `src/career.js`: career mode, no graphics. `src/screens.js`: every menu outside a match. `src/style.js`: how the menus and the match overlay look.
 - `src/ui.js`, `src/input.js`, `src/audio.js`, `src/commentary.js`, `src/main.js`: menu parts, controls, sound, what the commentators say, game flow.

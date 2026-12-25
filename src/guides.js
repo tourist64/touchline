@@ -29,7 +29,7 @@ export class Guides {
   }
   person(V, m, h, i, level, dt) {
     const p = h.ctrl; if (!p || p.off) return; const s = V.s[p.vi], k = TINT[i], l = p.dirx !== undefined ? Math.hypot(p.dirx, p.dirz) : 0, tired = .55 + .45 * p.stam;
-    this.ring(s.x, s.z, .46, .085, k, .92 * tired); this.ring(s.x, s.z, .56, .16, k, .16);
+    this.ring(s.x, s.z, .46, .06, k, .85 * tired); this.ring(s.x, s.z, .54, .12, k, .12);
     if (l > .1) { const ux = p.dirx / l, uz = p.dirz / l; this.head(s.x + ux * .78, s.z + uz * .78, ux, uz, .3, k, .95); }
     if (h.second && m.owner && m.owner.team !== h.team) { const q = m.sides[h.team].pl.filter(q => q !== p && !q.off && !q.gk).sort((a, c) => Math.hypot(a.x - m.b.x, a.z - m.b.z) - Math.hypot(c.x - m.b.x, c.z - m.b.z))[0]; if (q) { const u = V.s[q.vi]; this.ring(u.x, u.z, .46, .07, k, .7, 32, 4, this.t * 2); } }
     // Who gets it if you pass now: looked up a few times a second so it does not flicker between two men.
@@ -58,4 +58,4 @@ export class Guides {
     const k = F?.shot ? HOT : WHITE; for (let i = 1; i < S.length; i++) if (S[i][2] + S[i - 1][2] > .02) this.quad(S[i - 1][0], S[i - 1][1], S[i][0], S[i][1], k, S[i - 1][2], S[i][2]);
   }
 }
-const WHITE = [1, 1, 1], HOT = [1.6, .75, .25], FOE = [1.3, .35, .3], TINT = [[1.5, .33, .1], [.12, .85, 1.6]];
+const WHITE = [1, 1, 1], HOT = [1.6, .75, .25], FOE = [1.3, .35, .3], TINT = [[1.25, 1.25, 1.25], [.12, .85, 1.6]];
