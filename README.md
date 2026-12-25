@@ -14,21 +14,24 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 ## What you can do
 
 - **Kick Off**: any two clubs, five difficulty levels, a draw or extra time and penalties.
+- **Two ways to play** (match setup, or Settings: Gameplay): Authentic has real weight, tired legs and bounces that fall where they fall; Competitive has quicker touches and turns, less luck, and the player you control never tires. Sliders cover header, interception and deflection error and tackle assistance.
+- **Weather**: wind bends a high ball, rain and snow make the grass quicker or slicker underfoot.
+- **Accessibility**: high contrast colours, pitch colour, shadows, commentary subtitles and one-button skill moves.
 - **Career**: two divisions of 16 with promotion and relegation, a cup, transfers, offers, injuries, fitness, ageing, board targets and new jobs. It saves in the browser.
 - **Cup**, **Training** (finishing, one on one, four against three, free kicks, penalties, corners), **Two players** (against each other or on the same side) and computer against computer.
 - **Clubs and squads**: change any line-up, formation, player or kit, or create a club with any players.
 - **Import squads** (under More): load a CSV or JSON player list from your own computer. One row per player with at least `name`, `club`, `position` and `rating`; detailed attributes are used when present. The file is read in the browser and never uploaded. No real clubs or players ship with the game.
-- **Set pieces**: corner and free-kick routines (far post, near post, penalty spot, crowd the keeper, edge of the box, short), an aiming marker, curled, dipping and knuckling free kicks over a wall that jumps, run-ups, markers and quick throw-ins. The controls for each one show on screen.
+- **Set pieces**: corner and free-kick routines (far post, near post, penalty spot, crowd the keeper, edge of the box, short), an aiming marker, curled, dipping and knuckling free kicks over a wall that jumps, run-ups, markers and quick throw-ins. H changes the taker. The controls for each one show on screen.
 - **Style of play** (pause menu): balanced, possession, direct, wings or counter. Computer sides pick one that suits their squad and change their approach with the score and the clock.
 - **Commentary and crowd**: a commentator and an analyst who follow the match and name the players, and a home crowd that sings, groans, whistles and roars. Each has its own volume in Settings.
 - **On-pitch guides** (Settings: Off, Simple, Full): who you control and where the stick points, who a pass would reach, where a high ball lands, runs you call, and a ball trail.
-- **Seven cameras** (Settings, or T during a match): TV, Wide, Close, High, Tactical, End to end and Player, with height and zoom. Grounds come in three sizes, by how strong the home club is.
+- **Eight cameras** (Settings, or T during a match): TV, Wide, Close, High, Tactical, Rail, End to end and Player, with height and zoom. Grounds come in three sizes, by how strong the home club is.
 
 The full list of controls is under More, then Controls. Keyboard, gamepad and touch all work in every menu.
 
 ## Where things are
 
-- `src/sim.js`: the match itself, no graphics, 60 steps a second. `src/ball.js`: flight, spin and bounce. `src/contact.js`: bodies and the ball meeting. `src/setpieces.js`: every restart. `src/tactics.js`: styles of play and runs.
+- `src/sim.js`: the match itself, no graphics, 60 steps a second. `src/ball.js`: the ball as a rigid body (grass, air, wind, spin, skid, bounce, net). `src/body.js`: how a man runs, turns, tires and barges, the two feels and PlayStyles. `src/touch.js`: dribbling and first touch; the ball is free between touches. `src/options.js`: match options and accessibility. `src/contact.js`: bodies and the ball meeting. `src/setpieces.js`: every restart. `src/tactics.js`: styles of play and runs.
 - `src/scene.js`, `src/human.js`, `src/anim.js`, `src/moves.js`, `src/view.js`, `src/guides.js`: stadium, players, movement, cameras and replays.
 - `src/teams.js`, `src/squads.js`, `src/db.js`, `src/store.js`: clubs and formations, the squad importer, and saving in the browser.
 - `src/career.js`: career mode, no graphics. `src/screens.js`: every menu outside a match.
@@ -42,4 +45,4 @@ The full list of controls is under More, then Controls. Keyboard, gamepad and to
 
 ## Credits
 
-three.js (MIT). Barlow Condensed (SIL Open Font License). Body shapes from MakeHuman (CC0). Movement from the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Football movements (kicks, tackles, saves, falls) adapted from GameplayFootball by Bastiaan Konings Schuiling (public domain), the engine behind Google Research Football. Commentary spoken by the Kokoro voice model (Apache 2.0) through sherpa-onnx (Apache 2.0). The crowd is synthesised.
+three.js (MIT). Barlow Condensed (SIL Open Font License). Body shapes from MakeHuman (CC0). Movement from the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. The ball and touch model was written for this game after studying Google Research Football and League-Soccer (Apache 2.0); no code was copied from them. The feature list was guided by the public FC 26 gameplay notes; the game is not connected with EA. Football movements (kicks, tackles, saves, falls) adapted from GameplayFootball by Bastiaan Konings Schuiling (public domain), the engine behind Google Research Football. Commentary spoken by the Kokoro voice model (Apache 2.0) through sherpa-onnx (Apache 2.0). The crowd is synthesised.
