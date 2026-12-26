@@ -2310,8 +2310,9 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
         }  // prefer sliding without ball touch
         if (functionType == e_FunctionType_Interfere) {
           DO_VALIDATION;
-          radiusFactor *= 1.4f;
-          radiusCheatOffset += 0.2f;
+          // Touchline: was 1.4 and 0.2. The ball is passed on sooner now, so a foot gets in sooner too
+          radiusFactor *= 1.6f;
+          radiusCheatOffset += 0.32f;
         }
 
         if (functionType == e_FunctionType_ShortPass) {

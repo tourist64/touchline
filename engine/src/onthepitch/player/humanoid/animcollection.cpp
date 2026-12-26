@@ -367,6 +367,21 @@ void GenerateAutoAnims(const std::vector<Animation *> &templates,
   }
 }
 
+// Touchline: a third of a second and more from the key to the ball feels slow. The long swings get to the ball sooner
+void QuickenKick(Animation *animation, FootballAnimationExtension &football) {
+  DO_VALIDATION;
+  const std::string type = animation->GetVariable("type");
+  if (type != "shortpass" && type != "highpass" && type != "shot") return;
+  const int shortest = type == "shortpass" ? 14 : 17;
+  Vector3 ball;
+  int touch = 0;
+  if (!football.GetFirstTouch(ball, touch) || touch <= shortest || ball.coords[2] > 0.4f) return;  // headers and volleys wait for the ball
+  const int sooner = shortest + int((touch - shortest) * 0.35f);
+  const Vector3 shift = animation->Quicken(touch, sooner);
+  football.DeleteKeyFrame(touch);
+  football.SetKeyFrame(sooner, Quaternion(QUATERNION_IDENTITY), ball + shift, 0);
+}
+
 void AnimCollection::Load() {
   DO_VALIDATION;
   // load utility player to get things like foot position in the frames around the balltouch etc.
@@ -456,6 +471,7 @@ void AnimCollection::Load() {
         animation->AddExtension("football", extension);
         animation->Load(files[i]);
         if (mirror == 1) animation->Mirror();
+        QuickenKick(animation, *extension);
 
         _PrepareAnim(animation, playerNode, bodyParts, nodeMap, false);
 

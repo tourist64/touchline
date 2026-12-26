@@ -177,7 +177,6 @@ struct AnimApplyBuffer {
   Vector3 position;
   radian orientation;
   BiasedOffsets offsets;
-  BiasedOffsets easedOffsets;  // Touchline
 };
 
 struct SpatialState {
@@ -388,7 +387,7 @@ class HumanoidBase {
     AnimApplyBuffer animApplyBuffer;
 
     BiasedOffsets offsets;
-    BiasedOffsets easedOffsets;  // Touchline
+    BiasedOffsets easedOffsets;  // Touchline: the offsets as they come and go, see FetchPutBuffers
 
     Anim currentAnim;
     int previousAnim_frameNum;

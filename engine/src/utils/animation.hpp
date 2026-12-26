@@ -419,6 +419,8 @@ e_FunctionType StringToFunctionType(e_DefString fun);
       void LoadData(std::vector < std::vector<std::string> > &file);
       void Load(const std::string &filename);
       void Mirror();
+      // Touchline: reaches frame `from` at frame `to` instead, at the same running speed. Returns how far the body is moved then
+      Vector3 Quicken(int from, int to);
       std::string GetName() const;
       void SetName(const std::string &name) { DO_VALIDATION; this->name = name; }
 

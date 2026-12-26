@@ -1132,6 +1132,46 @@ void Animation::DirtyCache() {
     ConvertToStartFacingForwardIfIdle();
   }
 
+  Vector3 Animation::Quicken(int from, int to) {
+    DO_VALIDATION;
+    const float ratio = float(to) / float(from);
+    const int oldCount = frameCount;
+    Vector3 shift;
+    std::vector<KeyFrames> quick(nodeAnimations.size());
+    for (unsigned int n = 0; n < nodeAnimations.size(); n++) {
+      const KeyFrames &keys = nodeAnimations[n]->animation;
+      Quaternion orientation;
+      Vector3 position;
+      GetInterpolatedValues(keys, from, orientation, position);
+      const Vector3 atTouch = position.Get2D() * (ratio - 1.0f);
+      if (n == 0) shift = atTouch;
+      for (int frame = 0; frame < oldCount - from + to; frame++) {
+        KeyFrame key;
+        if (frame < to) {
+          const float source = frame / ratio;
+          const int before = int(source);
+          Quaternion next;
+          Vector3 nextPosition;
+          GetInterpolatedValues(keys, before, key.orientation, key.position);
+          GetInterpolatedValues(keys, before + 1, next, nextPosition);
+          key.orientation.MakeSameNeighborhood(next);
+          key.orientation = key.orientation.GetLerped(source - before, next).GetNormalized();
+          key.position = key.position + (nextPosition - key.position) * (source - before);
+          key.position.coords[0] *= ratio;
+          key.position.coords[1] *= ratio;
+        } else {
+          GetInterpolatedValues(keys, frame - to + from, key.orientation, key.position);
+          key.position = key.position + atTouch;
+        }
+        quick[n].d.push_back(std::pair<int, KeyFrame>(frame, key));
+      }
+    }
+    for (unsigned int n = 0; n < nodeAnimations.size(); n++) nodeAnimations[n]->animation = quick[n];
+    frameCount = oldCount - from + to;
+    DirtyCache();
+    return shift;
+  }
+
   void Animation::Mirror() {
     DO_VALIDATION;
     name.append("_mirror");

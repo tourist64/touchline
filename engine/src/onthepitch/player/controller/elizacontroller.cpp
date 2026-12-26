@@ -584,6 +584,22 @@ float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
 
   // input is unclamped! use large values (less lazy, apparently we are more off-position)
   float adaptedDesiredVelocityFloat = desiredVelocityFloat;
+
+  // Touchline: three metres out of place was worth a sprint anywhere on the pitch, so everybody ran all the time.
+  // Away from the ball a man now strolls into place, runs only if he is far out of it, and stands once he is there
+  {
+    const Vector3 ball = match->GetBall()->Predict(250).Get2D();
+    const float outOfPlace = desiredVelocityFloat / distanceToVelocityMultiplier;
+    float calm = NormalizedClamp((player->GetPosition() - ball).GetLength(), 9.0f, 22.0f);
+    // the ball in front of our own goal is no time to stroll
+    const float danger = (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
+    if (GetFadingTeamPossessionAmount() < 1.0f) calm *= 0.35f + 0.65f * NormalizedClamp(danger, 20.0f, 45.0f);
+    const bool standing = CastPlayer()->GetFloatVelocity() < 1.0f;
+    if (outOfPlace < (standing ? 2.4f : 0.7f) * calm) return idleVelocity;
+    adaptedDesiredVelocityFloat = std::min(adaptedDesiredVelocityFloat,
+        adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 0.95f * calm);
+    desiredVelocityFloat = std::max(adaptedDesiredVelocityFloat, dribbleVelocity);
+  }
   // don't use full overflow though
   if (adaptedDesiredVelocityFloat > sprintVelocity) adaptedDesiredVelocityFloat = sprintVelocity + (adaptedDesiredVelocityFloat - sprintVelocity) * 0.1f;
 

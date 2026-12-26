@@ -21,8 +21,8 @@ export class View {
   // Between two steps of the engine (a), so motion is smooth on any screen.
   sync(a, dt) {
     const m = this.m, D = this.c.boneData, ps = m.state === 'pose', b = m.b, B = this.g.ball, ox = B.position.x, oz = B.position.z; let bx = b.x, by = b.y, bz = b.z, j = false;
-    m.all.forEach((p, i) => { const s = this.s[i]; this.list[i].hidden = p.off; if (p.off) return; s.vx = p.vx; s.vz = p.vz; s.face = p.face; s.scale = p.d.h / 1.8; s.girth = p.d.look.girth || 1; if (ps) { s.x = p.x; s.z = p.z; s.lookX = this.cam.position.x; s.lookZ = this.cam.position.z; this.an[i].update(s, dt); this.an[i].write(D, i, s); } else writeJoints(D, i, m.was, m.cur, p.e, a, m.f, s); this.c.info[i * 32 + 13] = Math.hypot(p.vx, p.vz); });
-    if (!ps) { for (let i = 22; i < 25; i++) writeJoints(D, i, m.was, m.cur, i, a, m.f, this.s[i]); const w = m.was, c = m.cur; j = Math.hypot(c[0] - w[0], c[1] - w[1]) > 1.5; if (!j) { bx = lerp(w[0], c[0], a) * m.f; bz = -lerp(w[1], c[1], a) * m.f; by = Math.max(BR, lerp(w[2], c[2], a)); } }
+    m.all.forEach((p, i) => { const s = this.s[i]; this.list[i].hidden = p.off; if (p.off) return; s.vx = p.vx; s.vz = p.vz; s.face = p.face; s.scale = p.d.h / 1.8; s.girth = p.d.look.girth || 1; if (ps) { s.x = p.x; s.z = p.z; s.lookX = this.cam.position.x; s.lookZ = this.cam.position.z; this.an[i].update(s, dt); this.an[i].write(D, i, s); } else writeJoints(D, i, m.was, m.cur, p.e, a, m.f, s, dt); this.c.info[i * 32 + 13] = Math.hypot(p.vx, p.vz); });
+    if (!ps) { for (let i = 22; i < 25; i++) writeJoints(D, i, m.was, m.cur, i, a, m.f, this.s[i], dt); const w = m.was, c = m.cur; j = Math.hypot(c[0] - w[0], c[1] - w[1]) > 1.5; if (!j) { bx = lerp(w[0], c[0], a) * m.f; bz = -lerp(w[1], c[1], a) * m.f; by = Math.max(BR, lerp(w[2], c[2], a)); } }
     if (!ps && !j) { const k = this.stride(bx, bz, dt); bx += this.kx * k; bz += this.kz * k; }
     B.position.set(bx, by, bz); if (!j && !ps) this.g.spinBall(b, dt, bx - ox, bz - oz, !!m.holder); this.bp.copy(B.position); this.blobs(); this.c.u.uTime.value = (this.c.u.uTime.value + dt) % 600; if (dt > 0) this.record(dt);
   }
