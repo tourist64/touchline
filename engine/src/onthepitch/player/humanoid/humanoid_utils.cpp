@@ -523,6 +523,10 @@ Vector3 GetShotVector(Match *match, Player *player, const Vector3 &nextStartPos,
   Vector3 shot = desiredShot * (1.0f - worstCaseFactor) +
                  worstCaseShot * worstCaseFactor;
 
+  // Touchline: nobody hits it at 40 m/s
+  const float hit = shot.GetLength();
+  if (hit > 30.0f) shot = shot * ((30.0f + (hit - 30.0f) * 0.3f) / hit);
+
 
   // add a little curve
 

@@ -36,7 +36,7 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 | Space | sprint | sprint |
 | J | pass | standing tackle |
 | L | lob or cross | sliding tackle |
-| K | shoot (hold for power) | |
+| K | shoot: hold for pace and height, arrows pick the side | |
 | F | finesse shot | |
 | O | low shot | |
 | ; | through ball | |

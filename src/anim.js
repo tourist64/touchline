@@ -71,5 +71,5 @@ export function writeJoints(out, row, was, cur, e, a, f, s) {
     const p = PAR[i], t = i * 3, r = REST[i], M = (row * NB + i) * 12; if (p >= 0) { const O = OFF[i], v = p * 3, u = p * 9; for (let l = 0; l < 3; l++) T[t + l] = T[v + l] + (R[u + l * 3] * O[0] + R[u + l * 3 + 1] * O[1] + R[u + l * 3 + 2] * O[2]) * sc; }
     for (let l = 0; l < 3; l++) { const A = R[k + l * 3] * gx, B = R[k + l * 3 + 1] * sc, C = R[k + l * 3 + 2] * gx; out[M + l * 4] = A; out[M + l * 4 + 1] = B; out[M + l * 4 + 2] = C; out[M + l * 4 + 3] = T[t + l] - (A * r[0] + B * r[1] + C * r[2]); }
   }
-  s.x = T[0]; s.z = T[2]; s.y = 0; return Math.min(T[IX.toeL * 3 + 1], T[IX.toeR * 3 + 1]);
+  s.x = T[0]; s.z = T[2]; s.y = 0; const l = IX.toeL * 3, r = IX.toeR * 3; s.lx = T[l]; s.lz = T[l + 2]; s.rx = T[r]; s.rz = T[r + 2]; return Math.min(T[IX.toeL * 3 + 1], T[IX.toeR * 3 + 1]);
 }
