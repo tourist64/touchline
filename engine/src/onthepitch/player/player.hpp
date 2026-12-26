@@ -46,6 +46,7 @@ class Player : public PlayerBase {
 
   public:
     Player(Team *team, PlayerData *playerData);
+    unsigned long goUntil_ms = 0;  // Touchline: passed and runs on for the return
     unsigned long staggerUntil_ms = 0;  // Touchline: knocked off balance, still on the ball
     float staggerSide = 0.0f;
     unsigned long beatenUntil_ms = 0;  // Touchline: he went for the ball and missed

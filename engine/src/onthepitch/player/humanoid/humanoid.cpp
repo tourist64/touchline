@@ -66,6 +66,103 @@ static Vector3 PersonsDirection(Player *player, const Vector3 &asked) {
   return now.GetLength() > 0.2f ? now : asked;
 }
 
+// Touchline: a person's shot. How long the key was held sets the pace and the
+// height, the arrows choose the part of the goal, and the player's shooting,
+// his balance and whoever is on top of him decide how far off it lands. The
+// kick itself comes from the ball's own flight, so it goes where it was meant to.
+static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing, float asked, int style, bool head,
+                           const Vector3 &running, float stretch, float spin[3]) {
+  Ball *ball = match->GetBall();
+  const Vector3 from = ball->Predict(0);
+  const float side = -player->GetTeam()->GetDynamicSide();
+  const float power = clamp((std::pow(asked, 1.0f / 0.6f) * 940.0f) / 420.0f, 0.0f, 1.0f);
+  const float deep = std::max(1.0f, pitchHalfW - from.coords[0] * side);
+  const float skill = player->GetStat(technical_shot);
+
+  // where the arrows point on the goal line, held inside the posts
+  const float inside = goalHalfWidth - (style == 1 ? 0.38f : 0.5f);
+  const float ahead = pointing.coords[0] * side;
+  float y;
+  if (ahead > 0.15f) y = from.coords[1] + pointing.coords[1] / ahead * deep;
+  else if (fabs(pointing.coords[1]) > 0.5f) y = signSide(pointing.coords[1]) * inside;
+  else y = 0.0f;
+  y = clamp(y, -inside, inside);
+  // straight at the keeper is what nobody means: past him, on the side with more goal
+  if (Player *keeper = match->GetTeam(1 - player->GetTeamID())->GetGoalie()) {
+    const Vector3 k = keeper->GetPosition();
+    const float kd = pitchHalfW - k.coords[0] * side;
+    if (kd < deep - 1.0f) {
+      const float shade = from.coords[1] + (k.coords[1] - from.coords[1]) * deep / (deep - kd);  // his shadow on the line
+      if (fabs(y - shade) < 1.5f) {
+        const float way = fabs(y - shade) > 0.4f ? signSide(y - shade) : -signSide(shade);
+        y = clamp(shade + way * 1.9f, -inside, inside);
+      }
+    }
+  }
+
+  float speed, z;
+  if (head) {
+    speed = 13.0f + 6.0f * power;
+    z = 0.4f + 1.3f * power;
+  } else {
+    speed = (21.5f + 11.0f * std::pow(power, 0.75f)) * (0.88f + 0.2f * player->GetStat(physical_shotpower));
+    z = 0.25f + 1.95f * std::pow(power, 1.5f) + 0.6f * std::pow(power, 4.0f) * NormalizedClamp(deep, 9.0f, 28.0f);
+    if (style == 1) { speed *= 0.82f; z = 0.7f + 1.6f * power; }
+    if (style == 2) { speed *= 0.97f; z = 0.18f; }
+  }
+
+  // how hard it is
+  const Vector3 way = (Vector3(pitchHalfW * side, y, 0) - from.Get2D()).GetNormalized(Vector3(side, 0, 0));
+  const float pace = running.GetLength();
+  const float turn = pace > 1.0f ? fabs(running.GetAngle2D(way)) / pi : 0.1f;
+  float pressed = 0.0f;
+  std::vector<Player *> foes;
+  match->GetTeam(1 - player->GetTeamID())->GetActivePlayers(foes);
+  for (Player *foe : foes)
+    pressed = std::max(pressed, 1.0f - NormalizedClamp((foe->GetPosition() - player->GetPosition()).GetLength(), 0.6f, 2.0f));
+  const float volley = head ? 0.8f : NormalizedClamp(from.coords[2], 0.35f, 1.2f);
+  float off = (0.012f + 0.034f * (1.0f - skill)) *
+              (1.0f + 1.6f * turn + 0.5f * NormalizedClamp(pace, 5.0f, 8.0f) + 0.8f * pressed + 0.9f * volley +
+               1.2f * stretch + 0.6f * NormalizedClamp(power, 0.8f, 1.0f));
+  if (style == 1) off *= 0.8f;
+  speed *= (1.0f - 0.22f * stretch) * (1.0f - 0.25f * NormalizedClamp(turn, 0.45f, 1.0f));
+  auto chance = []() { return boostrandom(-1, 1) + boostrandom(-1, 1); };  // most of the time close to 0
+  const float reach = sqrt(deep * deep + (y - from.coords[1]) * (y - from.coords[1]));
+  y += chance() * 1.2f * off * reach;
+  z = std::max(0.12f, z + chance() * 0.8f * off * reach);
+
+  // the kick that goes there, whatever the spin
+  const Vector3 to = Vector3(pitchHalfW * side, y, 0) - from.Get2D();
+  const float far = std::max(0.5f, to.GetLength());
+  const Vector3 along = to.GetNormalized(Vector3(side, 0, 0));
+  static Vector3 path[300];
+  Vector3 best;
+  float widest = -1.0f;
+  for (int bend = style == 1 ? -1 : 0; bend <= 1; bend += 2) {
+    const float curl = style == 1 ? bend * 34.0f : boostrandom(-5, 5), dip = head ? 0.0f : style == 1 ? 6.0f : 14.0f * power;
+    float turned = 0.0f, up = clamp((z - from.coords[2]) / far + 4.9f * far / (speed * speed), -0.5f, 0.7f);
+    Vector3 kick;
+    float s[3];
+    for (int i = 0; i < 7; i++) {
+      const Vector3 aim = along.GetRotated2D(turned);
+      kick = aim * std::cos(up) * speed + Vector3(0, 0, std::sin(up) * speed);
+      s[0] = aim.coords[1] * dip; s[1] = aim.coords[0] * dip; s[2] = curl;
+      ball->Foresee(kick, s[0], s[1], s[2], path, 300);
+      int k = 1;
+      while (k < 299 && (path[k].Get2D() - from.Get2D()).GetDotProduct(along) < far) k++;
+      const Vector3 miss = path[k] - from;
+      const float aside = along.coords[0] * miss.coords[1] - along.coords[1] * miss.coords[0], high = path[k].coords[2] - z;
+      if (fabs(aside) < 0.04f && fabs(high) < 0.05f) break;
+      turned -= aside / far * 0.95f;
+      up = clamp(up - high / far * 0.9f, -0.6f, 0.8f);
+    }
+    // a curled one starts outside the post and comes back in
+    const float outside = (from.coords[1] + kick.coords[1] / std::max(1.0f, kick.coords[0] * side) * deep - y) * signSide(y);
+    if (style != 1 || widest == -1.0f || outside > widest) { best = kick; widest = outside; for (int j = 0; j < 3; j++) spin[j] = s[j]; }
+  }
+  return best;
+}
+
 // Touchline: where a ball that is won or parried should go: near the wanted
 // direction, to a team-mate or into space, not back to an opponent
 static Vector3 SafeDirection(Match *match, Player *player, const Vector3 &wanted, float reach) {
@@ -261,6 +358,7 @@ void Humanoid::Process() {
   }
 
   bool mayReQueue = allowReQueue;
+  bool kickOnly = false;  // Touchline
 
 
   // already some anim interrupt waiting?
@@ -323,6 +421,11 @@ void Humanoid::Process() {
   if (mayReQueue) {
     DO_VALIDATION;
 
+    // Touchline: a pass or shot that is asked for breaks into the rest of a touch
+    kickOnly = (currentAnim.functionType == e_FunctionType_BallControl || currentAnim.functionType == e_FunctionType_Trap) &&
+               !TouchPending() && !CutsShort() && CastPlayer()->ExternalControllerActive() && CastPlayer()->HasPossession() &&
+               currentAnim.frameNum > currentAnim.touchFrame + 3 && match->IsInPlay() && !match->IsInSetPiece() &&
+               CastPlayer()->ExternalController()->Aiming();
     float ballDistance = (currentMentalImage->GetBallPrediction(500).Get2D() - spatialState.position).GetLength();
     if (((currentAnim.functionType == e_FunctionType_Movement &&
           !CastPlayer()->HasPossession() && ballDistance < 16.0f) ||
@@ -330,7 +433,8 @@ void Humanoid::Process() {
           CastPlayer()->HasPossession()) ||  // passes / shot
          (currentAnim.functionType == e_FunctionType_Trap && TouchPending()) ||
          (currentAnim.functionType == e_FunctionType_BallControl &&
-          (TouchPending() || CutsShort()))) &&
+          (TouchPending() || CutsShort())) ||
+         kickOnly) &&
         /* now done later on, else we can't requeue to pass/shot during
         trap/ballcontrol (currentAnim.functionType == e_FunctionType_Trap &&
         TouchPending() && allowTrapReQueue && currentAnim.frameNum <=
@@ -382,8 +486,19 @@ void Humanoid::Process() {
           command.desiredFunctionType == e_FunctionType_Shot) {
         DO_VALIDATION;
         preferPassAndShot = true;
+      } else if (kickOnly) {
+        continue;
       }
       found = SelectAnim(command, interruptAnim, preferPassAndShot);
+      // Touchline: there are few ways to pass or shoot at a run. A person's man then swings his leg as for a longer ball
+      if (!found && CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece() &&
+          CastPlayer()->HasPossession() && spatialState.floatVelocity > 4.0f &&
+          (command.desiredFunctionType == e_FunctionType_ShortPass || command.desiredFunctionType == e_FunctionType_LongPass ||
+           command.desiredFunctionType == e_FunctionType_Shot)) {
+        borrowKick = true;
+        found = SelectAnim(command, interruptAnim, preferPassAndShot);
+        borrowKick = false;
+      }
       if (found) break;
     }
 
@@ -626,9 +741,17 @@ void Humanoid::Process() {
           crossed = match->Cross(CastPlayer(), inputDirection, crossVec);
         if (crossed) targetPlayer = crossed;
 
+        const bool persons = CastPlayer()->ExternalControllerActive();  // before the keys go to the next man
         if (targetPlayer) {
           team->SelectPlayer(targetPlayer);
           team->KeepSelected(2000);  // Touchline
+          // Touchline: a person's man who passes on the move keeps going for the return
+          const e_PlayerRole role = CastPlayer()->GetFormationEntry().role;
+          if (persons && match->IsInPlay() && !match->IsInSetPiece() && targetPlayer != CastPlayer() &&
+              role != e_PlayerRole_GK && role != e_PlayerRole_CB && currentAnim.functionType != e_FunctionType_HighPass &&
+              CastPlayer()->GetMovement().GetLength() > 2.0f &&
+              CastPlayer()->GetPosition().coords[0] * -team->GetDynamicSide() > ((role == e_PlayerRole_LB || role == e_PlayerRole_RB) ? 5.0f : -20.0f))
+            CastPlayer()->goUntil_ms = match->GetActualTime_ms() + 2400;
 
         }
         float zcurve = 0.0f;
@@ -714,8 +837,19 @@ void Humanoid::Process() {
 
         touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
 
+        if (CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece()) {  // Touchline
+          float spin[3] = {0, 0, 0};
+          touchVec = PersonsShot(match, CastPlayer(), inputDirection.GetNormalized(Vector3(-team->GetDynamicSide(), 0, 0)),
+                                 currentAnim.originatingCommand.touchInfo.desiredPower,
+                                 CastPlayer()->ExternalController()->GetHIDevice()->shotStyle,
+                                 currentAnim.anim->GetVariable("touch_bodypart").compare("head") == 0,
+                                 spatialState.movement, bumpyRideBias, spin);
+          match->GetBall()->Touch(touchVec);
+          match->GetBall()->SetRotation(spin[0], spin[1], spin[2], 1.0f);
+        } else {
         match->GetBall()->Touch(touchVec);
         match->GetBall()->SetRotation(xRot, yRot, zRot, 0.7f * (1.0f - bumpyRideBias));
+        }
         match->ApplyStrike(team->GetID());  // Touchline
         team->SetLastTouchPlayer(CastPlayer(), GetTouchTypeForBodyPart(currentAnim.anim->GetVariable("touch_bodypart")));
       }
@@ -1428,6 +1562,7 @@ bool Humanoid::SelectAnim(const PlayerCommand &command,
 
   // hax: long pass uses same anims as short pass
   if (query.functionType == e_FunctionType_LongPass) query.functionType = e_FunctionType_ShortPass;
+  if (borrowKick) query.functionType = e_FunctionType_HighPass;  // Touchline
 
   if (command.touchInfo.desiredPower != 0.0f) {
     DO_VALIDATION;
@@ -2219,7 +2354,11 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
           FFO.Rotate2D(FixAngle(touchMovement.GetNormalized(Vector3(0, -1, 0)).GetAngle2D()));
         }
         // just touched ball
-        float lastTouchBias = curve(player->GetLastTouchBias(600, match->GetActualTime_ms() + animTouchFrame * 10), 1.0f);
+        // Touchline: a person's pass or shot does not have to wait that long for the next touch
+        const bool personsKick = CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece() &&
+                                 (functionType == e_FunctionType_ShortPass || functionType == e_FunctionType_LongPass ||
+                                  functionType == e_FunctionType_HighPass || functionType == e_FunctionType_Shot);
+        float lastTouchBias = curve(player->GetLastTouchBias(personsKick ? 250 : 600, match->GetActualTime_ms() + animTouchFrame * 10), 1.0f);
         if (lastTouchBias > 0.0f) {
           DO_VALIDATION;
           float factor = 1.0f - lastTouchBias * 0.97f * (1.0f - player->GetStat(technical_ballcontrol) * 0.1f);

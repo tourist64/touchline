@@ -123,6 +123,17 @@ EMSCRIPTEN_KEEPALIVE void tl_strike(int on, int blind_ms, int team, float vx, fl
   s.on = on; s.blind_ms = blind_ms; s.team = team; s.v = Vector3(vx, vy, vz); s.spinX = sx; s.spinY = sy; s.spinZ = sz;
 }
 EMSCRIPTEN_KEEPALIVE void tl_taker(int team, int i) { SetGame(env); match()->setPieceTaker[team] = i; }
+// a man in the box at a corner: where he runs (pitch axes) and how fast
+EMSCRIPTEN_KEEPALIVE void tl_run(int on, int team, int i, float x, float y, float speed) {
+  SetGame(env);
+  Match::Runner &r = match()->runner;
+  if (!on) { r = Match::Runner(); return; }
+  std::vector<Player *> all;
+  match()->GetTeam(team)->GetAllPlayers(all);
+  if (i < 0 || i >= (int)all.size()) return;
+  r.on = true; r.team = team; r.man = all[i]; r.speed = speed;
+  r.way = (Vector3(x, y, 0) * (team == 1 ? -1.0f : 1.0f)).GetNormalized(Vector3(1, 0, 0));
+}
 EMSCRIPTEN_KEEPALIVE void tl_guess(int on, int team, float y) {
   SetGame(env);
   Match::Guess &g = match()->guess[team];

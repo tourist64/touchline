@@ -20,7 +20,7 @@ export const G = {
   spot: (t, i, v) => put(M._tl_spot(t, i), v), stats: (t, i, v, h) => { put(M._tl_stats(t, i), v); put(M._tl_height(t) + i * 4, [h]); },
   start: (o) => M._tl_start(o.people[0], o.people[1], o.men[0], o.men[1], o.level[0], o.level[1], o.minutes, o.seed, o.offsides ? 1 : 0, o.x || 0, o.y || 0),
   player: (t, i) => M._tl_player(t, i), keys: (...a) => M._tl_keys(...a), step: () => M._tl_step(1), order: (mode, team, x, y, wait) => M._tl_order(mode, team, x, y, wait), hurry: () => M._tl_hurry(),
-  flight: (...a) => { const at = M._tl_flight(...a) >> 2; return M.HEAPF32.subarray(at, at + 450); }, strike: (...a) => M._tl_strike(...a), taker: (t, i) => M._tl_taker(t, i), guess: (...a) => M._tl_guess(...a),
+  flight: (...a) => { const at = M._tl_flight(...a) >> 2; return M.HEAPF32.subarray(at, at + 450); }, strike: (...a) => M._tl_strike(...a), run: (...a) => M._tl_run(...a), taker: (t, i) => M._tl_taker(t, i), guess: (...a) => M._tl_guess(...a),
   shape: (t) => M._tl_shape(t), lean: (...a) => M._tl_lean(...a), level: (t, v) => M._tl_level(t, v), rest: (t, i, v) => M._tl_rest(t, i, v),
   read: (into) => { M._tl_read(); into.set(M.HEAPF32.subarray(at, at + SIZE)); },
 };
