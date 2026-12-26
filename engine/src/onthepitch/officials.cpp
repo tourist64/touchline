@@ -53,8 +53,8 @@ Officials::Officials(Match *match,
   playerNode.reset();
 
   referee->CastHumanoid()->ResetPosition(Vector3(10, -10, 0), Vector3(0));
-  linesmen[0]->CastHumanoid()->ResetPosition(Vector3(25, -36.5, 0), Vector3(0));
-  linesmen[1]->CastHumanoid()->ResetPosition(Vector3(-25, 36.5, 0), Vector3(0));
+  linesmen[0]->CastHumanoid()->ResetPosition(Vector3(25, -pitchHalfH - 0.5f, 0), Vector3(0));
+  linesmen[1]->CastHumanoid()->ResetPosition(Vector3(-25, pitchHalfH + 0.5f, 0), Vector3(0));
 
   blunted::intrusive_ptr<Resource<GeometryData> > geometry =
       GetContext().geometry_manager.Fetch(

@@ -32,14 +32,14 @@ export class View {
     const m = this.m, o = m.owner, s = o && this.s[o.vi], v = s ? Math.hypot(s.vx, s.vz) : 0; let k = this.ko || 0, w = this.kw || 0, on = false;
     if (s && v > 3.6 && m.state === 'play' && m.b.y < .3) {
       const ux = s.vx / v, uz = s.vz / v, dx = bx - s.x, dz = bz - s.z, ahead = dx * ux + dz * uz, aside = Math.abs(dz * ux - dx * uz), toe = Math.max((s.lx - s.x) * ux + (s.lz - s.z) * uz, (s.rx - s.x) * ux + (s.rz - s.z) * uz);
-      if (ahead > .15 && ahead < 1 && aside < .4 && Math.hypot(m.b.vx, m.b.vz) < v + 3.5) { on = true; if (toe > ahead + k - .2 && toe > this.kt && w <= 0 && k < .06) { this.kf = clamp((v - 4.6) / 2, 0, 1) * this.room(o); w = lerp(.9 + .26 * v, 3.6, this.kf); } this.kx = ux; this.kz = uz; }
+      if (ahead > .15 && ahead < 1 && aside < .4 && Math.hypot(m.b.vx, m.b.vz) < v + 3.5) { on = true; if (toe > ahead + k - .2 && toe > this.kt && w <= 0 && k < .06) { this.kf = clamp((v - 4.2) / 1.2, 0, 1) * this.room(o); w = lerp(.9 + .26 * v, 3.6, this.kf); } this.kx = ux; this.kz = uz; }
       this.kt = toe;
     }
     if (on) { w -= lerp(13, 6.6, this.kf || 0) * dt; k += w * dt; if (k <= 0) { k = 0; w = Math.max(0, w); } } else { k *= Math.exp(-22 * dt); w = 0; if (k < .004) k = 0; }
     this.ko = k; this.kw = w; return k;
   }
   // 1 with nobody near: in the open he pushes it further ahead
-  room(o) { let d = 9; for (const q of this.m.all) if (q.team !== o.team && !q.off) d = Math.min(d, Math.hypot(q.x - o.x, q.z - o.z)); return clamp((d - 2.5) / 2.5, 0, 1); }
+  room(o) { let d = 9; for (const q of this.m.all) if (q.team !== o.team && !q.off) d = Math.min(d, Math.hypot(q.x - o.x, q.z - o.z)); return clamp((d - 1.6) / 1.6, 0, 1); }
   blobs() { const L = []; const D = this.c.boneData, nb = this.c.nb * 12; for (let i = 0; i < this.list.length; i++) if (!this.list[i].hidden) L.push({ x: D[i * nb + 3], z: D[i * nb + 11], y: Math.max(0, D[i * nb + 7] - 1), r: .42 }); L.push({ x: this.bp.x, z: this.bp.z, y: this.bp.y, r: .13 }); this.g.setBlobs(L); }
   record(dt) { this.rt += dt; if (this.rt < 1 / RF) return; this.rt = Math.min(this.rt - 1 / RF, 1 / RF); const o = this.rec.length >= RN ? this.rec.shift() : { d: new Float32Array(this.c.boneData.length), q: new THREE.Quaternion(), p: new V() }; o.d.set(this.c.boneData); o.q.copy(this.g.ball.quaternion); o.p.copy(this.g.ball.position); o.n = [this.g.nets[0].u.hit.value.clone(), this.g.nets[1].u.hit.value.clone()]; o.t = this.m.t; this.rec.push(o); }
   // ---- replay: two angles of the last few seconds ----

@@ -241,10 +241,10 @@ typedef std::vector<PlayerCommand> PlayerCommandQueue;
 
 e_PlayerRole GetRoleFromString(const std::string &roleString);
 
-const float pitchHalfW = 55; // only inside side- and backlines
-const float pitchHalfH = 36;
-const float pitchFullHalfW = 60; // including 'rim'
-const float pitchFullHalfH = 40;
+const float pitchHalfW = 52.5f; // Touchline: 105 by 68 m, was 110 by 72; only inside side- and backlines
+const float pitchHalfH = 34;
+const float pitchFullHalfW = 57.5f; // including 'rim'
+const float pitchFullHalfH = 38;
 const float lineHalfW = 0.06f;
 
 const float goalDepth = 2.55f;

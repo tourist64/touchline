@@ -1571,7 +1571,8 @@ bool Humanoid::SelectAnim(const PlayerCommand &command,
 
   if (command.touchInfo.desiredPower != 0.0f) {
     DO_VALIDATION;
-    query.byOutgoingBallDirection = true;
+    // Touchline: a throw-in at a sharp angle fitted no throw, and he stood there with the ball in his hands
+    query.byOutgoingBallDirection = !(match->IsInSetPiece() && match->GetBallRetainer() == player);
     query.outgoingBallDirection = command.touchInfo.desiredDirection.GetRotated2D(-spatialState.angle);
   }
 
