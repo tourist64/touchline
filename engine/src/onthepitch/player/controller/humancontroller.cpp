@@ -370,6 +370,13 @@ void HumanController::RequestCommand(PlayerCommandQueue &commandQueue) {
       command.desiredLookAt = _mentalImage->GetBallPrediction(500).Get2D();
     }
 
+    // Touchline: a keeper with the ball in his hands is left alone, nobody walks into him
+    Player *holding = match->GetBallRetainer();
+    if (holding && static_cast<Player*>(player)->GetTeam() != holding->GetTeam() && match->IsInPlay()) {
+      const Vector3 to = holding->GetPosition() - player->GetPosition();
+      if (to.GetLength() < 2.4f && command.desiredDirection.GetDotProduct(to.GetNormalized(0)) > 0.2f) command.desiredVelocityFloat = idleVelocity;
+    }
+
     // super cancel
     if (match->IsInPlay() && !match->IsInSetPiece() &&
         hid->GetButton(e_ButtonFunction_Dribble) &&

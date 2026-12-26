@@ -405,6 +405,9 @@ Vector3 TeamAIController::GetAdaptedFormationPosition(
   const float compact = 1.0f - NormalizedClamp(fadingTeamPossessionAmount - 0.5f, 0.2f, 0.8f);
   adaptedDepth *= 1.0f - 0.38f * compact;
   adaptedWidth *= 1.0f - 0.24f * compact;
+  // and it is wider than it is long
+  adaptedWidth *= 1.14f;
+  adaptedDepth *= 0.88f;
 
   float offsetX =
       pitchHalfW * team->GetDynamicSide() *
@@ -685,7 +688,9 @@ void TeamAIController::CalculateManMarking() {
 
   // new method
 
-  int numMarkedOpponents = team->HasPeople() ? 5 : 3;  // Touchline: was 3
+  // Touchline: was 3. More near our own goal, further up the lanes are held instead
+  const float ballDepth = match->GetBall()->Predict(0).coords[0] * team->GetDynamicSide();
+  int numMarkedOpponents = ballDepth > 15.0f ? (team->HasPeople() ? 5 : 4) : 3;
   //std::min(match->GetTeam(0)->GetActivePlayerCount(), match->GetTeam(1)->GetActivePlayerCount());
 
   const std::vector<TacticalOpponentInfo> &oppInfo = GetTacticalOpponentInfo();

@@ -4,7 +4,7 @@ test('he turns where the keys point, at a sprint too, and keeps the ball', async
 });
 test('a cross from the wing goes into the box', async () => {
   const { Match, TEAMS } = await load(); let n = 0, box = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const pad = person(), s = pad.s, m = new Match({ teams: [TEAMS[seed], TEAMS[seed + 6]], humans: [{ team: 0, pad }], diff: 1, half: 9999, seed }); run(m, 3); const d = m.dir[0], side = seed % 2 ? 1 : -1; await restart(m, 'free', 0, 18 * d, 27 * side); s.x = d; run(m, .3); s.held = { pass: 1 }; run(m, .1); s.held = {};
-    const wide = run(m, 9, m => { const p = m.humans[0].ctrl, mine = m.owner === p; if (mine && p.x * d > 30 && Math.abs(p.z) > 13) return true; const x = 42 * d - p.x, z = 25 * side - p.z, l = Math.hypot(x, z); s.x = mine ? x / l : 0; s.z = mine ? z / l : 0; s.held = mine ? { sprint: 1 } : {}; return false; }); if (!wide) continue;
+    const wide = run(m, 9, m => { const p = m.humans[0].ctrl; if (!p) return false; const mine = m.owner === p; if (mine && p.x * d > 30 && Math.abs(p.z) > 13) return true; const x = 42 * d - p.x, z = 25 * side - p.z, l = Math.hypot(x, z); s.x = mine ? x / l : 0; s.z = mine ? z / l : 0; s.held = mine ? { sprint: 1 } : {}; return false; }); if (!wide) continue;
     const me = m.humans[0].ctrl; s.x = .25 * d; s.z = -Math.sign(me.z); s.held = { lob: 1 }; let kicked = false; const on = e => { if (e.type === 'kick' && e.p === me) kicked = true; }; run(m, .15, null, on); s.held = {}; if (!run(m, 1.5, () => kicked, on)) continue; n++; run(m, 4, m => m.lastTouch !== me || m.state !== 'play'); if (m.b.x * d > 37 && Math.abs(m.b.z) < 20) box++; }
   assert.ok(n >= 3, 'only ' + n + ' crosses'); assert.ok(box >= n * .6, `${box} of ${n} in the box`);
 });

@@ -71,6 +71,7 @@ void DefaultMidfieldStrategy::RequestInput(ElizaController *controller,
     controller->GetTeam()->GetController()->ApplyOffsideTrap(desiredPosition);
   }
 
+  controller->KeepApart(desiredPosition);
   direction = (desiredPosition - controller->GetPlayer()->GetPosition()).GetNormalized(controller->GetPlayer()->GetDirectionVec());
   float desiredVelocity = (desiredPosition - controller->GetPlayer()->GetPosition()).GetLength() * distanceToVelocityMultiplier;
 

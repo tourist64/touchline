@@ -44,6 +44,25 @@ void bones(float *o, HumanoidBase *h, bool mirror) {
     for (int k = 0; k < 4; k++) o[3 + j * 4 + k] = p.rotations[j].elements[k];
   if (mirror) h->Mirror();
 }
+// A walking man moves on a clock of his own (Player::Steps): this is where he is between two of his moments.
+struct Between { float was[3 + body_part_max * 4], is[3 + body_part_max * 4]; Player *man = nullptr; int64_t at = 0; } between[22];
+void smooth(float *o, Between &b, Player *man, int64_t now) {
+  const int size = 3 + body_part_max * 4;
+  if (b.man != man || now < b.at) { std::copy(o, o + size, b.is); std::copy(o, o + size, b.was); b.man = man; }
+  else if (now != b.at) { if (man->moves) { std::copy(b.is, b.is + size, b.was); std::copy(o, o + size, b.is); } }
+  b.at = now;
+  const float a = man->clock;
+  if (a > 0.999f || hypotf(b.is[0] - b.was[0], b.is[1] - b.was[1]) > 0.4f) return;
+  for (int i = 0; i < 3; i++) o[i] = b.was[i] + (b.is[i] - b.was[i]) * a;
+  for (int j = 0; j < body_part_max; j++) {
+    const float *p = b.was + 3 + j * 4, *q = b.is + 3 + j * 4;
+    const float s = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3] < 0 ? -1 : 1;
+    float l = 0, *r = o + 3 + j * 4;
+    for (int k = 0; k < 4; k++) { r[k] = p[k] * s * (1 - a) + q[k] * a; l += r[k] * r[k]; }
+    l = sqrtf(l);
+    for (int k = 0; k < 4; k++) r[k] /= l;
+  }
+}
 int indexOf(Player *p) {
   if (!p) return -1;
   for (int t = 0; t < 2; t++) {
@@ -245,7 +264,8 @@ EMSCRIPTEN_KEEPALIVE void tl_read() {
       }
       if (!a->IsActive()) continue;
       bones(d, (a->*get(BodyTag())).get(), t == 1);
-      Vector3 mv = a->GetMovement() * s, di = a->GetBodyDirectionVec() * s;
+      smooth(d, between[n], a, m->GetActualTime_ms());
+      Vector3 mv = a->GetMovement() * s * a->pace, di = a->GetBodyDirectionVec() * s;
       const Anim *an = a->GetCurrentAnim();
       d[59] = 1; d[60] = a->GetCurrentFunctionType(); d[61] = a->HasPossession(); d[62] = a->*get(CardTag());
       d[63] = a->GetFatigueFactorInv(); d[64] = mv.coords[0]; d[65] = mv.coords[1]; d[66] = di.coords[0]; d[67] = di.coords[1];

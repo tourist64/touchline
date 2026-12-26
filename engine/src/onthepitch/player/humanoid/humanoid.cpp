@@ -120,7 +120,7 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   match->GetTeam(1 - player->GetTeamID())->GetActivePlayers(foes);
   for (Player *foe : foes)
     pressed = std::max(pressed, 1.0f - NormalizedClamp((foe->GetPosition() - player->GetPosition()).GetLength(), 0.6f, 2.0f));
-  const float volley = head ? 0.8f : NormalizedClamp(from.coords[2], 0.35f, 1.2f);
+  const float volley = head ? 2.4f : NormalizedClamp(from.coords[2], 0.35f, 1.2f);
   float off = (0.012f + 0.034f * (1.0f - skill)) *
               (1.0f + 1.6f * turn + 0.5f * NormalizedClamp(pace, 5.0f, 8.0f) + 0.8f * pressed + 0.9f * volley +
                1.2f * stretch + 0.6f * NormalizedClamp(power, 0.8f, 1.0f));
@@ -488,6 +488,10 @@ void Humanoid::Process() {
         preferPassAndShot = true;
       } else if (kickOnly) {
         continue;
+      } else if (preferPassAndShot && command.desiredFunctionType == e_FunctionType_Trap && CastPlayer()->ExternalControllerActive() &&
+                 match->IsInPlay() && !match->IsInSetPiece() && commandQueue[0].desiredFunctionType == e_FunctionType_Shot &&
+                 match->GetBall()->Predict(200).coords[2] > 1.0f) {
+        continue;  // Touchline: asked to shoot under a high ball he goes for it with his head, and does not chest it down first
       }
       found = SelectAnim(command, interruptAnim, preferPassAndShot);
       // Touchline: there are few ways to pass or shoot at a run. A person's man then swings his leg as for a longer ball
@@ -842,7 +846,8 @@ void Humanoid::Process() {
           touchVec = PersonsShot(match, CastPlayer(), inputDirection.GetNormalized(Vector3(-team->GetDynamicSide(), 0, 0)),
                                  currentAnim.originatingCommand.touchInfo.desiredPower,
                                  CastPlayer()->ExternalController()->GetHIDevice()->shotStyle,
-                                 currentAnim.anim->GetVariable("touch_bodypart").compare("head") == 0,
+                                 currentAnim.anim->GetVariable("touch_bodypart").compare("head") == 0 ||
+                                     currentAnim.anim->GetName().find("header") != std::string::npos,
                                  spatialState.movement, bumpyRideBias, spin);
           match->GetBall()->Touch(touchVec);
           match->GetBall()->SetRotation(spin[0], spin[1], spin[2], 1.0f);
@@ -1566,7 +1571,8 @@ bool Humanoid::SelectAnim(const PlayerCommand &command,
 
   if (command.touchInfo.desiredPower != 0.0f) {
     DO_VALIDATION;
-    query.byOutgoingBallDirection = true;
+    // Touchline: a throw-in at a sharp angle fitted no throw, and he stood there with the ball in his hands
+    query.byOutgoingBallDirection = !(match->IsInSetPiece() && match->GetBallRetainer() == player);
     query.outgoingBallDirection = command.touchInfo.desiredDirection.GetRotated2D(-spatialState.angle);
   }
 
@@ -2271,6 +2277,10 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
 
       if (ballPos.coords[2] < 0.5f && isBase) ballDistanceZ = std::max(ballDistanceZ - 0.15f, 0.0f); // low balls should be doable with ground level anims, doesn't look that bad :P
 
+      // Touchline: hardly a cross was ever met in the air. He jumps or stoops a little further for it
+      const bool inTheAir = functionType == e_FunctionType_Shot && ballPos.coords[2] > 0.6f && animBallPos.coords[2] > 0.6f && match->IsInPlay();
+      if (inTheAir) ballDistanceZ *= 0.5f;
+
       if (ballDistanceZ < 0.22f) {
         DO_VALIDATION;
 
@@ -2310,8 +2320,9 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
         }  // prefer sliding without ball touch
         if (functionType == e_FunctionType_Interfere) {
           DO_VALIDATION;
-          radiusFactor *= 1.4f;
-          radiusCheatOffset += 0.2f;
+          // Touchline: was 1.4 and 0.2. The ball is passed on sooner now, so a foot gets in sooner too
+          radiusFactor *= 1.6f;
+          radiusCheatOffset += 0.32f;
         }
 
         if (functionType == e_FunctionType_ShortPass) {
@@ -2333,6 +2344,7 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
           DO_VALIDATION;
           radiusFactor *= 1.3f;
           radiusCheatOffset += 0.15f;
+          if (inTheAir) radiusCheatOffset += 0.2f;
         }
 
         if ((functionType == e_FunctionType_Trap ||

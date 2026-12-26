@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict'), { load, person } = require('./ground.cjs');
 test('how long K is held sets the pace and the height, and the arrows choose the side', async () => {
-  const L = await load(), hl = 55, R = [], med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  const L = await load(), hl = 52.5, R = [], med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
   for (const seed of [2, 5, 8, 11]) {
     const pad = person(), s = pad.s, m = new L.Match({ teams: [L.TEAMS[seed], L.TEAMS[1]], humans: [{ team: 0, pad }], diff: 0, half: 9000, seed }); let st = 0, t0 = 0, hold = 0, aim = 0, row = null, n = 0;
     for (let i = 0; i < 30000 && R.length < 60; i++) {

@@ -387,6 +387,7 @@ class HumanoidBase {
     AnimApplyBuffer animApplyBuffer;
 
     BiasedOffsets offsets;
+    BiasedOffsets easedOffsets;  // Touchline: the offsets as they come and go, see FetchPutBuffers
 
     Anim currentAnim;
     int previousAnim_frameNum;

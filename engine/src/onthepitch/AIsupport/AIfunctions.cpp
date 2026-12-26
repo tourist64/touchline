@@ -1087,7 +1087,7 @@ static float AI_RatePersonsPass(Player *player, e_FunctionType passType,
   Match *match = player->GetTeam()->GetMatch();
   const bool thrown = IsThrowIn(match);
   if (thrown)  // hands reach only so far
-    rating = fabs(distance - 9.0f - inputPower * 10.0f) / 16.0f + (distance > 19.0f ? 1.0f : 0.0f);
+    rating = fabs(distance - 9.0f - inputPower * 10.0f) / 16.0f + 2.0f * NormalizedClamp(distance, 13.0f, 18.0f);
   std::vector<Player*> opponents;
   match->GetTeam(1 - player->GetTeam()->GetID())->GetActivePlayers(opponents);
   const Vector3 line = (to - from).GetNormalized(0);
@@ -1307,7 +1307,7 @@ void AI_GetPass(Player *player, e_FunctionType passType,
   AI_GetAutoPass(passType, resultingTargetRel, resultingDirection, resultingPower);
   // Touchline: firmer balls along the ground for people
   if (fullAutoPower && !forcedTargetPlayer && passType != e_FunctionType_HighPass)
-    resultingPower *= IsThrowIn(player->GetTeam()->GetMatch()) ? 0.4f
+    resultingPower *= IsThrowIn(player->GetTeam()->GetMatch()) ? 0.33f
                       : player->GetFormationEntry().role == e_PlayerRole_GK ? 0.95f : 1.25f;
   // and short ones are zipped rather than rolled
   if (fullAutoPower && !forcedTargetPlayer && passType == e_FunctionType_ShortPass &&

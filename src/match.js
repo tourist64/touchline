@@ -111,6 +111,7 @@ export class Match {
   ready() { const s = this.sp; if (!s) return; s.p = this.taker(); this.picked = null; if (s.kind === 'pen') { for (const k of [0, 1]) if (k !== s.team) { const u = this.r(); G.guess(1, k, (u < .4 ? -1 : u < .8 ? 1 : 0) * 2.7); } for (const h of this.humans) h.dive = undefined; } if (!this.isHuman(s.team)) computer(this, s);  s.x = this.b.x; s.z = this.b.z; this.flight = null; this.ordered = 0; this.emit('cut', {}); this.emit('set', { kind: s.kind, direct: s.direct, cross: s.cross, team: s.team }); }
   // Somebody has got a foot, a head or a glove to it.
   touch(p, fn) {
+    if ((fn === SHORT || fn === LONG || fn === HIGH || fn === SHOT) && this.b.speed() < 1.5) return; // still in his hands or under his foot: the engine reports it at every step until it goes
     this.justTouched = 1; const F = this.flight, b = this.b, S = this.stats, kick = fn === SHORT || fn === LONG || fn === HIGH || fn === SHOT || fn === HEADER, C = this.cur, P = this.was, v = b.speed(), pre = Math.hypot(P[3], P[4], P[5]), head = !p.gk && P[2] > 1.35;
     if (F && !F.done && p !== F.by) { F.done = 1; if (F.shot) { if (p.team !== F.team) { if (p.gk) { S[F.team].on++; S[p.team].saves++; this.tally(p).sv++; this.emit('save', { p, xg: F.xg, v: pre }); } else if (Math.abs(b.x) > HL - 25) this.emit('block', { p }); } } else if (p.team === F.team) { S[F.team].ok++; this.tally(F.by).ok++; this.assist = { from: F.by, to: p, t: this.t }; } else { this.tally(F.by).lost++; } }
     if (kick) {

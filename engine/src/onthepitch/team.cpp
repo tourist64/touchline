@@ -425,7 +425,7 @@ void Team::Process() {
     DO_VALIDATION;
     if (players[i]->IsActive()) {
       DO_VALIDATION;
-      players[i]->Process();
+      if (players[i]->Steps()) players[i]->Process();
     }
   }
 

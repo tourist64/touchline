@@ -491,8 +491,11 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
         Player *opp = match->GetTeam(abs(team->GetID() - 1))
                           ->GetDesignatedTeamPossessionPlayer();
 
-        int huntingPlayersNum =
-            2;  // remember, this includes players with man marking id that are
+        // Touchline: was always 2, and the ball drew a crowd. One man goes, the
+        // rest keep the shape; near our own goal a second one helps him
+        const float dangerDistance =
+            (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) - opp->GetPosition()).GetLength();
+        int huntingPlayersNum = dangerDistance < 30.0f ? 2 : 1;  // remember, this includes players with man marking id that are
                 // not controlled by this hunting code
         std::vector<Player *> closestPlayers;
         AI_GetClosestPlayers(team,
@@ -576,11 +579,66 @@ float ElizaController::GetFloatVelocity() {
   return lastDesiredVelocity;
 }
 
+// Touchline: nobody stands in a team mate's shoes, and off the ball a marker keeps a few metres off his man
+void ElizaController::KeepApart(Vector3 &place) {
+  if (!match->IsInPlay() || match->IsInSetPiece()) return;
+  if (team->GetDesignatedTeamPossessionPlayer() == player) return;
+  const Vector3 me = player->GetPosition();
+  const Vector3 ball = match->GetBall()->Predict(250).Get2D();
+  const Vector3 goal(team->GetDynamicSide() * pitchHalfW, 0, 0);
+  // in front of our own goal and of theirs it gets crowded, as it should
+  const float open = NormalizedClamp((goal - ball).GetLength(), 16.0f, 30.0f) * NormalizedClamp((goal + ball).GetLength(), 14.0f, 24.0f);
+  if (open <= 0.0f) return;
+  Vector3 away(0);
+  std::vector<Player*> men;
+  team->GetActivePlayers(men);
+  for (Player *mate : men) {
+    if (mate == player || mate->GetFormationEntry().role == e_PlayerRole_GK) continue;
+    // the one who is nearer to the ball stays, the other one makes room
+    const Vector3 at = mate->GetPosition() + mate->GetMovement() * 0.4f;
+    if ((at - ball).GetLength() > (me - ball).GetLength()) continue;
+    const float d = (place - at).GetLength(), room = 7.5f;
+    if (d < room) away += (place - at).GetNormalized((me - at).GetNormalized(Vector3(team->GetDynamicSide(), 0, 0))) * (room - d);
+  }
+  if (GetFadingTeamPossessionAmount() < 1.0f) {
+    men.clear();
+    match->GetTeam(1 - team->GetID())->GetActivePlayers(men);
+    for (Player *foe : men) {
+      const Vector3 at = foe->GetPosition() + foe->GetMovement() * 0.4f;
+      const float d = (place - at).GetLength(), room = 3.8f;
+      if (d < room) away += (goal - at).GetNormalized(0) * (room - d);
+    }
+  }
+  place += away.GetNormalized(0) * std::min(away.GetLength(), real(7.0f)) * open;
+  place.coords[0] = clamp(place.coords[0], -pitchHalfW, pitchHalfW);
+  place.coords[1] = clamp(place.coords[1], -pitchHalfH, pitchHalfH);
+}
+
 float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
   DO_VALIDATION;
 
   // input is unclamped! use large values (less lazy, apparently we are more off-position)
   float adaptedDesiredVelocityFloat = desiredVelocityFloat;
+
+  // Touchline: three metres out of place was worth a sprint anywhere on the pitch, so everybody ran all the time.
+  // Away from the ball a man now strolls into place, runs only if he is far out of it, and stands once he is there
+  {
+    const Vector3 ball = match->GetBall()->Predict(250).Get2D();
+    const float outOfPlace = desiredVelocityFloat / distanceToVelocityMultiplier;
+    float calm = NormalizedClamp((player->GetPosition() - ball).GetLength(), 12.0f, 32.0f);
+    // the ball in front of our own goal is no time to stroll
+    const float danger = (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
+    if (GetFadingTeamPossessionAmount() < 1.0f) calm *= 0.35f + 0.65f * NormalizedClamp(danger, 20.0f, 45.0f);
+    // nor is an attack of ours that has got somewhere
+    const float chance = (Vector3(-team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
+    if (GetFadingTeamPossessionAmount() >= 1.0f) calm *= 0.3f + 0.7f * NormalizedClamp(chance, 25.0f, 55.0f);
+    const bool standing = CastPlayer()->GetFloatVelocity() < 1.0f;
+    CastPlayer()->mayWalk = calm > 0.6f && outOfPlace < (CastPlayer()->mayWalk ? 4.0f : 2.8f);
+    if (outOfPlace < (standing ? 2.4f : 0.7f) * calm) return idleVelocity;
+    adaptedDesiredVelocityFloat = std::min(adaptedDesiredVelocityFloat,
+        adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 1.8f * calm);
+    desiredVelocityFloat = std::max(adaptedDesiredVelocityFloat, dribbleVelocity);
+  }
   // don't use full overflow though
   if (adaptedDesiredVelocityFloat > sprintVelocity) adaptedDesiredVelocityFloat = sprintVelocity + (adaptedDesiredVelocityFloat - sprintVelocity) * 0.1f;
 
@@ -639,10 +697,10 @@ Vector3 ElizaController::GetSupportPosition_ForceField(
   float basePositionWeight = 0.7f;
   float overallWeight = 1.0f;
   float opponentRepelWeight = 0.3f * overallWeight;
-  float teammateRepelWeight = 0.4f * overallWeight;
+  float teammateRepelWeight = 0.8f * overallWeight;  // Touchline: was 0.4, men stood on each other's toes
   float ballRepelWeight = 1.0f * overallWeight;
   float runWeight = 1.0f * overallWeight;
-  float flockToPossessionPlayerWeight = 0.45f * overallWeight;
+  float flockToPossessionPlayerWeight = 0.3f * overallWeight;  // Touchline: was 0.45
 
   float webScale = 0.75f;
 
@@ -906,6 +964,13 @@ void ElizaController::GetOnTheBallCommands(
   float passWeight = 1.0f;
   float passMinimum = 0.2f * (1.0f - AI_GetMindSet(CastPlayer()->GetDynamicFormationEntry().role)) - longPossessionFactor * 0.1f;
 
+  // Touchline: with a man on him, or after a while on the ball, he also plays it
+  // square or back to somebody free. Before, a pass always had to gain ground.
+  const float pressure = 1.0f - NormalizedClamp(CastPlayer()->GetClosestOpponentDistance(), 1.5f, 5.0f);
+  const float recycle = std::max(pressure, longPossessionFactor);
+  tacticalImprovementThreshold -= 0.16f * recycle;
+  tacticalDiffWeight = tacticalDiffWeight * (1.0f - 0.6f * recycle) + 1.0f * 0.6f * recycle;
+
   float totalWeight2 = tacticalDiffWeight + passWeight;
 
   // name says it all
@@ -986,8 +1051,9 @@ void ElizaController::GetOnTheBallCommands(
 
         totalRating /= totalWeight2;
 
+        const bool gains = tacticalDiffRating > 0.0f;  // Touchline: a ball back has to be a safe one
         if (totalRating > bestTotalRating && totalRating > passThreshold &&
-            mateRating.passRating > passMinimum) {
+            mateRating.passRating > (gains ? passMinimum : 0.65f)) {
           DO_VALIDATION;
           bestTotalRating = totalRating;
           bestMateRating = mateRating;
@@ -1045,7 +1111,12 @@ void ElizaController::GetOnTheBallCommands(
                      .GetLength(),
                  0.0f, 16.0f);
   idealShotPosFactor = curve(idealShotPosFactor, 1.0f);
-  if (idealShotPosFactor > 0.1f) {
+  // Touchline: now and then from further out, when nobody is on him
+  const Vector3 fromGoal = player->GetPosition() - Vector3(pitchHalfW * -team->GetDynamicSide(), 0, 0);
+  const bool longShot = idealShotPosFactor <= 0.1f && fromGoal.GetLength() < 28.0f && fabs(fromGoal.coords[1]) < 15.0f &&
+                        CastPlayer()->GetClosestOpponentDistance() > 1.8f &&
+                        boostrandom(0.0f, 1.0f) < 0.02f + 0.08f * player->GetStat(technical_shot);
+  if (idealShotPosFactor > 0.1f || longShot) {
     DO_VALIDATION;
     float odds1 = _GetPassingOdds(
         Vector3((pitchHalfW + 1.0f) * -team->GetDynamicSide(), -3.6f, 0),
@@ -1158,7 +1229,9 @@ float ElizaController::_GetPassingOdds(
   DO_VALIDATION;
 
   float initialTargetDistance = (targetPlayer->GetPosition() - player->GetPosition()).GetLength();
-  if (passType == e_FunctionType_HighPass && initialTargetDistance < 10.0f) return 0.0f;
+  // Touchline: a short ball goes along the ground, unless it is a cross
+  const bool crossing = player->GetPosition().coords[0] * -team->GetDynamicSide() > pitchHalfW - 25.0f && fabs(player->GetPosition().coords[1]) > 14.0f;
+  if (passType == e_FunctionType_HighPass && initialTargetDistance < (crossing ? 10.0f : 22.0f)) return 0.0f;
   float estimatedTime_sec = 0.7f + initialTargetDistance * 0.03f;
 
   Vector3 target = targetPlayer->GetPosition() + targetPlayer->GetMovement() * clamp(estimatedTime_sec, 0.0f, 0.5f); // time needed to brake

@@ -60,16 +60,50 @@ export class Idler {
 // One body of the engine, as it stands between its last two steps (a: 0 the one before, 1 the latest).
 const Q = Array.from({ length: 14 }, () => [0, 0, 0, 1]), W = new Array(NB), POS = [0, 0, 0];
 const MID = 0, NECK = 1, THIGH = 2, KNEE = 4, ANKLE = 6, SHOULDER = 8, ELBOW = 10, TRUNK = 12, WHOLE = 13;
-export function writeJoints(out, row, was, cur, e, a, f, s) {
+// Feet that stand still. The engine's animations slide over the grass; here a foot that comes down is held where it
+// landed, and hip and knee bend to reach it. When it lifts, or is dragged too far, it eases back to the animation.
+const rotv = (q, v) => { const [x, y, z, w] = q, a = y * v[2] - z * v[1] + w * v[0], b = z * v[0] - x * v[2] + w * v[1], c = x * v[1] - y * v[0] + w * v[2]; return [v[0] + 2 * (y * c - z * b), v[1] + 2 * (z * a - x * c), v[2] + 2 * (x * b - y * a)]; };
+const REACH = .3, DOWN = .05, UP = .085;
+// low: how far the hips have come down, which the knees take up
+function plant(s, T0, sc, dt, jump, low = 0) {
+  const F = s.foot ||= [{ x: 0, z: 0, ox: 0, oz: 0 }, { x: 0, z: 0, ox: 0, oz: 0 }], v = Math.hypot(s.vx || 0, s.vz || 0);
+  for (const [g, i] of [['L', 0], ['R', 1]]) {
+    const at = (p, bone, par) => { const d = rotv(W[IX[par]], OFF[IX[bone]]); return [p[0] + d[0] * sc, p[1] + d[1] * sc, p[2] + d[2] * sc]; };
+    const H = at(T0, 'thigh' + g, 'hips'), K = at(H, 'shin' + g, 'thigh' + g), A = at(K, 'foot' + g, 'shin' + g), toe = at(A, 'toe' + g, 'foot' + g), o = F[i];
+    if (jump || !o.live) { o.live = 1; o.on = 0; o.ox = o.oz = 0; o.x = toe[0]; o.z = toe[2]; continue; }
+    if (dt > 0) { // the last frame's foot tells how fast it moves over the grass by itself
+      const slide = Math.hypot(toe[0] - o.x, toe[2] - o.z) / dt; o.sp = o.sp === undefined ? slide : o.sp + (slide - o.sp) * Math.min(1, dt * 45);
+      const slow = o.sp < v * .75 + .35; if (!o.on && slow && toe[1] + low < DOWN) { o.on = 1; } else if (o.on && (toe[1] + low > UP || o.sp > v * .95 + .7)) o.on = 0;
+      if (o.on) { o.ox -= toe[0] - o.x; o.oz -= toe[2] - o.z; const l = Math.hypot(o.ox, o.oz); if (l > REACH) { o.ox *= REACH / l; o.oz *= REACH / l; } } else { const k = Math.exp(-dt / .055); o.ox *= k; o.oz *= k; }
+      o.x = toe[0]; o.z = toe[2];
+    }
+    if (Math.abs(o.ox) + Math.abs(o.oz) < .002 && low < .004) continue;
+    // hip and knee to the moved ankle, the knee bending the way it did
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = (a) => Math.hypot(a[0], a[1], a[2]), l1 = len(sub(K, H)), l2 = len(sub(A, K)); const D = [A[0] + o.ox - H[0], A[1] + low - H[1], A[2] + o.oz - H[2]], far = len(D), d = clamp(far, Math.abs(l1 - l2) + .02, (l1 + l2) * .998), n = D.map(x => x / far);
+    const B = sub(K, H), bn = B[0] * n[0] + B[1] * n[1] + B[2] * n[2]; let side = [B[0] - n[0] * bn, B[1] - n[1] * bn, B[2] - n[2] * bn], sl = len(side); if (sl < .01) { side = rotv(W[IX['thigh' + g]], [0, 0, 1]); sl = len(side); }
+    const along = (l1 * l1 - l2 * l2 + d * d) / (2 * d), out = Math.sqrt(Math.max(0, l1 * l1 - along * along)) / sl, k1 = [0, 1, 2].map(j => n[j] * along + side[j] * out), k2 = [0, 1, 2].map(j => n[j] * d - k1[j]), S = sub(A, K);
+    const unit = (a) => { const l = len(a); return a.map(x => x / l); }; W[IX['thigh' + g]] = qm(turn(B, unit(k1)), W[IX['thigh' + g]]); W[IX['shin' + g]] = qm(turn(S, unit(k2)), W[IX['shin' + g]]);
+  }
+}
+// A body leans into its run, and into a turn or a stop: the trunk goes over the way the speed and its change point.
+function lean(s, dt, fn) {
+  const L = s.lean ||= { x: 0, z: 0, ax: 0, az: 0, vx: s.vx || 0, vz: s.vz || 0 }, vx = s.vx || 0, vz = s.vz || 0;
+  if (dt > 0) {
+    const k = 1 - Math.exp(-dt / .06), ox = L.vx, oz = L.vz; L.vx += (vx - L.vx) * k; L.vz += (vz - L.vz) * k; const j = 1 - Math.exp(-dt / .08); L.ax += (clamp((L.vx - ox) / dt, -9, 9) - L.ax) * j; L.az += (clamp((L.vz - oz) / dt, -9, 9) - L.az) * j;
+    const on = fn < 4 ? 1 : 0, v = Math.hypot(L.vx, L.vz), run = .25 * clamp((v - 3) / 4, 0, 1) / (v || 1), i = 1 - Math.exp(-dt / .1); let x = (L.vx * run + L.ax * .045) * on, z = (L.vz * run + L.az * .045) * on; const l = Math.hypot(x, z); if (l > .42) { x *= .42 / l; z *= .42 / l; } const deep = .13 * clamp((Math.hypot(L.ax, L.az) - 2.2) / 4.5, 0, 1) * on; L.low = (L.low || 0) + (deep - (L.low || 0)) * i; L.x += (x - L.x) * i; L.z += (z - L.z) * i;
+  }
+  const a = Math.hypot(L.x, L.z); return a < .004 ? null : (w) => { const h = a * w / 2, n = Math.sin(h) / a; return [L.z * n, 0, -L.x * n, Math.cos(h)]; };
+}
+export function writeJoints(out, row, was, cur, e, a, f, s, dt = 0) {
   const o = HEAD + e * BODY; if (Math.hypot(cur[o] - was[o], cur[o + 1] - was[o + 1]) > .6) a = 1; for (let k = 0; k < 3; k++) POS[k] = was[o + k] + (cur[o + k] - was[o + k]) * a;
   for (let i = 0; i < 14; i++) { const n = o + 3 + i * 4, d = was[n] * cur[n] + was[n + 1] * cur[n + 1] + was[n + 2] * cur[n + 2] + was[n + 3] * cur[n + 3], g = d < 0 ? -(1 - a) : 1 - a; const x = was[n] * g + cur[n] * a, y = was[n + 1] * g + cur[n + 1] * a, z = was[n + 2] * g + cur[n + 2] * a, w = was[n + 3] * g + cur[n + 3] * a, l = Math.hypot(x, y, z, w) || 1, q = Q[i]; q[0] = x / l; q[1] = z / l; q[2] = -y / l; q[3] = w / l; } // their axes (left, back, up) to ours (left, up, forward)
-  let whole = Q[WHOLE]; if (f < 0) whole = qm([0, 1, 0, 0], whole); const body = qm(whole, Q[TRUNK]), chest = qm(body, Q[MID]), set = (n, q) => { W[IX[n]] = q; }; set('hips', body); set('spine', qm(body, halfway(Q[MID]))); set('chest', chest); set('neck', qm(chest, halfway(Q[NECK]))); set('head', qm(chest, Q[NECK]));
+  const moved = Math.hypot(POS[0] - (s.px ?? 1e9), POS[1] - s.pz) > .8; s.px = POS[0]; s.pz = POS[1]; let whole = Q[WHOLE]; if (f < 0) whole = qm([0, 1, 0, 0], whole); const tilt = lean(s, dt, cur[o + 60]), body = qm(whole, Q[TRUNK]), over = (q, w) => tilt ? qm(tilt(w), q) : q, chest = over(qm(body, Q[MID]), 1), set = (n, q) => { W[IX[n]] = q; }; set('hips', over(body, .35)); set('spine', over(qm(body, halfway(Q[MID])), .7)); set('chest', chest); set('neck', qm(chest, halfway(Q[NECK]))); set('head', over(qm(chest, Q[NECK]), -.45));
   for (const [g, i] of [['L', 0], ['R', 1]]) { set('clav' + g, chest); const u = qm(chest, Q[SHOULDER + i]), fa = qm(u, Q[ELBOW + i]), th = qm(body, Q[THIGH + i]), kn = qm(th, Q[KNEE + i]), an = qm(kn, Q[ANKLE + i]); set('uarm' + g, qm(u, AL['uarm' + g])); set('farm' + g, qm(fa, AL['farm' + g])); set('hand' + g, qm(fa, AL['hand' + g])); set('thigh' + g, qm(th, AL['thigh' + g])); set('shin' + g, qm(kn, AL['shin' + g])); set('foot' + g, an); set('toe' + g, an); }
-  const sc = s.scale || 1, gx = (s.girth || 1) * sc, T = TMPP; T[0] = POS[0] * f; T[1] = (.945 + POS[2]) * SC * sc; T[2] = -POS[1] * f;
+  const sc = s.scale || 1, gx = (s.girth || 1) * sc, T = TMPP; T[0] = POS[0] * f; T[1] = (.945 + POS[2]) * SC * sc; T[2] = -POS[1] * f; const low = s.lean.low || 0; T[1] -= low; plant(s, [T[0], T[1], T[2]], sc, dt, moved, low);
   for (let i = 0; i < NB; i++) {
     const [x, y, z, w] = W[i], k = i * 9, R = TMPR; R[k] = 1 - 2 * (y * y + z * z); R[k + 1] = 2 * (x * y - w * z); R[k + 2] = 2 * (x * z + w * y); R[k + 3] = 2 * (x * y + w * z); R[k + 4] = 1 - 2 * (x * x + z * z); R[k + 5] = 2 * (y * z - w * x); R[k + 6] = 2 * (x * z - w * y); R[k + 7] = 2 * (y * z + w * x); R[k + 8] = 1 - 2 * (x * x + y * y);
     const p = PAR[i], t = i * 3, r = REST[i], M = (row * NB + i) * 12; if (p >= 0) { const O = OFF[i], v = p * 3, u = p * 9; for (let l = 0; l < 3; l++) T[t + l] = T[v + l] + (R[u + l * 3] * O[0] + R[u + l * 3 + 1] * O[1] + R[u + l * 3 + 2] * O[2]) * sc; }
     for (let l = 0; l < 3; l++) { const A = R[k + l * 3] * gx, B = R[k + l * 3 + 1] * sc, C = R[k + l * 3 + 2] * gx; out[M + l * 4] = A; out[M + l * 4 + 1] = B; out[M + l * 4 + 2] = C; out[M + l * 4 + 3] = T[t + l] - (A * r[0] + B * r[1] + C * r[2]); }
   }
-  s.x = T[0]; s.z = T[2]; s.y = 0; const l = IX.toeL * 3, r = IX.toeR * 3; s.lx = T[l]; s.lz = T[l + 2]; s.rx = T[r]; s.rz = T[r + 2]; return Math.min(T[IX.toeL * 3 + 1], T[IX.toeR * 3 + 1]);
+  s.x = T[0]; s.z = T[2]; s.y = 0; const l = IX.toeL * 3, r = IX.toeR * 3; s.lx = T[l]; s.lz = T[l + 2]; s.rx = T[r]; s.rz = T[r + 2]; s.ly = T[l + 1]; s.ry = T[r + 1]; return Math.min(T[IX.toeL * 3 + 1], T[IX.toeR * 3 + 1]);
 }

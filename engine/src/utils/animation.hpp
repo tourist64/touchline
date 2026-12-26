@@ -231,11 +231,21 @@ e_FunctionType StringToFunctionType(e_DefString fun);
     Quaternion orientation;
     int timeDiff_ms = 0;
     BodyPart nodeName;
+    // Touchline: see Settle in animation.cpp
+    Vector3 spin;       // how fast the joint is seen to turn, rad/s
+    Vector3 behind;     // how far it still is from where the animation has it
+    Vector3 closing;    // and how fast that changes
+    const void *anim = nullptr;
+    int frame = -1;
     void ProcessState(EnvState* state) { DO_VALIDATION;
       state->process(position);
       state->process(orientation);
       state->process(timeDiff_ms);
       state->process(nodeName);
+      state->process(spin);
+      state->process(behind);
+      state->process(closing);
+      state->process(frame);
     }
   };
 
@@ -409,6 +419,8 @@ e_FunctionType StringToFunctionType(e_DefString fun);
       void LoadData(std::vector < std::vector<std::string> > &file);
       void Load(const std::string &filename);
       void Mirror();
+      // Touchline: reaches frame `from` at frame `to` instead, at the same running speed. Returns how far the body is moved then
+      Vector3 Quicken(int from, int to);
       std::string GetName() const;
       void SetName(const std::string &name) { DO_VALIDATION; this->name = name; }
 
@@ -421,6 +433,7 @@ e_FunctionType StringToFunctionType(e_DefString fun);
       }
       void SetVariable(const std::string &name, const std::string &value);
       e_DefString GetAnimType() const { return cache_AnimType; }
+      void SetAnimType(e_DefString type) { cache_AnimType = type; }
 
       std::vector<NodeAnimation *> &GetNodeAnimations() { DO_VALIDATION;
         return nodeAnimations;
