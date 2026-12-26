@@ -91,7 +91,7 @@ class Match {
     // Touchline: a bump that would have cost him the ball only knocks him off balance
     bool Staggers(Player *man, const Vector3 &push);
     // Touchline: a cross onto the best spot in front of goal, if somebody can get there
-    Player *Cross(Player *by, const Vector3 &pointing, Vector3 &kick);
+    Player *Cross(Player *by, const Vector3 &pointing, float power, bool drilled, Vector3 &kick, float &curl);
     // Touchline: at a corner the person moves this man in the box before the kick, and keeps him after it
     struct Runner { bool on = false, kicked = false; int team = 0; Player *man = 0; Vector3 way; float speed = 0; } runner;
     int setPieceTaker[2] = {-1, -1};  // Touchline: who takes it, or -1

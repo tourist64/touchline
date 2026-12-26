@@ -35,7 +35,8 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 | WASD or arrows | move and aim | move |
 | Space | sprint | sprint |
 | J | pass | standing tackle |
-| L | lob or cross | sliding tackle |
+| L | lob; from the wing a cross: longer goes deeper, the arrows choose the post | sliding tackle |
+| L twice, from the wing | low drilled cross | |
 | K | shoot: hold for pace and height, arrows pick the side| |
 | F held with K | finesse shot: curls | |
 | O, or K again during the swing | low driven shot | |

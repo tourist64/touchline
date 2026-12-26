@@ -18,7 +18,7 @@ export function ratings(d, q = 1) {
   const n = (v) => clamp((v - 38) / 58, .08, 1) * q, or = (v, w) => n(v ?? w), gk = d.role === 'GK', K = d.gk || d.ovr;
   if (gk) return [n(80), or(d.gre, K), n(70), n(62), n(70), or(d.gdi, K), n(80), n(45), n(40), or(d.gha, K), n(45), n(d.pas + 12), or(d.gki, d.pas + 12), n(50), n(35), n(40), n(K), n(70), n(K), or(d.gpo, K), n(35), n(65)];
   const B = burst(d), ax = B === 'explosive' ? 6 : B === 'lengthy' ? -4 : 0, vx = B === 'lengthy' ? 4 : B === 'explosive' ? -1 : 0;
-  return [or(d.str, d.phy), n((d.ovr + d.dri) / 2), n((d.acc ?? d.pac) + ax), n(d.pac + vx), or(d.sta, 72), or(d.agi, d.dri), or(d.lon, d.sho), or(d.tac, d.def), n(d.def - 3), n(d.dri), n(d.dri), n(d.pas), or(d.lpa ?? d.cro, d.pas - 2), or(d.hea, (d.phy + d.def * .4 + d.sho * .6) / 2), or(d.fin, d.sho), n(d.sho - 4), n(d.ovr), or(d.sta, 74), n(d.ovr), n(d.def), n(d.sho * .6 + d.dri * .4), n(d.pas)];
+  return [or(d.str, d.phy), n((d.ovr + d.dri) / 2), n((d.acc ?? d.pac) + ax), n(d.pac + vx), or(d.sta, 72), or(d.agi, d.dri), or(d.lon, d.sho), or(d.tac, d.def), n(d.def - 3), n(d.dri), n(d.dri), n(d.pas), or(d.cro === undefined || d.lpa === undefined ? d.cro ?? d.lpa : d.cro * .6 + d.lpa * .4, d.pas - 2), or(d.hea, (d.phy + d.def * .4 + d.sho * .6) / 2), or(d.fin, d.sho), n(d.sho - 4), n(d.ovr), or(d.sta, 74), n(d.ovr), n(d.def), n(d.sho * .6 + d.dri * .4), n(d.pas)];
 }
 export class Match {
   constructor(o) { // {teams:[A,B], humans:[{team,pad}], diff, half, seed, practice}
@@ -69,7 +69,9 @@ export class Match {
       // F held at any moment of the press curls it.
       if (K !== 1) h.curl = 0; else if (H.finesse) h.curl = 1;
       const down = K === 1, again = down && !h.kd && h.style === 0 && this.t - h.styleT < .45 && this.owner === p && !((this.lastShot?.t ?? -9) >= h.styleT); h.kd = down; if (again) { h.drive = 1; h.style = 2; } else if (!down) h.drive = 0;
-      let bits = (I.sprint ? 64 : 0) | (H.switch ? 128 : 0) * (foe ? 1 : 0), style = O === 1 ? 2 : P4 === 1 ? 4 : I3 === 1 ? 3 : h.curl ? 1 : 0; bits |= (J === 2 || def && H.tackle ? 32 : 0) | (L === 2 ? 16 : 0) | (J === 1 ? 1 : 0) | (T === 1 ? 2 : 0) | (L === 1 ? 4 : 0) | (K === 1 && !h.drive || style ? 8 : 0);
+      // L twice before the ball is struck fires a cross in low.
+      const lb = L === 1; if (lb && !h.ld) { h.twice = this.t - (h.lt ?? -9) < .45 && this.owner === p && !((this.flight?.t ?? -9) >= h.lt); if (h.twice) { h.style = 2; h.styleT = this.t; } else { h.lt = this.t; if (h.style === 2) h.style = 0; } } else if (!lb) { if (h.ld && !h.twice) h.lt = this.t; h.twice = false; } h.ld = lb;
+      let bits = (I.sprint ? 64 : 0) | (H.switch ? 128 : 0) * (foe ? 1 : 0), style = O === 1 ? 2 : P4 === 1 ? 4 : I3 === 1 ? 3 : h.curl ? 1 : 0; bits |= (J === 2 || def && H.tackle ? 32 : 0) | (L === 2 ? 16 : 0) | (J === 1 ? 1 : 0) | (T === 1 ? 2 : 0) | (lb && !h.twice ? 4 : 0) | (K === 1 && !h.drive || style ? 8 : 0);
       // The arrows let go in the same moment as the key still count as the aim.
       if (Math.hypot(x, z) > .3) { h.ax = x; h.az = z; h.at = this.t; } else if ((bits & 15 || this.t - (h.kt || -9) < .12) && this.t - (h.at || -9) < .25) { x = h.ax; z = h.az; h.at = this.t; } if (bits & 15) h.kt = this.t;
       if (h.style && !(bits & 8) && this.t - h.styleT < 1.2) style = h.style; else if (bits & 8) { h.style = style; h.styleT = this.t; }
