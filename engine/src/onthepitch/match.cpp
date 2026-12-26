@@ -107,6 +107,16 @@ Player *Match::Cross(Player *by, const Vector3 &pointing, Vector3 &kick) {
 // Touchline: near the ball was enough to have it. A person's player keeps it
 // now unless the other man wins it: his tackling against the dribbling, less
 // when the body is in between. Who misses is out of it for a moment.
+bool Match::Staggers(Player *man, const Vector3 &push) {
+  if (!man->ExternalControllerActive() || !man->HasPossession() || man->GetTeam()->GetLastTouchPlayer() != man) return false;
+  if (man->staggerUntil_ms > GetActualTime_ms()) return true;
+  const float skill = man->GetStat(physical_balance) * 0.4f + man->GetStat(physical_agility) * 0.3f + man->GetStat(technical_dribble) * 0.3f;
+  if (boostrandom(0.0f, 1.0f) > NormalizedClamp(skill, 0.15f, 0.9f) + 0.15f) return false;
+  man->staggerUntil_ms = GetActualTime_ms() + 650;
+  man->staggerSide = signSide(push.GetAngle2D(man->GetDirectionVec()));
+  return true;
+}
+
 bool Match::Beaten(Player *by) {
   Team *team = GetTeam(1 - by->GetTeam()->GetID());
   if (!team->HasPeople() || !IsInPlay() || IsInSetPiece() || GetBallRetainer()) return false;
@@ -1583,6 +1593,7 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
         int tripType = 0;
         if (p1sensitivity > trip1threshold) tripType = 1;
         if (p1sensitivity > trip2threshold) tripType = 2;
+        if (tripType == 1 && Staggers(p1, bounceVec)) tripType = 0;  // Touchline
         if (tripType > 0) {
           DO_VALIDATION;
           p1->TripMe((p1->GetMovement() * 0.1f + p2->GetMovement() * 0.06f + bounceVec * 1.0f).GetNormalized(bounceVec), tripType);
@@ -1594,6 +1605,7 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
         int tripType = 0;
         if (p2sensitivity > trip1threshold) tripType = 1;
         if (p2sensitivity > trip2threshold) tripType = 2;
+        if (tripType == 1 && Staggers(p2, -bounceVec)) tripType = 0;  // Touchline
         if (tripType > 0) {
           DO_VALIDATION;
           p2->TripMe((p2->GetMovement() * 0.1f + p1->GetMovement() * 0.06f - bounceVec * 1.0f).GetNormalized(-bounceVec), tripType);
@@ -1680,7 +1692,7 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
                 Vector3 tripVec = p2->GetDirectionVec();
                 int tripType = 3; // sliding
                 if (p1->GetCurrentFunctionType() == e_FunctionType_Interfere) tripType = 1; // was 2
-                if (!(tripType == 1 && p1->beatenUntil_ms > GetActualTime_ms()))  // Touchline
+                if (!(tripType == 1 && (p1->beatenUntil_ms > GetActualTime_ms() || Staggers(p2, tripVec))))  // Touchline
                 p2->TripMe(tripVec, tripType);
                 referee->TripNotice(p2, p1, tripType);
               }
@@ -1693,7 +1705,7 @@ void Match::CheckHumanoidCollision(Player *p1, Player *p2,
                 Vector3 tripVec = p1->GetDirectionVec();
                 int tripType = 3; // sliding
                 if (p2->GetCurrentFunctionType() == e_FunctionType_Interfere) tripType = 1; // was 2
-                if (!(tripType == 1 && p2->beatenUntil_ms > GetActualTime_ms()))  // Touchline
+                if (!(tripType == 1 && (p2->beatenUntil_ms > GetActualTime_ms() || Staggers(p1, tripVec))))  // Touchline
                 p1->TripMe(tripVec, tripType);
                 referee->TripNotice(p1, p2, tripType);
               }

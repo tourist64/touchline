@@ -2079,6 +2079,9 @@ Vector3 HumanoidBase::CalculatePhysicsVector(Animation *anim, bool useDesiredMov
       // }
 
       maxChange *= powerFactor;
+      // Touchline: the man a person plays pushes off, and digs in to stop or turn, at once
+      if (static_cast<Player*>(player)->ExternalControllerActive() && (animType == e_DefString_Movement || animType == e_DefString_BallControl))
+        maxChange = std::max(maxChange * 1.35f, 0.022f);
 
       float desiredLength = toDesired.GetLength();
       float maxAddition = maxChange * timeStep_ms;
@@ -2093,6 +2096,7 @@ Vector3 HumanoidBase::CalculatePhysicsVector(Animation *anim, bool useDesiredMov
       DO_VALIDATION;
       float veloExp = 1.8f;
       float accelPower = 11.0f * accelerationMultiplier;
+      if (static_cast<Player*>(player)->ExternalControllerActive()) accelPower *= 1.35f;  // Touchline
       float falloffStartVelo = idleDribbleSwitch;
 
       if ((temporalMovement + toDesired).GetLength() > falloffStartVelo) {

@@ -166,6 +166,17 @@ void Ball::Foresee(const Vector3 &velocity, float x, float y, float z, Vector3 *
   CalculatePrediction();
 }
 
+void Ball::Swing(const Vector3 &around, float angle, float keep) {
+  const Vector3 from = positionBuffer - around;
+  positionBuffer = around + from.Get2D().GetRotated2D(angle) + Vector3(0, 0, from.coords[2]);
+  momentum = momentum.Get2D().GetRotated2D(angle) * keep + Vector3(0, 0, momentum.coords[2]);
+  Quaternion turn;
+  turn.SetAngleAxis(angle, Vector3(0, 0, 1));
+  rotation_ms = turn * rotation_ms * turn.GetInverse();
+  valid_predictions = 0;
+  CalculatePrediction();
+}
+
 BallSpatialInfo Ball::CalculatePrediction() {
   DO_VALIDATION;
   UpdatePredictions();
