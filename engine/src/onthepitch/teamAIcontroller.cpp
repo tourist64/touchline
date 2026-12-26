@@ -685,7 +685,9 @@ void TeamAIController::CalculateManMarking() {
 
   // new method
 
-  int numMarkedOpponents = team->HasPeople() ? 5 : 3;  // Touchline: was 3
+  // Touchline: was 3. More near our own goal, further up the lanes are held instead
+  const float ballDepth = match->GetBall()->Predict(0).coords[0] * team->GetDynamicSide();
+  int numMarkedOpponents = ballDepth > 15.0f ? (team->HasPeople() ? 5 : 4) : 3;
   //std::min(match->GetTeam(0)->GetActivePlayerCount(), match->GetTeam(1)->GetActivePlayerCount());
 
   const std::vector<TacticalOpponentInfo> &oppInfo = GetTacticalOpponentInfo();

@@ -426,6 +426,61 @@ void Animation::DirtyCache() {
     return values[clamp(frame, 0, 8)];
   }
 
+  // Touchline: a turn as an axis times an angle, and back
+  Vector3 TurnToVector(const Quaternion &q) {
+    const float sign = q.elements[3] < 0 ? -1.0f : 1.0f;
+    const Vector3 v(q.elements[0] * sign, q.elements[1] * sign, q.elements[2] * sign);
+    const float s = v.GetLength();
+    if (s < 0.00001f) return v * 2.0f;
+    return v * (2.0f * std::atan2(s, float(q.elements[3] * sign)) / s);
+  }
+  Quaternion VectorToTurn(const Vector3 &v) {
+    const float angle = v.GetLength();
+    Quaternion q(QUATERNION_IDENTITY);
+    if (angle > 0.00001f) q.SetAngleAxis(angle, v / angle);
+    return q;
+  }
+
+  // Touchline: Google pulled every joint to a new animation as fast as a limit
+  // let it, and stopped it dead when it got there. Here the joint goes on the
+  // way it was moving, and the difference dies out like a damped spring, so
+  // neither its place nor its speed ever jumps.
+  Quaternion Settle(MovementHistoryEntry &joint, const Animation *anim, int frame, const Quaternion &shown,
+                    const Quaternion &wanted, const Quaternion &next, float settle_sec) {
+    constexpr float dt = 0.01f;
+    const bool goesOn = joint.anim == anim && frame > joint.frame && frame <= joint.frame + 2;
+    if (joint.anim == nullptr) {
+      joint.behind = Vector3(0);
+      joint.closing = Vector3(0);
+      joint.spin = Vector3(0);
+    } else {
+      if (!goesOn) {
+        const Vector3 motion = TurnToVector(next * wanted.GetInverse()) / dt;
+        // where it would have been by now, had nothing changed
+        joint.behind = TurnToVector(VectorToTurn(joint.spin * dt) * shown * wanted.GetInverse());
+        joint.closing = joint.spin - motion;
+        const float most = 14.0f, fast = joint.closing.GetLength();
+        if (fast > most) joint.closing = joint.closing * (most / fast);
+        if (joint.behind.GetLength() > 0.95f * pi) {  // he was put somewhere else
+          joint.behind = Vector3(0);
+          joint.closing = Vector3(0);
+        }
+      } else {
+        const float w = 1.0f / settle_sec, e = std::exp(-w * dt);
+        const Vector3 j = (joint.closing + joint.behind * w) * dt;
+        joint.closing = (joint.closing - j * w) * e;
+        joint.behind = (joint.behind + j) * e;
+      }
+    }
+    joint.anim = anim;
+    joint.frame = frame;
+    const Quaternion result = (VectorToTurn(joint.behind) * wanted).GetNormalized();
+    joint.spin = TurnToVector(result * shown.GetInverse()) / dt;
+    const float turning = joint.spin.GetLength();
+    if (turning > 30.0f) joint.spin = joint.spin * (30.0f / turning);
+    return result;
+  }
+
   }  // namespace
 
   void BodyPose::ReadFrom(const NodeMap &nodeMap) {
@@ -553,190 +608,23 @@ void Animation::DirtyCache() {
           if (timeDiff_ms > 0) {
             DO_VALIDATION;
 
-            bool simpleMethod = true; // non-simple-method bug: initial orientation seems to be off
-
-            if (simpleMethod == false) {
-              DO_VALIDATION;
-
-              Quaternion identity(QUATERNION_IDENTITY);
-
-              //Quaternion currentRotation = (previousOrientation.GetRotationTo(currentOrientation)).GetNormalized() * (1.0f / (movementHistoryEntry->timeDiff_ms * 0.001f));
-              Quaternion currentRotation_per_ms = previousOrientation.GetRotationTo(currentOrientation).GetNormalized();
-              currentRotation_per_ms = currentRotation_per_ms.GetRotationMultipliedBy(1.0f / (float)movementHistoryEntry->timeDiff_ms);// already normalized in function
-              //currentOrientation.Normalize();
-              //currentRotation.Normalize();
-
-              // add some extra overall smoothness
-
-              orientation =
-                  orientation
-                      .GetSlerped(std::pow(1.0f - clamp(timeDiff_ms / 30.0f,
-                                                        0.0f, 1.0f),
-                                           0.5f) *
-                                      (0.5f + smoothFactor * 0.5f * beginBias),
-                                  currentOrientation)
-                      .GetNormalized();
-              //orientation = orientation.GetSlerped(pow(1.0f - clamp(timeDiff_ms / 30.0f, 0.0f, 1.0f), 0.5f), currentOrientation).GetNormalized();
-              //orientation = orientation.GetSlerped(0.9f + 0.1f * beginBias, currentOrientation).GetNormalized();
-
-              //float currentToDesiredDot = orientation.GetDotProduct(currentOrientation);
-              float currentToDesiredDot = orientation.MakeSameNeighborhood(currentOrientation);
-
-
-              // enforce max change
-
-              radian angleDiff_per_ms =
-                  2.0f * std::acos(clamp(currentToDesiredDot, -1.0f, 1.0f)) /
-                  (float)timeDiff_ms;
-              radian maxDiff_per_ms = 5.0f * pi * 0.001f;
-              //if (nodeAnimation->nodeName.compare("body") == 0) maxDiff_per_ms = 3.0f * pi * 0.001f;
-              if (angleDiff_per_ms > maxDiff_per_ms) {
-                DO_VALIDATION;
-                // now make orientation into limited rotation * currentOrientation
-                float allowFraction = maxDiff_per_ms / angleDiff_per_ms;
-                Quaternion desiredRotation = currentOrientation.GetRotationTo(orientation).GetNormalized();
-                //if (desiredRotation.elements[3] < 0) desiredRotation.elements[3] = -desiredRotation.elements[3];
-                orientation = desiredRotation.GetRotationMultipliedBy(allowFraction) * currentOrientation;
-                orientation.Normalize();
-              }
-
-              /*
-                      // noms too much cpu?
-                      // damping (maybe useful:
-                 http://www.freebasic.net/forum/viewtopic.php?t=9769 )
-                      Quaternion desiredRotation_per_ms =
-                 currentOrientation.GetRotationTo(orientation).GetNormalized();
-                      desiredRotation_per_ms =
-                 desiredRotation_per_ms.GetRotationMultipliedBy(1.0f /
-                 (float)timeDiff_ms);
-                      //assert(currentRotation_per_ms.GetDotProduct(desiredRotation_per_ms)
-                 >= 0.0f);
-                      //float dot =
-                 currentRotation_per_ms.MakeSameNeighborhood(desiredRotation_per_ms);
-                      Quaternion dampingRotation_per_ms =
-                 currentRotation_per_ms.GetRotationTo(desiredRotation_per_ms).GetNormalized();
-                      dot =
-                 dampingRotation_per_ms.GetDotProduct(currentRotation_per_ms);
-                      radian angle_sec = 2.0f * acos(clamp(dot, -1.0f, 1.0f)) *
-                 1000.0f; // basically: angle between desired and current
-                 rotation (per second) if (angle_sec > 0.0f) { DO_VALIDATION;
-                        radian dampAngle_sec = 0.15f * pi;
-                        float dampFactor = NormalizedClamp(dampAngle_sec, 0.0f,
-                 angle_sec);
-
-                        if (currentRotation_per_ms.GetDotProduct(identity) <
-                 desiredRotation_per_ms.GetDotProduct(identity)) dampFactor
-                 = 1.0f; // slowing down joints is easier than accelerating
-
-                        // now change (hax!) currentRotation so that it's closer
-                 to the desiredRotation
-                        //XXcurrentRotation_per_ms =
-                 dampingRotation_per_ms.GetRotationMultipliedBy(dampFactor) *
-                 currentRotation_per_ms;
-                      }
-              */
-              /*
-                      Quaternion extrapolatedOrientation =
-                 currentRotation_per_ms.GetRotationMultipliedBy(timeDiff_ms) *
-                 currentOrientation;
-                      //Quaternion extrapolatedOrientation =
-                 desiredRotation_per_ms.GetRotationMultipliedBy(timeDiff_ms) *
-                 currentOrientation; extrapolatedOrientation.Normalize();
-
-                      // now we want to go from current to new orientation, but
-                 we can only differ so much from the rotation from previous to
-                 current orientation float maxTimeDiff_ms = 30.0f; // higher ==
-                 smoother. in this amount of time, we can change direction
-                 completely.
-                      //if ((nodeAnimation->nodeName.compare("body") == 0 ||
-                 nodeAnimation->nodeName.compare("middle") == 0)) maxTimeDiff_ms
-                 = 60.0f; float movementInfluence = 1.0f - clamp(timeDiff_ms /
-                 maxTimeDiff_ms, 0.0f, 1.0f); movementInfluence =
-                 pow(movementInfluence, 0.5f); // influence of old movement
-                 wears off in exponential fashion (source: laws of nature)
-                      //movementInfluence *= 0.5f + beginBias * 0.5f;
-                      //movementInfluence *= beginBias;
-                      //movementInfluence = 1.0f;
-
-                      orientation = orientation.GetSlerped(movementInfluence,
-                 extrapolatedOrientation).GetNormalized();
-              */
-
-              Quaternion desiredRotation_per_ms = currentOrientation.GetRotationTo(orientation).GetNormalized();
-              desiredRotation_per_ms = desiredRotation_per_ms.GetRotationMultipliedBy(1.0f / (float)timeDiff_ms);
-
-              // now get the resulting rotation, which is the current rotation, converged as much towards the desired rotation as allowed, based upon maximum rotational angle change per time unit
-              Quaternion resultingRotation_per_ms = desiredRotation_per_ms;
-              float currentToDesiredRotationDot = desiredRotation_per_ms.MakeSameNeighborhood(currentRotation_per_ms);
-              radian angleDiff_per_ms_per_s =
-                  2.0f *
-                  std::acos(clamp(currentToDesiredRotationDot, -1.0f, 1.0f)) /
-                  ((float)timeDiff_ms * 0.001f);
-              radian maxDiff_per_ms_per_s = 0.2f * pi;//0.15f
-              // braking is easier than accelerating
-              //if (identity.MakeSameNeighborhood(desiredRotation_per_ms) > identity.MakeSameNeighborhood(currentRotation_per_ms)) maxDiff_per_ms_per_s = 0.4f * pi;
-              //if (nodeAnimation->nodeName.compare("body") == 0) maxDiff_per_ms_per_s = 0.1f * pi;
-              if (angleDiff_per_ms_per_s > maxDiff_per_ms_per_s) {
-                DO_VALIDATION;
-                // now make desiredRotation_per_ms into limited rotation * currentRotation_per_ms
-                float allowFraction = maxDiff_per_ms_per_s / angleDiff_per_ms_per_s;
-                Quaternion desiredRotationRotation = currentRotation_per_ms.GetRotationTo(desiredRotation_per_ms).GetNormalized();
-                //if (desiredRotation.elements[3] < 0) desiredRotation.elements[3] = -desiredRotation.elements[3];
-                resultingRotation_per_ms = desiredRotationRotation.GetRotationMultipliedBy(allowFraction) * currentRotation_per_ms;
-                resultingRotation_per_ms.Normalize();
-              }
-
-              //Quaternion resultingRotation_per_ms = desiredRotation_per_ms.GetLerped(movementInfluence, currentRotation_per_ms);
-              Quaternion resultingOrientation = resultingRotation_per_ms.GetRotationMultipliedBy(timeDiff_ms) * currentOrientation;
-
-              orientation = orientation.GetSlerped(beginBias, resultingOrientation).GetNormalized();
-              //orientation = resultingOrientation;
-
-              // add some extra overall smoothness
-              //orientation = orientation.GetSlerped(pow(1.0f - clamp(timeDiff_ms / 30.0f, 0.0f, 1.0f), 0.5f) * (0.6f + 0.2f * beginBias), currentOrientation).GetNormalized();
-              //orientation = (identity.GetRotationTo(orientation).GetNormalized().GetRotationMultipliedBy(0.1f) * orientation).GetNormalized();
-              //orientation = orientation.GetSlerped(pow(1.0f - clamp(timeDiff_ms / 30.0f, 0.0f, 1.0f), 0.5f) * (0.2f + 0.1f * beginBias), currentOrientation).GetNormalized();
-              //orientation = orientation.GetSlerped(0.3f + beginBias * 0.2f, currentOrientation).GetNormalized(); // incorrect! incorporate timeDiff_ms into this somehow, whilst still allowing for less influence than the above version
-
-            }
-
-            else {  // if (simpleMethod == true) { DO_VALIDATION;
-
-              // With a bias of 0, GetSlerped() returns the same orientation.
-              if (currentBias != 0.0f) {
-                orientation = orientation.GetSlerped(currentBias, currentOrientation);
-              }
-              orientation.Normalize();
-
-              // maximum rotational velocity
-              float dot = orientation.MakeSameNeighborhood(currentOrientation);
-              // Most rotations are far below the limit: the lowest value of
-              // maxAngle_per_second (below) is 7.06 rad/s, or 23.5 rad/s for
-              // a beginBias of 0. In 10 ms, the two values of `dot` here are
-              // rotations of 6.4 rad/s and 21.9 rad/s.
-              if (timeDiff_ms != 10 ||
-                  !(dot > (beginBias == 0.0f ? 0.994f : 0.9995f))) {
-              radian angle_per_second = 2.0f *
-                                        std::acos(clamp(dot, -1.0f, 1.0f)) /
-                                        ((float)timeDiff_ms * 0.001f);
-              radian maxAngle_per_second = 7.5f * pi;//5.5f * pi;
-              //if (nodeAnimation->nodeName.compare("body") == 0) maxAngle_per_second *= 0.8f;
-              if (nodeAnimation->nodeName == left_elbow) maxAngle_per_second *= 1.2f;
-              else if (nodeAnimation->nodeName == right_elbow) maxAngle_per_second *= 1.2f;
-              else if (nodeAnimation->nodeName == left_knee) maxAngle_per_second *= 1.2f;
-              else if (nodeAnimation->nodeName == right_knee) maxAngle_per_second *= 1.2f;
-              else if (nodeAnimation->nodeName == left_ankle) maxAngle_per_second *= 1.6f;
-              else if (nodeAnimation->nodeName == right_ankle) maxAngle_per_second *= 1.6f;
-              maxAngle_per_second = (0.3f + 0.7f * (1.0f - beginBias)) * maxAngle_per_second;
-              //if (nodeAnimation->nodeName.compare("body") == 0) maxAngle_per_second = 3.0f * pi;
-              if (angle_per_second > maxAngle_per_second) {
-                DO_VALIDATION;
-                float allowFraction = maxAngle_per_second / angle_per_second;
-                Quaternion desiredRotation = currentOrientation.GetRotationTo(orientation).GetNormalized();
-                orientation = (desiredRotation.GetRotationMultipliedBy(allowFraction) * currentOrientation).GetNormalized();
-              }
+            // the same joint one frame on tells how the new animation moves
+            Quaternion next = orientation;
+            if (poses && frame + 1 < GetFrameCount()) {
+              next = GetPoses(frame + 1)[index].orientation;
+              if (nodeAnimation->nodeName == body) {
+                Quaternion rotZ;
+                rotZ.SetAngleAxis(baseRot, Vector3(0, 0, 1));
+                next = (rotZ * next).GetNormalized();
               }
             }
+            // feet and knees have to be on time for the ball, the rest may take longer
+            const BodyPart part = nodeAnimation->nodeName;
+            const bool leg = part == left_thigh || part == right_thigh || part == left_knee || part == right_knee ||
+                             part == left_ankle || part == right_ankle;
+            orientation = Settle(*movementHistoryEntry, this, frame, currentOrientation, orientation, next,
+                                 leg ? 0.040f : part == body ? 0.055f : 0.075f);
+            orientation.Normalize();
 
           }  // timeDiff_ms > 0
           movementHistoryEntry->orientation = currentOrientation;

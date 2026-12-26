@@ -231,11 +231,21 @@ e_FunctionType StringToFunctionType(e_DefString fun);
     Quaternion orientation;
     int timeDiff_ms = 0;
     BodyPart nodeName;
+    // Touchline: see Settle in animation.cpp
+    Vector3 spin;       // how fast the joint is seen to turn, rad/s
+    Vector3 behind;     // how far it still is from where the animation has it
+    Vector3 closing;    // and how fast that changes
+    const void *anim = nullptr;
+    int frame = -1;
     void ProcessState(EnvState* state) { DO_VALIDATION;
       state->process(position);
       state->process(orientation);
       state->process(timeDiff_ms);
       state->process(nodeName);
+      state->process(spin);
+      state->process(behind);
+      state->process(closing);
+      state->process(frame);
     }
   };
 

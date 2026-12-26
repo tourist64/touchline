@@ -786,7 +786,24 @@ void HumanoidBase::PreparePutBuffers() {
 
 void HumanoidBase::FetchPutBuffers() {
   DO_VALIDATION;
-  animApplyBuffer.anim->Apply(pose, animApplyBuffer.frameNum, -1, animApplyBuffer.smooth, animApplyBuffer.smoothFactor, animApplyBuffer.position, animApplyBuffer.orientation, animApplyBuffer.offsets, &movementHistory, 10, animApplyBuffer.noPos);
+  // Touchline: turning the head, holding an arm out and shortening the stride
+  // were switched on and off from one step to the next. They come and go now.
+  for (int i = 0; i < body_part_max; i++) {
+    BiasedOffset &now = easedOffsets[BodyPart(i)];
+    BiasedOffset wanted = animApplyBuffer.offsets[BodyPart(i)];
+    constexpr float ease = 0.11f;
+    if (wanted.bias > 0.001f) {
+      if (now.bias < 0.01f) {
+        now.orientation = wanted.orientation;
+      } else {
+        wanted.orientation.MakeSameNeighborhood(now.orientation);
+        now.orientation = now.orientation.GetLerped(ease, wanted.orientation).GetNormalized();
+      }
+    }
+    now.bias += (wanted.bias - now.bias) * ease;
+    if (now.bias < 0.001f) now.bias = 0.0f;
+  }
+  animApplyBuffer.anim->Apply(pose, animApplyBuffer.frameNum, -1, animApplyBuffer.smooth, animApplyBuffer.smoothFactor, animApplyBuffer.position, animApplyBuffer.orientation, easedOffsets, &movementHistory, 10, animApplyBuffer.noPos);
   poseChanged = true;
 }
 
@@ -2051,6 +2068,9 @@ Vector3 HumanoidBase::CalculatePhysicsVector(Animation *anim, bool useDesiredMov
     if (mod_MaxChange) {
       DO_VALIDATION;
       float maxChange = 0.03f;
+      // Touchline: 30 m/s2 is three times what studs hold on grass. Runs and touches
+      // build up and die down as a body does; saves, tackles and falls stay as they were
+      if (animType == e_DefString_Movement || animType == e_DefString_BallControl) maxChange = 0.019f;
       if (animType== e_DefString_Trip) maxChange *= 0.7f;
       if (animType== e_DefString_Sliding) maxChange = 0.1f;
       // no power first few frames, so transitions are smoother
@@ -2081,7 +2101,7 @@ Vector3 HumanoidBase::CalculatePhysicsVector(Animation *anim, bool useDesiredMov
       maxChange *= powerFactor;
       // Touchline: the man a person plays pushes off, and digs in to stop or turn, at once
       if (static_cast<Player*>(player)->ExternalControllerActive() && (animType == e_DefString_Movement || animType == e_DefString_BallControl))
-        maxChange = std::max(maxChange * 1.35f, 0.022f);
+        maxChange = std::max(maxChange * 2.0f, 0.022f);
 
       float desiredLength = toDesired.GetLength();
       float maxAddition = maxChange * timeStep_ms;

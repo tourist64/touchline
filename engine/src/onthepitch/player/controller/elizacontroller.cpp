@@ -491,8 +491,11 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
         Player *opp = match->GetTeam(abs(team->GetID() - 1))
                           ->GetDesignatedTeamPossessionPlayer();
 
-        int huntingPlayersNum =
-            2;  // remember, this includes players with man marking id that are
+        // Touchline: was always 2, and the ball drew a crowd. One man goes, the
+        // rest keep the shape; near our own goal a second one helps him
+        const float dangerDistance =
+            (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) - opp->GetPosition()).GetLength();
+        int huntingPlayersNum = dangerDistance < 30.0f ? 2 : 1;  // remember, this includes players with man marking id that are
                 // not controlled by this hunting code
         std::vector<Player *> closestPlayers;
         AI_GetClosestPlayers(team,
@@ -906,6 +909,13 @@ void ElizaController::GetOnTheBallCommands(
   float passWeight = 1.0f;
   float passMinimum = 0.2f * (1.0f - AI_GetMindSet(CastPlayer()->GetDynamicFormationEntry().role)) - longPossessionFactor * 0.1f;
 
+  // Touchline: with a man on him, or after a while on the ball, he also plays it
+  // square or back to somebody free. Before, a pass always had to gain ground.
+  const float pressure = 1.0f - NormalizedClamp(CastPlayer()->GetClosestOpponentDistance(), 1.5f, 5.0f);
+  const float recycle = std::max(pressure, longPossessionFactor);
+  tacticalImprovementThreshold -= 0.16f * recycle;
+  tacticalDiffWeight = tacticalDiffWeight * (1.0f - 0.6f * recycle) + 1.0f * 0.6f * recycle;
+
   float totalWeight2 = tacticalDiffWeight + passWeight;
 
   // name says it all
@@ -986,8 +996,9 @@ void ElizaController::GetOnTheBallCommands(
 
         totalRating /= totalWeight2;
 
+        const bool gains = tacticalDiffRating > 0.0f;  // Touchline: a ball back has to be a safe one
         if (totalRating > bestTotalRating && totalRating > passThreshold &&
-            mateRating.passRating > passMinimum) {
+            mateRating.passRating > (gains ? passMinimum : 0.65f)) {
           DO_VALIDATION;
           bestTotalRating = totalRating;
           bestMateRating = mateRating;
@@ -1045,7 +1056,12 @@ void ElizaController::GetOnTheBallCommands(
                      .GetLength(),
                  0.0f, 16.0f);
   idealShotPosFactor = curve(idealShotPosFactor, 1.0f);
-  if (idealShotPosFactor > 0.1f) {
+  // Touchline: now and then from further out, when nobody is on him
+  const Vector3 fromGoal = player->GetPosition() - Vector3(pitchHalfW * -team->GetDynamicSide(), 0, 0);
+  const bool longShot = idealShotPosFactor <= 0.1f && fromGoal.GetLength() < 28.0f && fabs(fromGoal.coords[1]) < 15.0f &&
+                        CastPlayer()->GetClosestOpponentDistance() > 1.8f &&
+                        boostrandom(0.0f, 1.0f) < 0.03f + 0.12f * player->GetStat(technical_shot);
+  if (idealShotPosFactor > 0.1f || longShot) {
     DO_VALIDATION;
     float odds1 = _GetPassingOdds(
         Vector3((pitchHalfW + 1.0f) * -team->GetDynamicSide(), -3.6f, 0),
@@ -1158,7 +1174,9 @@ float ElizaController::_GetPassingOdds(
   DO_VALIDATION;
 
   float initialTargetDistance = (targetPlayer->GetPosition() - player->GetPosition()).GetLength();
-  if (passType == e_FunctionType_HighPass && initialTargetDistance < 10.0f) return 0.0f;
+  // Touchline: a short ball goes along the ground, unless it is a cross
+  const bool crossing = player->GetPosition().coords[0] * -team->GetDynamicSide() > pitchHalfW - 25.0f && fabs(player->GetPosition().coords[1]) > 14.0f;
+  if (passType == e_FunctionType_HighPass && initialTargetDistance < (crossing ? 10.0f : 22.0f)) return 0.0f;
   float estimatedTime_sec = 0.7f + initialTargetDistance * 0.03f;
 
   Vector3 target = targetPlayer->GetPosition() + targetPlayer->GetMovement() * clamp(estimatedTime_sec, 0.0f, 0.5f); // time needed to brake
