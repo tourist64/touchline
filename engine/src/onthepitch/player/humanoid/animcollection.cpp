@@ -475,6 +475,21 @@ void AnimCollection::Load() {
 
         _PrepareAnim(animation, playerNode, bodyParts, nodeMap, false);
 
+        // Touchline: a headed pass serves as a headed shot too. There were only four shots for a ball in the
+        // air and none for a man who jogs or runs, so a cross came off his chest and hardly ever off his head.
+        if (files[i].find("/pass/") != std::string::npos && files[i].find("header") != std::string::npos) {
+          Animation *header = new Animation();
+          std::shared_ptr<FootballAnimationExtension> touches(new FootballAnimationExtension(header));
+          header->AddExtension("football", touches);
+          header->Load(files[i]);
+          if (mirror == 1) header->Mirror();
+          header->SetVariable("type", "shot");
+          header->SetAnimType(e_DefString_Shot);
+          header->SetVariable("touch_maxpowerfactor", "0.17");
+          header->SetVariable("outgoingballdirection_maxdeviation", "0.45");  // a glance to either side
+          _PrepareAnim(header, playerNode, bodyParts, nodeMap, false);
+        }
+
         /* disabled: too many side effects, should just make the most important
         of these manually
 

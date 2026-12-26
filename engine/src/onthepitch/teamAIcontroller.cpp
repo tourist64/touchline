@@ -405,6 +405,9 @@ Vector3 TeamAIController::GetAdaptedFormationPosition(
   const float compact = 1.0f - NormalizedClamp(fadingTeamPossessionAmount - 0.5f, 0.2f, 0.8f);
   adaptedDepth *= 1.0f - 0.38f * compact;
   adaptedWidth *= 1.0f - 0.24f * compact;
+  // and it is wider than it is long
+  adaptedWidth *= 1.14f;
+  adaptedDepth *= 0.88f;
 
   float offsetX =
       pitchHalfW * team->GetDynamicSide() *

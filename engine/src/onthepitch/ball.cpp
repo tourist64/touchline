@@ -29,8 +29,8 @@
 constexpr float bounce = 0.62f;  // 1 = full bounce, 0 = no bounce
 constexpr float linearBounce = 0.06f;  // bigger = more brake force
 constexpr float drag = 0.015f;  // bigger = more
-constexpr float friction = 0.04f;  // bigger = more
-constexpr float linearFriction = 1.6f;  // bigger = more, arbitrary scale;
+constexpr float friction = 0.022f;  // bigger = more. Touchline: was 0.04 with 1.6 below, a pass lost half its pace at once
+constexpr float linearFriction = 3.2f;  // bigger = more, arbitrary scale;
 constexpr float gravity = -9.81f;
 constexpr float grassHeight = 0.025f;
 

@@ -590,7 +590,7 @@ float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
   {
     const Vector3 ball = match->GetBall()->Predict(250).Get2D();
     const float outOfPlace = desiredVelocityFloat / distanceToVelocityMultiplier;
-    float calm = NormalizedClamp((player->GetPosition() - ball).GetLength(), 9.0f, 22.0f);
+    float calm = NormalizedClamp((player->GetPosition() - ball).GetLength(), 12.0f, 32.0f);
     // the ball in front of our own goal is no time to stroll
     const float danger = (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
     if (GetFadingTeamPossessionAmount() < 1.0f) calm *= 0.35f + 0.65f * NormalizedClamp(danger, 20.0f, 45.0f);
@@ -598,10 +598,10 @@ float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
     const float chance = (Vector3(-team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
     if (GetFadingTeamPossessionAmount() >= 1.0f) calm *= 0.3f + 0.7f * NormalizedClamp(chance, 25.0f, 55.0f);
     const bool standing = CastPlayer()->GetFloatVelocity() < 1.0f;
-    CastPlayer()->mayWalk = calm > 0.6f && outOfPlace < (CastPlayer()->mayWalk ? 7.0f : 5.0f);
+    CastPlayer()->mayWalk = calm > 0.6f && outOfPlace < (CastPlayer()->mayWalk ? 4.0f : 2.8f);
     if (outOfPlace < (standing ? 2.4f : 0.7f) * calm) return idleVelocity;
     adaptedDesiredVelocityFloat = std::min(adaptedDesiredVelocityFloat,
-        adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 0.95f * calm);
+        adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 1.6f * calm);
     desiredVelocityFloat = std::max(adaptedDesiredVelocityFloat, dribbleVelocity);
   }
   // don't use full overflow though
@@ -662,10 +662,10 @@ Vector3 ElizaController::GetSupportPosition_ForceField(
   float basePositionWeight = 0.7f;
   float overallWeight = 1.0f;
   float opponentRepelWeight = 0.3f * overallWeight;
-  float teammateRepelWeight = 0.4f * overallWeight;
+  float teammateRepelWeight = 0.8f * overallWeight;  // Touchline: was 0.4, men stood on each other's toes
   float ballRepelWeight = 1.0f * overallWeight;
   float runWeight = 1.0f * overallWeight;
-  float flockToPossessionPlayerWeight = 0.45f * overallWeight;
+  float flockToPossessionPlayerWeight = 0.3f * overallWeight;  // Touchline: was 0.45
 
   float webScale = 0.75f;
 

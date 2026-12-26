@@ -433,6 +433,7 @@ e_FunctionType StringToFunctionType(e_DefString fun);
       }
       void SetVariable(const std::string &name, const std::string &value);
       e_DefString GetAnimType() const { return cache_AnimType; }
+      void SetAnimType(e_DefString type) { cache_AnimType = type; }
 
       std::vector<NodeAnimation *> &GetNodeAnimations() { DO_VALIDATION;
         return nodeAnimations;

@@ -84,10 +84,19 @@ function plant(s, T0, sc, dt, jump) {
     const unit = (a) => { const l = len(a); return a.map(x => x / l); }; W[IX['thigh' + g]] = qm(turn(B, unit(k1)), W[IX['thigh' + g]]); W[IX['shin' + g]] = qm(turn(S, unit(k2)), W[IX['shin' + g]]);
   }
 }
+// A body leans into its run, and into a turn or a stop: the trunk goes over the way the speed and its change point.
+function lean(s, dt, fn) {
+  const L = s.lean ||= { x: 0, z: 0, ax: 0, az: 0, vx: s.vx || 0, vz: s.vz || 0 }, vx = s.vx || 0, vz = s.vz || 0;
+  if (dt > 0) {
+    const k = 1 - Math.exp(-dt / .09), ox = L.vx, oz = L.vz; L.vx += (vx - L.vx) * k; L.vz += (vz - L.vz) * k; const j = 1 - Math.exp(-dt / .12); L.ax += (clamp((L.vx - ox) / dt, -9, 9) - L.ax) * j; L.az += (clamp((L.vz - oz) / dt, -9, 9) - L.az) * j;
+    const on = fn < 4 ? 1 : 0, v = Math.hypot(L.vx, L.vz), run = .13 * clamp((v - 3.8) / 3.4, 0, 1) / (v || 1), i = 1 - Math.exp(-dt / .1); let x = (L.vx * run + L.ax * .016) * on, z = (L.vz * run + L.az * .016) * on; const l = Math.hypot(x, z); if (l > .24) { x *= .24 / l; z *= .24 / l; } L.x += (x - L.x) * i; L.z += (z - L.z) * i;
+  }
+  const a = Math.hypot(L.x, L.z); return a < .004 ? null : (w) => { const h = a * w / 2, n = Math.sin(h) / a; return [L.z * n, 0, -L.x * n, Math.cos(h)]; };
+}
 export function writeJoints(out, row, was, cur, e, a, f, s, dt = 0) {
   const o = HEAD + e * BODY; if (Math.hypot(cur[o] - was[o], cur[o + 1] - was[o + 1]) > .6) a = 1; for (let k = 0; k < 3; k++) POS[k] = was[o + k] + (cur[o + k] - was[o + k]) * a;
   for (let i = 0; i < 14; i++) { const n = o + 3 + i * 4, d = was[n] * cur[n] + was[n + 1] * cur[n + 1] + was[n + 2] * cur[n + 2] + was[n + 3] * cur[n + 3], g = d < 0 ? -(1 - a) : 1 - a; const x = was[n] * g + cur[n] * a, y = was[n + 1] * g + cur[n + 1] * a, z = was[n + 2] * g + cur[n + 2] * a, w = was[n + 3] * g + cur[n + 3] * a, l = Math.hypot(x, y, z, w) || 1, q = Q[i]; q[0] = x / l; q[1] = z / l; q[2] = -y / l; q[3] = w / l; } // their axes (left, back, up) to ours (left, up, forward)
-  const moved = Math.hypot(POS[0] - (s.px ?? 1e9), POS[1] - s.pz) > .8; s.px = POS[0]; s.pz = POS[1]; let whole = Q[WHOLE]; if (f < 0) whole = qm([0, 1, 0, 0], whole); const body = qm(whole, Q[TRUNK]), chest = qm(body, Q[MID]), set = (n, q) => { W[IX[n]] = q; }; set('hips', body); set('spine', qm(body, halfway(Q[MID]))); set('chest', chest); set('neck', qm(chest, halfway(Q[NECK]))); set('head', qm(chest, Q[NECK]));
+  const moved = Math.hypot(POS[0] - (s.px ?? 1e9), POS[1] - s.pz) > .8; s.px = POS[0]; s.pz = POS[1]; let whole = Q[WHOLE]; if (f < 0) whole = qm([0, 1, 0, 0], whole); const tilt = lean(s, dt, cur[o + 60]), body = qm(whole, Q[TRUNK]), over = (q, w) => tilt ? qm(tilt(w), q) : q, chest = over(qm(body, Q[MID]), 1), set = (n, q) => { W[IX[n]] = q; }; set('hips', over(body, .35)); set('spine', over(qm(body, halfway(Q[MID])), .7)); set('chest', chest); set('neck', qm(chest, halfway(Q[NECK]))); set('head', over(qm(chest, Q[NECK]), -.45));
   for (const [g, i] of [['L', 0], ['R', 1]]) { set('clav' + g, chest); const u = qm(chest, Q[SHOULDER + i]), fa = qm(u, Q[ELBOW + i]), th = qm(body, Q[THIGH + i]), kn = qm(th, Q[KNEE + i]), an = qm(kn, Q[ANKLE + i]); set('uarm' + g, qm(u, AL['uarm' + g])); set('farm' + g, qm(fa, AL['farm' + g])); set('hand' + g, qm(fa, AL['hand' + g])); set('thigh' + g, qm(th, AL['thigh' + g])); set('shin' + g, qm(kn, AL['shin' + g])); set('foot' + g, an); set('toe' + g, an); }
   const sc = s.scale || 1, gx = (s.girth || 1) * sc, T = TMPP; T[0] = POS[0] * f; T[1] = (.945 + POS[2]) * SC * sc; T[2] = -POS[1] * f; plant(s, [T[0], T[1], T[2]], sc, dt, moved);
   for (let i = 0; i < NB; i++) {

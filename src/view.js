@@ -10,7 +10,7 @@ const V = THREE.Vector3, RF = 30, RN = RF * 14;
 // picture, and draws back when your man and the ball are far apart.
 // h height, b how far back from the play, fov the lens, fz how much it travels across the pitch, tr how much
 // along it (the rest is made up by turning), lk where it looks across the pitch, max how far along it goes.
-export const CAMS = { 'Tele Broadcast': { h: 27, b: 81.5, fov: 19.4, fz: .42, tr: 1, lk: 1, max: 38, up: 0 }, 'Co-op': { h: 38, b: 50, fov: 28, fz: .5, tr: .96, lk: -1.5, max: 34, up: 0, group: 1 } };
+export const CAMS = { 'Tele Broadcast': { h: 27, b: 81.5, fov: 19.4, fz: .42, tr: .36, lk: 1, max: 38, up: 0 }, 'Co-op': { h: 38, b: 50, fov: 28, fz: .5, tr: .6, lk: -1.5, max: 34, up: 0, group: 1 } };
 export class View {
   constructor(stage, crowd) { this.g = stage; this.c = crowd; this.cam = stage.cam; this.p = new V(0, 20, 60); this.l = new V(); this.f = 26; this.mode = 'broadcast'; this.kind = 'Tele Broadcast'; this.shake = 0; this.rec = []; this.ri = 0; this.rt = 0; this.bp = new V(); this.kx = 0; this.kz = 0; this.kt = 0; this.t = 0; this.tmp = new V(); this.guides = new Guides(stage.sc); }
   setMatch(m, kits) {
@@ -32,12 +32,14 @@ export class View {
     const m = this.m, o = m.owner, s = o && this.s[o.vi], v = s ? Math.hypot(s.vx, s.vz) : 0; let k = this.ko || 0, w = this.kw || 0, on = false;
     if (s && v > 3.6 && m.state === 'play' && m.b.y < .3) {
       const ux = s.vx / v, uz = s.vz / v, dx = bx - s.x, dz = bz - s.z, ahead = dx * ux + dz * uz, aside = Math.abs(dz * ux - dx * uz), toe = Math.max((s.lx - s.x) * ux + (s.lz - s.z) * uz, (s.rx - s.x) * ux + (s.rz - s.z) * uz);
-      if (ahead > .15 && ahead < 1 && aside < .4 && Math.hypot(m.b.vx, m.b.vz) < v + 3.5) { on = true; if (toe > ahead + k - .2 && toe > this.kt && w <= 0 && k < .06) w = .9 + .26 * v; this.kx = ux; this.kz = uz; }
+      if (ahead > .15 && ahead < 1 && aside < .4 && Math.hypot(m.b.vx, m.b.vz) < v + 3.5) { on = true; if (toe > ahead + k - .2 && toe > this.kt && w <= 0 && k < .06) { this.kf = clamp((v - 4.6) / 2, 0, 1) * this.room(o); w = lerp(.9 + .26 * v, 2.75, this.kf); } this.kx = ux; this.kz = uz; }
       this.kt = toe;
     }
-    if (on) { w -= 13 * dt; k += w * dt; if (k <= 0) { k = 0; w = Math.max(0, w); } } else { k *= Math.exp(-22 * dt); w = 0; if (k < .004) k = 0; }
+    if (on) { w -= lerp(13, 7.5, this.kf || 0) * dt; k += w * dt; if (k <= 0) { k = 0; w = Math.max(0, w); } } else { k *= Math.exp(-22 * dt); w = 0; if (k < .004) k = 0; }
     this.ko = k; this.kw = w; return k;
   }
+  // 1 with nobody near: in the open he pushes it further ahead
+  room(o) { let d = 9; for (const q of this.m.all) if (q.team !== o.team && !q.off) d = Math.min(d, Math.hypot(q.x - o.x, q.z - o.z)); return clamp((d - 2.5) / 2.5, 0, 1); }
   blobs() { const L = []; const D = this.c.boneData, nb = this.c.nb * 12; for (let i = 0; i < this.list.length; i++) if (!this.list[i].hidden) L.push({ x: D[i * nb + 3], z: D[i * nb + 11], y: Math.max(0, D[i * nb + 7] - 1), r: .42 }); L.push({ x: this.bp.x, z: this.bp.z, y: this.bp.y, r: .13 }); this.g.setBlobs(L); }
   record(dt) { this.rt += dt; if (this.rt < 1 / RF) return; this.rt = Math.min(this.rt - 1 / RF, 1 / RF); const o = this.rec.length >= RN ? this.rec.shift() : { d: new Float32Array(this.c.boneData.length), q: new THREE.Quaternion(), p: new V() }; o.d.set(this.c.boneData); o.q.copy(this.g.ball.quaternion); o.p.copy(this.g.ball.position); o.n = [this.g.nets[0].u.hit.value.clone(), this.g.nets[1].u.hit.value.clone()]; o.t = this.m.t; this.rec.push(o); }
   // ---- replay: two angles of the last few seconds ----
@@ -55,7 +57,7 @@ export class View {
       const v = m.b, own = m.owner, vx = own ? own.vx : v.vx, vz = own ? own.vz : v.vz, k = m.poss, F = m.land, up = F && !own ? clamp((F.x - b.x) * .45, -11, 11) : 0, zup = up ? clamp((F.z - b.z) * .3, -5, 5) : 0, ahead = (up ? up : clamp(vx * .55, -6, 6)) + m.dir[k] * 2.2, tx = clamp(b.x + ahead, -K.max, K.max), tz = clamp((s?.kind === 'corner' && s.live && F && !own ? F.z * .6 + b.z * .25 : b.z) * K.fz + zup + clamp(vz * .2, -2, 2), -18, 20); if (this.sx === undefined || this.cutTo) { this.sx = tx; this.sz = tz; this.sv = 0; }
       const w = up ? 3 : 2.3, ax = w * w * (tx - this.sx) - 2 * w * (this.sv || 0); this.sv = (this.sv || 0) + ax * dt; this.sx += this.sv * dt; this.sz += (tz - this.sz) * (1 - Math.exp(-1.9 * dt)); const high = Math.max(0, b.y - 5), hk = 1 + .06 * (this.camH || 0), zk = 1 - .05 * (this.camZ || 0); sh = 38;
       const me = K.group && m.humans.find(h => h.ctrl && !h.ctrl.off)?.ctrl, gap = me && !set ? clamp(Math.hypot(me.x - b.x, (me.z - b.z) * 1.4) - 24, 0, 22) : 0; this.wd = lerp(this.wd || 0, gap / 22, 1 - Math.exp(-1.5 * dt));
-      { this.place(this.sx * K.tr, K.h * hk + high * .3 + this.wd * 6, this.sz * .75 + K.b, this.sx, K.up + high * .25, this.sz + K.lk, K.fov * zk * (1 + this.wd * .22) + high * .15, lerp(12, 3, Math.sqrt(this.soft || 0)), dt); } } }
+      { this.place(this.sx * K.tr, K.h * hk + high * .3 + this.wd * 6, this.sz * .75 + K.b, this.sx, K.up + high * .25, this.sz + K.lk, K.fov * zk * (1 - .08 * sst(22, 38, Math.abs(this.sx))) * (1 + this.wd * .22) + high * .15, lerp(12, 3, Math.sqrt(this.soft || 0)), dt); } } }
     if (this.p.z > 44) { const y = this.p.y - this.l.y, z = this.p.z - this.l.z, r = Math.hypot(y, z) || 1; this.nearClip = Math.max(1, ((this.p.z - 44) * z + (this.p.y - 1.4) * y) / r); } // cut away the stand the camera sits in, also while it leaves it for a close-up
     if (this.cam.near !== this.nearClip) { this.cam.near = this.nearClip; this.cam.updateProjectionMatrix(); }
     m.yaw = this.close && mode === 'broadcast' ? Math.atan2(this.l.x - this.p.x, -(this.l.z - this.p.z)) : 0;
