@@ -51,7 +51,7 @@ export class DeadBall {
     if (!this.sp.ready) { this.plan(); this.key = null; return { x: 0, z: 0, bits: 0 }; }
     // passes are the engine's own, towards the marker or wherever the arrows point
     if ((any('pass') || any('through')) && !this.key) { let ax = T.x - m.b.x, az = T.z - m.b.z; if (!still) { ax = x; az = z; } const l = Math.hypot(ax, az) || 1; if (this.kind === 'pen') return { x: d, z: 0, bits: 0 }; return { x: ax / l, z: az / l, bits: any('through') ? 2 : 1 }; }
-    const shot = ['shoot', 'finesse', 'low'].find(any), lob = any('lob');
+    const shot = ['shoot', 'low'].find(any), lob = any('lob');
     if (!this.key) {
       if (this.mode === 'spot' && shot && this.kind === 'free') { const ax = d * HL - m.b.x, az = -m.b.z, l = Math.hypot(ax, az); return { x: ax / l, z: az / l, bits: 8 }; } // from far out: just hit it
       if (lob && this.kind === 'free' && this.mode === 'goal') { const keep = [this.mode, this.to]; this.mode = 'spot'; this.spot(); this.go(onto(m, this.to, .62, this.spin(.5)), 0); this.mode = keep[0]; return { x: 0, z: 0, bits: 0 }; }
@@ -69,7 +69,7 @@ export class DeadBall {
   release(S) {
     const r = this.m.r, g = () => r() + r() - 1, off = this.pow - this.sweet, T = { ...this.to }, miss = Math.max(0, Math.abs(off) - .07); let pow = this.pow;
     if (this.mode === 'goal') {
-      const bad = this.kind === 'pen' ? .16 + this.hit * 1.5 * (1.15 - S * .5) : .34 + (1 - S) * .8 + miss * 1.6; T.z += g() * bad; T.y += g() * bad * .6 + Math.sign(off) * miss * (this.kind === 'pen' ? 2.6 : 4.6); T.y = Math.max(.12, T.y); if (this.key === 'low') { T.y = Math.min(T.y, .25); } if (this.key === 'finesse') pow *= .85; pow = Math.max(pow, .12);
+      const bad = this.kind === 'pen' ? .16 + this.hit * 1.5 * (1.15 - S * .5) : .34 + (1 - S) * .8 + miss * 1.6; T.z += g() * bad; T.y += g() * bad * .6 + Math.sign(off) * miss * (this.kind === 'pen' ? 2.6 : 4.6); T.y = Math.max(.12, T.y); if (this.key === 'low') { T.y = Math.min(T.y, .25); } pow = Math.max(pow, .12);
       this.good = this.kind === 'pen' ? this.hit < .22 && miss < .05 : miss < .03;
     } else { const bad = .5 + (1 - S) * 1.8; T.x += g() * bad; T.z += g() * bad; }
     this.kick = this.solve(T, pow); if (this.kind === 'corner' && this.pickRunner()) { this.state = 'box'; this.age = 0; this.armed = 0; return; }
@@ -79,7 +79,7 @@ export class DeadBall {
   men() { const { m, d } = this, T = this.to; return m.sides[this.sp.team].pl.filter(p => !p.off && !p.gk && p !== this.p && p.x * d > HL - 24 && Math.abs(p.z) < 21).sort((a, b) => Math.hypot(a.x - T.x, a.z - T.z) - Math.hypot(b.x - T.x, b.z - T.z)); }
   pickRunner() { const L = this.men(); if (!L.length) return null; return this.man = L.slice(0, 4).sort((a, b) => (b.d.hea ?? b.d.phy ?? 0) - (a.d.hea ?? a.d.phy ?? 0))[0]; }
   run(H, x, z) {
-    const m = this.m, p = this.man, l = Math.hypot(x, z), kick = ['lob', 'shoot', 'finesse', 'low', 'pass', 'through'].some(k => H[k]); this.age += DT;
+    const m = this.m, p = this.man, l = Math.hypot(x, z), kick = ['lob', 'shoot', 'low', 'pass', 'through'].some(k => H[k]); this.age += DT;
     G.run(1, this.sp.team, p.e % 11, x * m.f, -z * m.f, l < .15 ? 0 : H.sprint ? 7.4 : 4.6); p.dirx = x; p.dirz = z;
     if (this.state !== 'box') return null; if (H.switch && !this.sw) { const L = this.men(), q = L[(L.indexOf(p) + 1) % L.length]; if (q) { this.man = q; p.dirx = p.dirz = 0; } } this.sw = H.switch ? 1 : 0;
     if (!kick) this.armed = 1; if (kick && this.armed || this.age > WAIT) this.go(this.kick); return { x: 0, z: 0, bits: 0 };

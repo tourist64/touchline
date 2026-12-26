@@ -42,7 +42,7 @@ class AIControlledKeyboard {
     bool GetButton(e_ButtonFunction buttonFunction);
     void ResetNotSticky();
     void Latch();  // Touchline: remembers the buttons, so that a held key counts as one press
-    int shotStyle = 0;  // Touchline: 0 regular, 1 finesse, 2 low
+    int shotStyle = 0;  // Touchline: 0 regular, 1 finesse, 2 low, 3 chip, 4 power shot
     void SetButton(e_ButtonFunction buttonFunction, bool state);
     bool GetPreviousButtonState(e_ButtonFunction buttonFunction);
     blunted::Vector3 GetDirection();

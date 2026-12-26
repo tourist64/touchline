@@ -78,6 +78,8 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   const float power = clamp((std::pow(asked, 1.0f / 0.6f) * 940.0f) / 420.0f, 0.0f, 1.0f);
   const float deep = std::max(1.0f, pitchHalfW - from.coords[0] * side);
   const float skill = player->GetStat(technical_shot);
+  if (head) style = 0;
+  const bool chip = style == 3;
 
   // where the arrows point on the goal line, held inside the posts
   const float inside = goalHalfWidth - (style == 1 ? 0.38f : 0.5f);
@@ -91,7 +93,7 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   if (Player *keeper = match->GetTeam(1 - player->GetTeamID())->GetGoalie()) {
     const Vector3 k = keeper->GetPosition();
     const float kd = pitchHalfW - k.coords[0] * side;
-    if (kd < deep - 1.0f) {
+    if (kd < deep - 1.0f && !chip) {  // a chip goes over him
       const float shade = from.coords[1] + (k.coords[1] - from.coords[1]) * deep / (deep - kd);  // his shadow on the line
       if (fabs(y - shade) < 1.5f) {
         const float way = fabs(y - shade) > 0.4f ? signSide(y - shade) : -signSide(shade);
@@ -107,8 +109,10 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   } else {
     speed = (21.5f + 11.0f * std::pow(power, 0.75f)) * (0.88f + 0.2f * player->GetStat(physical_shotpower));
     z = 0.25f + 1.95f * std::pow(power, 1.5f) + 0.6f * std::pow(power, 4.0f) * NormalizedClamp(deep, 9.0f, 28.0f);
-    if (style == 1) { speed *= 0.82f; z = 0.7f + 1.6f * power; }
+    if (style == 1) { speed *= 0.9f; z = 0.5f + 1.3f * power; }
     if (style == 2) { speed *= 0.97f; z = 0.18f; }
+    if (chip) { speed = std::sqrt(9.81f * deep) * 1.05f; z = 0.2f + 2.6f * std::pow(power, 1.2f); }  // 1.5 to 2 of the 4 bars drop it in
+    if (style == 4) speed = std::min(38.0f, speed * 1.17f);
   }
 
   // how hard it is
@@ -125,7 +129,8 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
               (1.0f + 1.6f * turn + 0.5f * NormalizedClamp(pace, 5.0f, 8.0f) + 0.8f * pressed + 0.9f * volley +
                1.2f * stretch + 0.6f * NormalizedClamp(power, 0.8f, 1.0f));
   if (style == 1) off *= 0.8f;
-  speed *= (1.0f - 0.22f * stretch) * (1.0f - 0.25f * NormalizedClamp(turn, 0.45f, 1.0f));
+  if (style == 4) off *= 1.35f;
+  if (!chip) speed *= (1.0f - 0.22f * stretch) * (1.0f - 0.25f * NormalizedClamp(turn, 0.45f, 1.0f));
   auto chance = []() { return boostrandom(-1, 1) + boostrandom(-1, 1); };  // most of the time close to 0
   const float reach = sqrt(deep * deep + (y - from.coords[1]) * (y - from.coords[1]));
   y += chance() * 1.2f * off * reach;
@@ -139,8 +144,9 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   Vector3 best;
   float widest = -1.0f;
   for (int bend = style == 1 ? -1 : 0; bend <= 1; bend += 2) {
-    const float curl = style == 1 ? bend * 34.0f : boostrandom(-5, 5), dip = head ? 0.0f : style == 1 ? 6.0f : 14.0f * power;
+    const float curl = style == 1 ? bend * 34.0f : boostrandom(-5, 5), dip = head || chip ? 0.0f : style == 1 ? 6.0f : 14.0f * power;
     float turned = 0.0f, up = clamp((z - from.coords[2]) / far + 4.9f * far / (speed * speed), -0.5f, 0.7f);
+    if (chip) up = 0.8f;
     Vector3 kick;
     float s[3];
     for (int i = 0; i < 7; i++) {
@@ -154,7 +160,8 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
       const float aside = along.coords[0] * miss.coords[1] - along.coords[1] * miss.coords[0], high = path[k].coords[2] - z;
       if (fabs(aside) < 0.04f && fabs(high) < 0.05f) break;
       turned -= aside / far * 0.95f;
-      up = clamp(up - high / far * 0.9f, -0.6f, 0.8f);
+      if (chip) speed *= clamp(1.0f - high / far * 0.5f, 0.7f, 1.4f);  // the loft stays, the weight changes
+      else up = clamp(up - high / far * 0.9f, -0.6f, 0.8f);
     }
     // a curled one starts outside the post and comes back in
     const float outside = (from.coords[1] + kick.coords[1] / std::max(1.0f, kick.coords[0] * side) * deep - y) * signSide(y);

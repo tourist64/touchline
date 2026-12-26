@@ -36,9 +36,11 @@ Then open the address it prints. `npm test` plays matches, six career seasons an
 | Space | sprint | sprint |
 | J | pass | standing tackle |
 | L | lob or cross | sliding tackle |
-| K | shoot: hold for pace and height, arrows pick the side | |
-| F | finesse shot | |
-| O | low shot | |
+| K | shoot: hold for pace and height, arrows pick the side| |
+| F held with K | finesse shot: curls | |
+| O, or K again during the swing | low driven shot | |
+| I | chip | |
+| U | power shot: faster, slower to hit, harder to place | |
 | ; | through ball | |
 
 Press J, L or K while the ball is in the air to head or volley it. Marking, containing and changing player happen by themselves (Q changes player too). Every menu works with the keyboard or the mouse, and takes your club's colours.

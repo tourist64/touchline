@@ -124,10 +124,12 @@ void HumanController::RequestCommand(PlayerCommandQueue &commandQueue) {
   if (actionMode == 2) {
     DO_VALIDATION;
 
-    if (!hid->GetButton(actionButton) ||
+    // Touchline: a power shot takes a longer swing, so there is time to close it down
+    const int windup_ms = actionButton == e_ButtonFunction_Shot && hid->shotStyle == 4 && !match->IsInSetPiece() ? 220 : 0;
+    if ((!hid->GetButton(actionButton) && actionBufferTime_ms >= windup_ms) ||
         (hid->GetButton(actionButton) &&
          gauge_ms >
-             500) ||  // allow anim to kick in before queue is complete (before
+             500 + windup_ms) ||  // allow anim to kick in before queue is complete (before
                       // button is released), it will usually touch ball after
                       // the remaining time anyway, so we still have time to add
                       // more power, yet still respond as fast as possible
