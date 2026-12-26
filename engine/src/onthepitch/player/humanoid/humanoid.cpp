@@ -319,6 +319,37 @@ void Humanoid::Steer() {
   if (his) match->GetBall()->Swing(here, turn);
 }
 
+// Touchline: Google's players brake as their pass animation does, from a sprint
+// to a walk. A pass on the run is part of the run: he keeps most of his speed
+// through the kick, and is back in his stride soon after the ball has gone.
+void Humanoid::Carry() {
+  const e_FunctionType type = currentAnim.functionType;
+  if (type != e_FunctionType_ShortPass && type != e_FunctionType_LongPass && type != e_FunctionType_HighPass) return;
+  const unsigned int frame = currentAnim.frameNum;
+  if (frame == 0) runUp = spatialState.movement;
+  if (!match->IsInPlay() || match->IsInSetPiece() || currentAnim.touchFrame < 0 || currentAnim.frameNum <= currentAnim.touchFrame ||
+      frame + 1 >= currentAnim.positions.size() || team->GetLastTouchPlayer() != CastPlayer() || runUp.GetLength() < 2.5f ||
+      !currentAnim.anim->GetVariableCache().outgoing_special_state().empty()) return;
+  if (currentAnim.frameNum == currentAnim.touchFrame + 1) CastPlayer()->strideUntil_ms = match->GetActualTime_ms() + 900;
+  // less of it when the ball goes back the way he came
+  const float along = runUp.GetNormalized(0).GetDotProduct(match->GetBall()->GetMovement().Get2D().GetNormalized(0));
+  const Vector3 want = runUp * (0.92f - 0.45f * NormalizedClamp(-along, 0.0f, 0.9f));
+  const Vector3 more = (want - spatialState.movement).GetNormalizedMax(0.45f);
+  for (unsigned int i = frame + 1; i < currentAnim.positions.size(); i++) currentAnim.positions[i] += more * (0.01f * (i - frame));
+  nextStartPos += more * (0.01f * (currentAnim.positions.size() - frame));
+  for (Vector3 *v : {&currentAnim.outgoingMovement, &spatialState.movement, &spatialState.physicsMovement,
+                     &spatialState.animMovement, &spatialState.actualMovement})
+    *v += more;
+  spatialState.floatVelocity = spatialState.movement.GetLength();
+  spatialState.enumVelocity = FloatToEnumVelocity(spatialState.floatVelocity);
+  if (spatialState.enumVelocity != e_Velocity_Idle) {
+    spatialState.directionVec = spatialState.movement.GetNormalized();
+    spatialState.angle = ModulateIntoRange(-pi, pi, FixAngle(spatialState.directionVec.GetAngle2D()));
+  }
+  if (currentAnim.frameNum > currentAnim.touchFrame + 12 && spatialState.floatVelocity > 3.0f && interruptAnim == e_InterruptAnim_None)
+    interruptAnim = e_InterruptAnim_Switch;
+}
+
 void Humanoid::Process() {
   DO_VALIDATION;
   auto currentMentalImage = match->GetMentalImage(mentalImageTime);
@@ -336,6 +367,7 @@ void Humanoid::Process() {
   CalculateSpatialState();
   spatialState.positionOffsetMovement = Vector3(0);
   Steer();  // Touchline
+  Carry();
 
   currentAnim.frameNum++;
   // Touchline: once the ball is turned, a person's man comes out of a sharp turn quicker
@@ -600,6 +632,10 @@ void Humanoid::Process() {
   // ------------------------ EXPERIMENTAL ------------------------------------------------
   bool controlledBallCollision = CastPlayer()->IsControlledBallCollisionTriggered();
   if (controlledBallCollision) CastPlayer()->ResetControlledBallCollisionTrigger();
+  // Touchline: running into the man on the ball, or falling over him, does not win it
+  if (controlledBallCollision && match->GetLastTouchTeamID() != team->GetID() &&
+      match->GetTeam(1 - team->GetID())->GetLastTouchBias(1000) > 0.0f &&
+      (currentAnim.functionType == e_FunctionType_Trip || match->Beaten(CastPlayer()))) controlledBallCollision = false;
   if (controlledBallCollision && currentAnim.touchFrame == -1) {
     DO_VALIDATION;
     Vector3 currentBallVec = match->GetBall()->GetMovement();
@@ -653,6 +689,7 @@ void Humanoid::Process() {
          currentAnim.functionType == e_FunctionType_Sliding ||
          !match->Beaten(CastPlayer()))) {  // Touchline
       DO_VALIDATION;
+      match->Won(CastPlayer());  // Touchline
 
       radian nextBodyAngle = startAngle + currentAnim.anim->GetOutgoingAngle() + currentAnim.anim->GetOutgoingBodyAngle() + currentAnim.rotationSmuggle.end;
 
@@ -872,11 +909,19 @@ void Humanoid::Process() {
         radian yRot = 0;
         Vector3 touchVec = GetTrapVector(match, CastPlayer(), nextStartPos, nextStartAngle, nextBodyAngle, CalculateOutgoingMovement(currentAnim.positions), currentAnim, currentAnim.frameNum, spatialState, decayingPositionOffset, xRot, yRot);
         // Touchline: a tackle or interception knocks the ball to a team-mate or into space
+        // A pass that is read, with nobody on him, is taken under control instead
+        const bool read = CastPlayer()->GetClosestOpponentDistance() > 1.8f && match->GetBall()->Predict(0).coords[2] < 0.8f &&
+                          match->GetBall()->GetMovement().GetLength() < 24.0f;
+        if (read) {
+          const Vector3 run = spatialState.movement.Get2D();
+          touchVec = SafeDirection(match, CastPlayer(), run + touchVec.Get2D() * 0.3f, 3.0f) * clamp(run.GetLength() * 0.8f, 1.2f, 4.5f);
+        } else {
         touchVec = touchVec * 0.5f +
                    (match->GetBall()->Predict(0).Get2D() - spatialState.position).GetNormalized() * 4.0f;
         touchVec = SafeDirection(match, CastPlayer(), touchVec, 4.0f) *
                        clamp(touchVec.GetLength(), 3.0f, 6.0f) +
                    Vector3(0, 0, boostrandom(0.5f, 1.2f));
+        }
 
         touchVec = touchVec * (1.0f - bumpyRideBias) + currentBallVec * bumpyRideBias;
 

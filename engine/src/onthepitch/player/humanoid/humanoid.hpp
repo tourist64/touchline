@@ -51,6 +51,8 @@ class Humanoid : public HumanoidBase {
 
   protected:
     void Steer();  // Touchline
+    void Carry();
+    Vector3 runUp;  // how he was moving when he went into this kick
     bool CutsShort();
     Vector3 Keys();
     float steering = 0.0f;  // radians per second

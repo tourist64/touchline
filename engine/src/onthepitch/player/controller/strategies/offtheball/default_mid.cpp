@@ -37,11 +37,12 @@ void DefaultMidfieldStrategy::RequestInput(ElizaController *controller,
   float staticPositionBias = curve(0.9f * actionDistance, 1.0f); // lower values = swap position with other players' formation positions more easily
   Vector3 desiredPosition = desiredPosition_static * staticPositionBias + desiredPosition_dynamic * (1.0f - staticPositionBias);
 
+  bool makeRun = false;
   if (offensiveComponents) {
     DO_VALIDATION;
     // support position
     float attackBias = NormalizedClamp((controller->GetFadingTeamPossessionAmount() - 0.5f) * 1.0f, 0.1f, 0.7f);
-    bool makeRun = false;
+    makeRun = false;
     if (attackBias > 0.9f) {
       DO_VALIDATION;
       if (controller->GetTeam()->GetController()->GetEndApplyAttackingRun_ms() >
@@ -81,4 +82,5 @@ void DefaultMidfieldStrategy::RequestInput(ElizaController *controller,
   desiredVelocity = clamp(desiredVelocity, 0, sprintVelocity);
 
   velocity = desiredVelocity;
+  if (makeRun) controller->RunOn(direction, velocity);  // Touchline: bends along the back line until the pass comes
 }

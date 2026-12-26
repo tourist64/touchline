@@ -366,6 +366,19 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
     // Touchline: give and go
     if (CastPlayer()->goUntil_ms > match->GetActualTime_ms() && team->GetController() && teamHasPossession)
       RunOn(rawInputDirection, rawInputVelocityFloat);
+
+    // Touchline: a man who has just passed runs on in his stride, and bends away from it by and by
+    const Vector3 going = CastPlayer()->GetMovement();
+    const Vector3 soon = player->GetPosition() + going;
+    if (CastPlayer()->strideUntil_ms > match->GetActualTime_ms() && match->IsInPlay() && !match->IsInSetPiece() && going.GetLength() > 2.5f &&
+        fabs(soon.coords[0]) < pitchHalfW - 1.0f && fabs(soon.coords[1]) < pitchHalfH - 1.0f) {
+      const float left = (CastPlayer()->strideUntil_ms - match->GetActualTime_ms()) / 900.0f;
+      const float most = (0.1f + 0.25f * (1.0f - left)) * pi;
+      const Vector3 on = going.GetNormalized(0);
+      const Vector3 to = rawInputDirection.GetNormalized(on);
+      rawInputDirection = on.GetRotated2D(clamp(float(to.GetAngle2D(on)), -most, most));
+      rawInputVelocityFloat = std::max(rawInputVelocityFloat, going.GetLength());
+    }
   }
 
   // dribble, pass, etcetera
@@ -378,6 +391,13 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
     if (CastPlayer()->GetTimeNeededToGetToBall_ms() < 1000) {
       DO_VALIDATION;
       GetOnTheBallCommands(commandQueue, rawInputDirection, rawInputVelocityFloat);
+      // Touchline: he meets the ball for a person who lets go of the keys, but kicks only when told
+      if (team->HasPeople())
+        for (auto it = commandQueue.begin(); it != commandQueue.end();) {
+          const e_FunctionType what = it->desiredFunctionType;
+          if (what == e_FunctionType_ShortPass || what == e_FunctionType_LongPass || what == e_FunctionType_HighPass || what == e_FunctionType_Shot) it = commandQueue.erase(it);
+          else ++it;
+        }
     }
     extraHaste = false;
   }

@@ -117,7 +117,20 @@ bool Match::Staggers(Player *man, const Vector3 &push) {
   return true;
 }
 
+// Touchline: a ball that is won is kept. Whoever it was won off, and is still
+// next to it, needs a moment before he can go for it again
+void Match::Won(Player *by) {
+  if (!IsInPlay() || IsInSetPiece() || GetLastTouchTeamID() == by->GetTeam()->GetID()) return;
+  std::vector<Player *> foes;
+  GetTeam(1 - by->GetTeam()->GetID())->GetActivePlayers(foes);
+  for (Player *foe : foes)
+    if (foe->GetFormationEntry().role != e_PlayerRole_GK && (foe->GetPosition() - by->GetPosition()).GetLength() < 2.5f)
+      foe->lostUntil_ms = GetActualTime_ms() + 600;
+  by->lostUntil_ms = 0;
+}
+
 bool Match::Beaten(Player *by) {
+  if (by->lostUntil_ms > GetActualTime_ms() && IsInPlay() && !IsInSetPiece() && GetLastTouchTeamID() != by->GetTeam()->GetID()) return true;
   Team *team = GetTeam(1 - by->GetTeam()->GetID());
   if (!team->HasPeople() || !IsInPlay() || IsInSetPiece() || GetBallRetainer()) return false;
   const Vector3 at = ball->Predict(0);
@@ -138,8 +151,11 @@ bool Match::Beaten(Player *by) {
   float chance = 0.16f + 0.34f * level + 0.5f * (tackling - keeping);
   const Vector3 toMe = (mine->GetPosition() - by->GetPosition()).Get2D(), way = (at - by->GetPosition()).Get2D();
   const bool shielded = toMe.GetLength() < way.GetLength() && toMe.GetNormalized(0).GetDotProduct(way.GetNormalized(0)) > 0.5f;
-  if (shielded) chance *= 0.4f;
-  if (toBall.GetLength() > 0.95f) chance += 0.2f;  // a heavy touch
+  // from behind he has to come round him first
+  const bool behind = mine->GetMovement().GetLength() > 1.0f && toMe.GetNormalized(0).GetDotProduct(mine->GetMovement().GetNormalized(0)) > 0.35f;
+  if (behind) chance *= 0.25f;
+  else if (shielded) chance *= 0.4f;
+  if (toBall.GetLength() > 0.95f && !behind) chance += 0.2f;  // a heavy touch
   if (boostrandom(0.0f, 1.0f) < clamp(chance, 0.05f, 0.8f)) return false;
   by->beatenUntil_ms = GetActualTime_ms() + 1100;
   return true;
@@ -1773,7 +1789,11 @@ void Match::CheckBallCollisions() {
 
 
       // Touchline: a man who has just missed the ball does not win it by falling over it
-      if (players[i]->beatenUntil_ms > actualTime_ms ||
+      // nor one who has just lost it, nor one who runs into the dribbler from behind
+      Player *holder = GetTeam(1 - teamID)->GetLastTouchPlayer();
+      const Vector3 run = holder ? holder->GetMovement().Get2D() : Vector3(0);
+      const bool behind = holder && run.GetLength() > 1.0f && (holder->GetPosition() - players[i]->GetPosition()).Get2D().GetNormalized(0).GetDotProduct(run.GetNormalized(0)) > 0.35f;
+      if (players[i]->beatenUntil_ms > actualTime_ms || players[i]->lostUntil_ms > actualTime_ms || behind ||
           (players[i]->GetCurrentFunctionType() == e_FunctionType_Trip &&
            GetTeam(1 - teamID)->GetLastTouchPlayer() &&
            GetTeam(1 - teamID)->GetLastTouchPlayer()->ExternalControllerActive())) collisionAnim = false;
