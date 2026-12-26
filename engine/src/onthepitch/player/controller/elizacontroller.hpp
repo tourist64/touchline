@@ -47,6 +47,7 @@ class ElizaController : public PlayerController {
                                           const Vector3 &basePosition,
                                           bool makeRun = false);
 
+    void RunOn(Vector3 &direction, float &velocity);  // Touchline
     virtual void Reset();
     virtual void ProcessState(EnvState* state);
 

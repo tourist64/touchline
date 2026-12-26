@@ -349,6 +349,9 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
                                    rawInputVelocityFloat);
     }
 
+    // Touchline: give and go
+    if (CastPlayer()->goUntil_ms > match->GetActualTime_ms() && team->GetController() && teamHasPossession)
+      RunOn(rawInputDirection, rawInputVelocityFloat);
   }
 
   // dribble, pass, etcetera
@@ -814,6 +817,31 @@ Vector3 ElizaController::GetSupportPosition_ForceField(
   forceFieldPosition.coords[1] = clamp(forceFieldPosition.coords[1], -pitchHalfH, pitchHalfH);
 
   return forceFieldPosition;
+}
+
+// Touchline: on past the nearest opponent and towards goal. At the last line of
+// defence he holds his run and curls along it instead of straying offside
+void ElizaController::RunOn(Vector3 &direction, float &velocity) {
+  const float forward = -team->GetDynamicSide();
+  const Vector3 position = player->GetPosition();
+  Vector3 way = Vector3(forward, 0, 0) + CastPlayer()->GetMovement().GetNormalizedMax(1.0f) * 0.5f;
+  // towards goal once he is wide and deep
+  way.coords[1] -= NormalizedClamp(position.coords[0] * forward, 15.0f, pitchHalfW - 8.0f) * NormalizedClamp(fabs(position.coords[1]), 8.0f, 24.0f) * signSide(position.coords[1]);
+  Player *foe = AI_GetClosestPlayer(match->GetTeam(abs(team->GetID() - 1)), position + Vector3(forward * 3.5f, 0, 0), false);
+  if (foe) {
+    const Vector3 there = foe->GetPosition() - position;
+    const float near = 1.0f - NormalizedClamp((there - Vector3(forward * 3.5f, 0, 0)).GetLength(), 1.0f, 5.0f);
+    way.coords[1] -= near * 0.8f * (there.coords[1] > 0 ? 1.0f : -1.0f);
+  }
+  const float room = (AI_GetOffsideLine(match, match->GetMentalImage(0), abs(team->GetID() - 1)) - position.coords[0]) * forward;
+  const float held = 1.0f - NormalizedClamp(room, 0.6f, 4.0f);
+  if (held > 0.0f) {
+    way.coords[0] *= 1.0f - held;
+    if (fabs(way.coords[1]) < 0.35f) way.coords[1] = -signSide(position.coords[1]) * 0.6f;
+    if (room < 0.0f) way.coords[0] = -forward;
+  }
+  direction = way.GetNormalized(Vector3(forward, 0, 0));
+  velocity = held > 0.5f ? 5.0f : sprintVelocity * 0.92f;
 }
 
 void ElizaController::Reset() {

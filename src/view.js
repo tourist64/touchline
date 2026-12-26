@@ -6,11 +6,11 @@ import { REFKIT } from './teams.js';
 import { clamp, lerp, sst, wrap } from './util.js';
 const V = THREE.Vector3, RF = 30, RN = RF * 14;
 // Two ways to watch, both from the side. Tele Broadcast is the television camera: up on the gantry with a
-// long lens, turning with the play. Co-op stands higher and further off so that both ends of a pass are in the
+// long lens, sliding along with the play and never turning. Co-op stands higher and further off so that both ends of a pass are in the
 // picture, and draws back when your man and the ball are far apart.
 // h height, b how far back from the play, fov the lens, fz how much it travels across the pitch, tr how much
 // along it (the rest is made up by turning), lk where it looks across the pitch, max how far along it goes.
-export const CAMS = { 'Tele Broadcast': { h: 27.5, b: 58, fov: 22.5, fz: .72, tr: .84, lk: -1.5, max: 38, up: .8 }, 'Co-op': { h: 38, b: 50, fov: 28, fz: .5, tr: .96, lk: -1.5, max: 34, up: 0, group: 1 } };
+export const CAMS = { 'Tele Broadcast': { h: 27, b: 81.5, fov: 19.4, fz: .42, tr: 1, lk: 1, max: 38, up: 0 }, 'Co-op': { h: 38, b: 50, fov: 28, fz: .5, tr: .96, lk: -1.5, max: 34, up: 0, group: 1 } };
 export class View {
   constructor(stage, crowd) { this.g = stage; this.c = crowd; this.cam = stage.cam; this.p = new V(0, 20, 60); this.l = new V(); this.f = 26; this.mode = 'broadcast'; this.kind = 'Tele Broadcast'; this.shake = 0; this.rec = []; this.ri = 0; this.rt = 0; this.bp = new V(); this.t = 0; this.tmp = new V(); this.guides = new Guides(stage.sc); }
   setMatch(m, kits) {

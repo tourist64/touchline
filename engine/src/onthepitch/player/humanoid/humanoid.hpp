@@ -55,6 +55,7 @@ class Humanoid : public HumanoidBase {
     Vector3 Keys();
     float steering = 0.0f;  // radians per second
     float braking = 0.0f;  // metres per second, per second
+    bool borrowKick = false;  // a pass with the leg swing of a longer one
     virtual bool SelectAnim(const PlayerCommand &command, e_InterruptAnim localInterruptAnim, bool preferPassAndShot = false); // returns false on no applicable anim found
     bool NeedTouch(int animID, const PlayerCommand &command);
     float GetBodyBallDistanceAdvantage(

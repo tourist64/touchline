@@ -1309,6 +1309,14 @@ void AI_GetPass(Player *player, e_FunctionType passType,
   if (fullAutoPower && !forcedTargetPlayer && passType != e_FunctionType_HighPass)
     resultingPower *= IsThrowIn(player->GetTeam()->GetMatch()) ? 0.4f
                       : player->GetFormationEntry().role == e_PlayerRole_GK ? 0.95f : 1.25f;
+  // and short ones are zipped rather than rolled
+  if (fullAutoPower && !forcedTargetPlayer && passType == e_FunctionType_ShortPass &&
+      player->GetFormationEntry().role != e_PlayerRole_GK && !IsThrowIn(player->GetTeam()->GetMatch())) {
+    const float close = 1.0f - NormalizedClamp(resultingTargetRel.GetLength(), 9.0f, 20.0f);
+    resultingPower += 0.075f * close;
+    // along the grass, so that it does not reach him on the bounce
+    resultingDirection = (resultingTargetRel.GetNormalized(0) + Vector3(0, 0, 0.11f - 0.08f * close)).GetNormalized(0);
+  }
 }
 
 Vector3 AI_GetShotDirection(Player *player, const Vector3 &inputDirection,

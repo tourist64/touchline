@@ -261,6 +261,7 @@ void Humanoid::Process() {
   }
 
   bool mayReQueue = allowReQueue;
+  bool kickOnly = false;  // Touchline
 
 
   // already some anim interrupt waiting?
@@ -323,6 +324,11 @@ void Humanoid::Process() {
   if (mayReQueue) {
     DO_VALIDATION;
 
+    // Touchline: a pass or shot that is asked for breaks into the rest of a touch
+    kickOnly = (currentAnim.functionType == e_FunctionType_BallControl || currentAnim.functionType == e_FunctionType_Trap) &&
+               !TouchPending() && !CutsShort() && CastPlayer()->ExternalControllerActive() && CastPlayer()->HasPossession() &&
+               currentAnim.frameNum > currentAnim.touchFrame + 3 && match->IsInPlay() && !match->IsInSetPiece() &&
+               CastPlayer()->ExternalController()->Aiming();
     float ballDistance = (currentMentalImage->GetBallPrediction(500).Get2D() - spatialState.position).GetLength();
     if (((currentAnim.functionType == e_FunctionType_Movement &&
           !CastPlayer()->HasPossession() && ballDistance < 16.0f) ||
@@ -330,7 +336,8 @@ void Humanoid::Process() {
           CastPlayer()->HasPossession()) ||  // passes / shot
          (currentAnim.functionType == e_FunctionType_Trap && TouchPending()) ||
          (currentAnim.functionType == e_FunctionType_BallControl &&
-          (TouchPending() || CutsShort()))) &&
+          (TouchPending() || CutsShort())) ||
+         kickOnly) &&
         /* now done later on, else we can't requeue to pass/shot during
         trap/ballcontrol (currentAnim.functionType == e_FunctionType_Trap &&
         TouchPending() && allowTrapReQueue && currentAnim.frameNum <=
@@ -382,8 +389,19 @@ void Humanoid::Process() {
           command.desiredFunctionType == e_FunctionType_Shot) {
         DO_VALIDATION;
         preferPassAndShot = true;
+      } else if (kickOnly) {
+        continue;
       }
       found = SelectAnim(command, interruptAnim, preferPassAndShot);
+      // Touchline: there are few ways to pass or shoot at a run. A person's man then swings his leg as for a longer ball
+      if (!found && CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece() &&
+          CastPlayer()->HasPossession() && spatialState.floatVelocity > 4.0f &&
+          (command.desiredFunctionType == e_FunctionType_ShortPass || command.desiredFunctionType == e_FunctionType_LongPass ||
+           command.desiredFunctionType == e_FunctionType_Shot)) {
+        borrowKick = true;
+        found = SelectAnim(command, interruptAnim, preferPassAndShot);
+        borrowKick = false;
+      }
       if (found) break;
     }
 
@@ -626,9 +644,17 @@ void Humanoid::Process() {
           crossed = match->Cross(CastPlayer(), inputDirection, crossVec);
         if (crossed) targetPlayer = crossed;
 
+        const bool persons = CastPlayer()->ExternalControllerActive();  // before the keys go to the next man
         if (targetPlayer) {
           team->SelectPlayer(targetPlayer);
           team->KeepSelected(2000);  // Touchline
+          // Touchline: a person's man who passes on the move keeps going for the return
+          const e_PlayerRole role = CastPlayer()->GetFormationEntry().role;
+          if (persons && match->IsInPlay() && !match->IsInSetPiece() && targetPlayer != CastPlayer() &&
+              role != e_PlayerRole_GK && role != e_PlayerRole_CB && currentAnim.functionType != e_FunctionType_HighPass &&
+              CastPlayer()->GetMovement().GetLength() > 2.0f &&
+              CastPlayer()->GetPosition().coords[0] * -team->GetDynamicSide() > ((role == e_PlayerRole_LB || role == e_PlayerRole_RB) ? 5.0f : -20.0f))
+            CastPlayer()->goUntil_ms = match->GetActualTime_ms() + 2400;
 
         }
         float zcurve = 0.0f;
@@ -1428,6 +1454,7 @@ bool Humanoid::SelectAnim(const PlayerCommand &command,
 
   // hax: long pass uses same anims as short pass
   if (query.functionType == e_FunctionType_LongPass) query.functionType = e_FunctionType_ShortPass;
+  if (borrowKick) query.functionType = e_FunctionType_HighPass;  // Touchline
 
   if (command.touchInfo.desiredPower != 0.0f) {
     DO_VALIDATION;
@@ -2219,7 +2246,11 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
           FFO.Rotate2D(FixAngle(touchMovement.GetNormalized(Vector3(0, -1, 0)).GetAngle2D()));
         }
         // just touched ball
-        float lastTouchBias = curve(player->GetLastTouchBias(600, match->GetActualTime_ms() + animTouchFrame * 10), 1.0f);
+        // Touchline: a person's pass or shot does not have to wait that long for the next touch
+        const bool personsKick = CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece() &&
+                                 (functionType == e_FunctionType_ShortPass || functionType == e_FunctionType_LongPass ||
+                                  functionType == e_FunctionType_HighPass || functionType == e_FunctionType_Shot);
+        float lastTouchBias = curve(player->GetLastTouchBias(personsKick ? 250 : 600, match->GetActualTime_ms() + animTouchFrame * 10), 1.0f);
         if (lastTouchBias > 0.0f) {
           DO_VALIDATION;
           float factor = 1.0f - lastTouchBias * 0.97f * (1.0f - player->GetStat(technical_ballcontrol) * 0.1f);
