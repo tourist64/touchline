@@ -77,12 +77,14 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   const float side = -player->GetTeam()->GetDynamicSide();
   const float power = clamp((std::pow(asked, 1.0f / 0.6f) * 940.0f) / 420.0f, 0.0f, 1.0f);
   const float deep = std::max(1.0f, pitchHalfW - from.coords[0] * side);
-  const float skill = player->GetStat(technical_shot);
+  // near goal it is his finishing, from range his long shots, in the air his heading
+  const float range = NormalizedClamp(deep, 14.0f, 24.0f) * 0.7f;
+  const float skill = head ? player->GetStat(technical_header) : player->GetStat(technical_shot) * (1.0f - range) + player->GetStat(physical_shotpower) * range;
   if (head) style = 0;
   const bool chip = style == 3;
 
   // where the arrows point on the goal line, held inside the posts
-  const float inside = goalHalfWidth - (style == 1 ? 0.38f : 0.5f);
+  const float inside = goalHalfWidth - (style == 1 ? 0.38f : 0.5f) - 0.45f * std::max(0.0f, 0.72f - skill) + 0.12f * std::max(0.0f, skill - 0.72f) / 0.28f;
   const float ahead = pointing.coords[0] * side;
   float y;
   if (ahead > 0.15f) y = from.coords[1] + pointing.coords[1] / ahead * deep;
@@ -107,7 +109,7 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
     speed = 13.0f + 6.0f * power;
     z = 0.4f + 1.3f * power;
   } else {
-    speed = (21.5f + 11.0f * std::pow(power, 0.75f)) * (0.88f + 0.2f * player->GetStat(physical_shotpower));
+    speed = (21.5f + 11.0f * std::pow(power, 0.75f)) * (0.82f + 0.29f * player->GetStat(physical_shotpower));
     z = 0.25f + 1.95f * std::pow(power, 1.5f) + 0.6f * std::pow(power, 4.0f) * NormalizedClamp(deep, 9.0f, 28.0f);
     if (style == 1) { speed *= 0.9f; z = 0.5f + 1.3f * power; }
     if (style == 2) { speed *= 0.97f; z = 0.18f; }
@@ -125,7 +127,7 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   for (Player *foe : foes)
     pressed = std::max(pressed, 1.0f - NormalizedClamp((foe->GetPosition() - player->GetPosition()).GetLength(), 0.6f, 2.0f));
   const float volley = head ? 2.4f : NormalizedClamp(from.coords[2], 0.35f, 1.2f);
-  float off = (0.012f + 0.034f * (1.0f - skill)) *
+  float off = (0.006f + 0.082f * std::pow(1.0f - skill, 1.45f)) *
               (1.0f + 1.6f * turn + 0.5f * NormalizedClamp(pace, 5.0f, 8.0f) + 0.8f * pressed + 0.9f * volley +
                1.2f * stretch + 0.6f * NormalizedClamp(power, 0.8f, 1.0f));
   if (style == 1) off *= 0.8f;
@@ -134,7 +136,7 @@ static Vector3 PersonsShot(Match *match, Player *player, const Vector3 &pointing
   auto chance = []() { return boostrandom(-1, 1) + boostrandom(-1, 1); };  // most of the time close to 0
   const float reach = sqrt(deep * deep + (y - from.coords[1]) * (y - from.coords[1]));
   y += chance() * 1.2f * off * reach;
-  z = std::max(0.12f, z + chance() * 0.8f * off * reach);
+  z = std::max(0.12f, z + chance() * (style == 2 ? 0.25f : 0.8f) * off * reach);  // a low one goes wide, not up
 
   // the kick that goes there, whatever the spin
   const Vector3 to = Vector3(pitchHalfW * side, y, 0) - from.Get2D();
@@ -784,9 +786,11 @@ void Humanoid::Process() {
         // Touchline: a person's high ball from the wing is a cross
         Vector3 crossVec;
         Player *crossed = 0;
+        float crossCurl = 0.0f;
         if (currentAnim.functionType == e_FunctionType_HighPass && CastPlayer()->ExternalControllerActive() &&
             match->IsInPlay() && !match->IsInSetPiece())
-          crossed = match->Cross(CastPlayer(), inputDirection, crossVec);
+          crossed = match->Cross(CastPlayer(), inputDirection, clamp(std::pow(currentAnim.originatingCommand.touchInfo.inputPower, 1.0f / 0.55f) * 940.0f / 420.0f, 0.0f, 1.0f),
+                                 CastPlayer()->ExternalController()->GetHIDevice()->shotStyle == 2, crossVec, crossCurl);
         if (crossed) targetPlayer = crossed;
 
         const bool persons = CastPlayer()->ExternalControllerActive();  // before the keys go to the next man
@@ -833,8 +837,12 @@ void Humanoid::Process() {
                      Vector3(0, 0, speed * lift);
         } else if (currentAnim.functionType == e_FunctionType_HighPass && crossed) {
           // Touchline: as skilled as he is
-          const float miss = 0.025f + 0.11f * (1.0f - CastPlayer()->GetStat(technical_highpass));
+          // and as much time as he has
+          const float hurried = 1.0f + 0.25f * NormalizedClamp(spatialState.floatVelocity, 5.5f, 7.5f) +
+                                0.45f * (1.0f - NormalizedClamp(CastPlayer()->GetClosestOpponentDistance(), 0.8f, 2.2f));
+          const float miss = (0.012f + 0.13f * std::pow(1.0f - CastPlayer()->GetStat(technical_highpass), 1.3f)) * hurried;
           touchVec = crossVec.GetRotated2D(boostrandom(-miss, miss) * pi) * boostrandom(1.0f - miss, 1.0f + miss);
+          zcurve = crossCurl;
         } else if (currentAnim.functionType == e_FunctionType_HighPass) {
           // Touchline: lobs and crosses come down in the same place, but slower and higher
           const float speed = touchVec.GetLength() * 0.86f;

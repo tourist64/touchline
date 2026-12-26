@@ -49,7 +49,10 @@ const std::vector<Vector3> &Match::GetAnimPositionCache(Animation *anim) const {
 
 // Touchline: from the wing, a high ball goes in front of goal: to the spot where
 // a team-mate arrives in time and the opponents and the keeper do not.
-Player *Match::Cross(Player *by, const Vector3 &pointing, Vector3 &kick) {
+// How long the key was held chooses the kind of cross: a tap floats it to the
+// near post, a full bar whips it to the far post, and a second tap fires it in low.
+// The arrows pull it to the part of the box they point at.
+Player *Match::Cross(Player *by, const Vector3 &pointing, float power, bool drilled, Vector3 &kick, float &curl) {
   const float ahead = -by->GetTeam()->GetDynamicSide();
   const Vector3 from = ball->Predict(0).Get2D();
   if (from.coords[0] * ahead < pitchHalfW - 34.0f || fabs(from.coords[1]) < 11.0f) return 0;
@@ -60,12 +63,22 @@ Player *Match::Cross(Player *by, const Vector3 &pointing, Vector3 &kick) {
   float best = 1000.0f;
   Player *who = 0;
   Vector3 spot;
+  const float side = signSide(from.coords[1]);
+  const float deep = NormalizedClamp(power, 0.2f, 0.95f);
+  // across the goal: from 5 m on his side of it to 7 m beyond
+  float across = drilled ? side * 2.0f : side * (4.5f - 13.5f * deep);
+  const float toSpot = pitchHalfW - 8.0f - from.coords[0] * ahead;
+  if (pointing.coords[1] * side < -0.25f) {
+    const float in = fabs(pointing.coords[1]), up = pointing.coords[0] * ahead;
+    const float aimed = toSpot > 1.0f && up > 0.05f ? from.coords[1] - side * std::min(40.0f, in / up * toSpot) : -side * 7.0f;
+    across = across * 0.35f + clamp(aimed, -8.0f, 8.0f) * 0.65f;
+  }
   for (float x = 6.0f; x < 15.0f; x += 1.5f)
     for (float y = -8.0f; y <= 8.0f; y += 2.0f) {
       const Vector3 at(ahead * (pitchHalfW - x), y, 0);
       const float distance = (at - from).GetLength();
       if (distance < 9.0f) continue;
-      const float t = 0.55f + distance * 0.045f;
+      const float t = drilled ? 0.15f + distance * 0.05f : 0.6f - 0.15f * deep + distance * (0.047f - 0.006f * deep);
       float late = 100.0f, early = 100.0f;
       Player *man = 0;
       for (Player *mate : mates) {
@@ -73,33 +86,55 @@ Player *Match::Cross(Player *by, const Vector3 &pointing, Vector3 &kick) {
         const float l = (mate->GetPosition() + mate->GetMovement() * 0.4f - at).GetLength() / 6.6f + 0.25f - t;
         if (l < late) { late = l; man = mate; }
       }
-      if (!man || late > 0.35f) continue;
+      if (!man || late > 0.5f) continue;
       for (Player *foe : foes) {
         const bool keeper = foe->GetFormationEntry().role == e_PlayerRole_GK;
         const float l = (foe->GetPosition() + foe->GetMovement() * 0.4f - at).GetLength() / 6.6f + (keeper ? 0.05f : 0.35f) - t;
         early = std::min(early, l);
       }
-      const float angle = fabs((at - from).GetNormalized(0).GetAngle2D(pointing)) / pi;
-      const float rating = std::max(late, -0.5f) * 1.2f - clamp(early, -1.0f, 0.6f) * 1.3f + fabs(x - 8.5f) * 0.05f + fabs(y) * 0.045f + angle * 0.8f;
+      // a low one must also get past the legs on its way
+      float blocked = 0.0f;
+      if (drilled)
+        for (Player *foe : foes) {
+          const Vector3 to = foe->GetPosition() + foe->GetMovement() * 0.25f - from, line = (at - from).GetNormalized(0);
+          const float along = to.GetDotProduct(line);
+          if (along > 2.0f && along < distance - 1.0f) blocked = std::max(blocked, 1.0f - NormalizedClamp((to - line * along).GetLength(), 0.5f, 1.8f));
+        }
+      const float rating = std::max(late, -0.4f) * 1.0f + std::max(0.0f, late - 0.15f) * 2.0f - clamp(early, -1.0f, 0.6f) * 1.6f + fabs(x - (drilled ? 9.5f : 8.5f)) * 0.05f + fabs(y - across) * 0.2f + blocked * 0.9f;
       if (rating < best) { best = rating; who = man; spot = at; }
     }
   if (!who) return 0;
-  // how hard: the ball comes down through head height at the spot
-  const float distance = (spot - from).GetLength(), lift = 0.47f + 0.004f * std::max(0.0f, 24.0f - distance);
+  // cutting in he bends it towards goal, going outside he bends it away
+  const float skill = by->GetStat(technical_highpass);
+  const Vector3 going = by->GetMovement().GetNormalizedMax(1.0f);
+  const float bends = (going.coords[1] * side < -0.35f ? 1.0f : -1.0f) * side * ahead;
+  curl = bends * (drilled ? 5.0f : (10.0f + 14.0f * skill) * boostrandom(0.6f, 1.15f));
+  // how hard: the ball comes down through head height at the spot, or gets there at shin height
+  const float distance = (spot - from).GetLength();
+  const float lift = drilled ? boostrandom(0.07f, 0.13f) : 0.56f - 0.17f * deep + 0.004f * std::max(0.0f, 24.0f - distance) + boostrandom(-0.05f, 0.05f);
   const Vector3 way = (spot - from).GetNormalized(0);
-  float low = 8.0f, high = 34.0f;
+  float turned = 0.0f;
   static Vector3 path[300];
-  for (int i = 0; i < 14; i++) {
-    const float speed = (low + high) * 0.5f;
-    kick = way * speed * std::cos(lift) + Vector3(0, 0, speed * std::sin(lift));
-    const float turn = clamp(speed, 0.0f, 15.0f) * -1.3f, flat = std::cos(lift);
-    ball->Foresee(kick, way.coords[1] * flat * turn, way.coords[0] * flat * turn, 0, path, 300);
-    float reached = 0.0f;
-    for (int n = 1; n < 300; n++) {
-      if (path[n].coords[2] < 1.9f && path[n].coords[2] < path[n - 1].coords[2]) break;
-      reached = (path[n].Get2D() - from).GetLength();
+  for (int round = 0; round < 3; round++) {
+    const Vector3 aim = way.GetRotated2D(turned);
+    float low = 8.0f, high = 34.0f, aside = 0.0f;
+    for (int i = 0; i < 12; i++) {
+      const float speed = drilled ? clamp(14.5f + distance * 0.33f, 17.0f, 25.0f) : (low + high) * 0.5f;
+      kick = aim * speed * std::cos(lift) + Vector3(0, 0, speed * std::sin(lift));
+      const float turn = clamp(speed, 0.0f, 15.0f) * -1.3f, flat = std::cos(lift);
+      ball->Foresee(kick, aim.coords[1] * flat * turn, aim.coords[0] * flat * turn, curl, path, 300);
+      float reached = 0.0f;
+      for (int n = 1; n < 300; n++) {
+        if (!drilled && path[n].coords[2] < 1.9f && path[n].coords[2] < path[n - 1].coords[2]) break;
+        const Vector3 gone = path[n].Get2D() - from;
+        reached = gone.GetDotProduct(way);
+        aside = way.coords[0] * gone.coords[1] - way.coords[1] * gone.coords[0];
+        if (drilled && reached > distance) break;
+      }
+      if (drilled) break;
+      if (reached < distance) low = speed; else high = speed;
     }
-    if (reached < distance) low = speed; else high = speed;
+    turned -= aside / std::max(5.0f, distance);
   }
   return who;
 }
