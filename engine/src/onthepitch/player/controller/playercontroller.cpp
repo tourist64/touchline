@@ -415,6 +415,14 @@ void PlayerController::_BallControlCommand(PlayerCommandQueue &commandQueue,
       }
     }
 
+    // Touchline: a person's man takes a sharp turn on the move as a right angle, and steers the rest, instead of stopping dead
+    if (CastPlayer()->ExternalControllerActive() && hasPossession && command.desiredVelocityFloat > dribbleWalkSwitch &&
+        CastPlayer()->GetFloatVelocity() > 2.6f) {
+      const radian angle = command.desiredDirection.GetAngle2D(CastPlayer()->GetDirectionVec());
+      if (fabs(angle) > 0.5f * pi && fabs(angle) < 0.85f * pi)
+        command.desiredDirection = CastPlayer()->GetDirectionVec().GetRotated2D(angle > 0 ? 0.5f * pi : -0.5f * pi);
+    }
+
     command.useDesiredLookAt = true;
     if (keepCurrentBodyDirection &&
         (CastPlayer()->GetEnumVelocity() == e_Velocity_Walk ||

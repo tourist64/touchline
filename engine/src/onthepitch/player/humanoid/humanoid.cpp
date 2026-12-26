@@ -271,9 +271,9 @@ void Humanoid::Steer() {
     // a sprinter leans into a bend, a man at a walk turns on the spot
     const float most = (2.4f + 4.6f * (1.0f - NormalizedClamp(speed, 2.5f, 7.5f))) * (0.8f + 0.3f * skill);
     rate = clamp(off * 9.0f, -most, most) *
-           std::max(1.0f - NormalizedClamp(fabs(off), 0.6f * pi, 0.75f * pi), 1.0f - NormalizedClamp(speed, 2.8f, 4.2f));  // slow enough: he pivots
+           std::max(1.0f - NormalizedClamp(fabs(off), 0.82f * pi, 0.95f * pi), 1.0f - NormalizedClamp(speed, 3.0f, 4.6f));  // slow enough: he pivots
     // to stop, or to go back, he digs his studs in: about what they hold on grass
-    if (his && end.GetDotProduct(spatialState.movement) > 0.0f && (stop ? speed > 1.5f : fabs(off) > 0.5f * pi && speed > 2.4f))
+    if (his && end.GetDotProduct(spatialState.movement) > 0.0f && (stop ? speed > 1.5f : fabs(off) > 0.5f * pi && speed > (fabs(off) > 0.85f * pi ? 2.4f : 3.1f)))
       brake = (9.0f + 4.0f * CastPlayer()->GetStat(physical_agility)) * (stop ? 1.0f : NormalizedClamp(fabs(off), 0.45f * pi, 0.7f * pi));
   }
   // off balance: slower, and pushed off his line, but still his to steer
