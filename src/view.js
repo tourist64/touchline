@@ -32,10 +32,10 @@ export class View {
     const m = this.m, o = m.owner, s = o && this.s[o.vi], v = s ? Math.hypot(s.vx, s.vz) : 0; let k = this.ko || 0, w = this.kw || 0, on = false;
     if (s && v > 3.6 && m.state === 'play' && m.b.y < .3) {
       const ux = s.vx / v, uz = s.vz / v, dx = bx - s.x, dz = bz - s.z, ahead = dx * ux + dz * uz, aside = Math.abs(dz * ux - dx * uz), toe = Math.max((s.lx - s.x) * ux + (s.lz - s.z) * uz, (s.rx - s.x) * ux + (s.rz - s.z) * uz);
-      if (ahead > .15 && ahead < 1 && aside < .4 && Math.hypot(m.b.vx, m.b.vz) < v + 3.5) { on = true; if (toe > ahead + k - .2 && toe > this.kt && w <= 0 && k < .06) { this.kf = clamp((v - 4.6) / 2, 0, 1) * this.room(o); w = lerp(.9 + .26 * v, 2.75, this.kf); } this.kx = ux; this.kz = uz; }
+      if (ahead > .15 && ahead < 1 && aside < .4 && Math.hypot(m.b.vx, m.b.vz) < v + 3.5) { on = true; if (toe > ahead + k - .2 && toe > this.kt && w <= 0 && k < .06) { this.kf = clamp((v - 4.6) / 2, 0, 1) * this.room(o); w = lerp(.9 + .26 * v, 3.6, this.kf); } this.kx = ux; this.kz = uz; }
       this.kt = toe;
     }
-    if (on) { w -= lerp(13, 7.5, this.kf || 0) * dt; k += w * dt; if (k <= 0) { k = 0; w = Math.max(0, w); } } else { k *= Math.exp(-22 * dt); w = 0; if (k < .004) k = 0; }
+    if (on) { w -= lerp(13, 6.6, this.kf || 0) * dt; k += w * dt; if (k <= 0) { k = 0; w = Math.max(0, w); } } else { k *= Math.exp(-22 * dt); w = 0; if (k < .004) k = 0; }
     this.ko = k; this.kw = w; return k;
   }
   // 1 with nobody near: in the open he pushes it further ahead

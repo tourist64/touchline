@@ -43,6 +43,7 @@ class ElizaController : public PlayerController {
     virtual float GetFloatVelocity();
 
     float GetLazyVelocity(float desiredVelocityFloat);
+    void KeepApart(Vector3 &place);
     Vector3 GetSupportPosition_ForceField(const MentalImage *mentalImage,
                                           const Vector3 &basePosition,
                                           bool makeRun = false);

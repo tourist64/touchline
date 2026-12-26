@@ -89,7 +89,7 @@ function lean(s, dt, fn) {
   const L = s.lean ||= { x: 0, z: 0, ax: 0, az: 0, vx: s.vx || 0, vz: s.vz || 0 }, vx = s.vx || 0, vz = s.vz || 0;
   if (dt > 0) {
     const k = 1 - Math.exp(-dt / .09), ox = L.vx, oz = L.vz; L.vx += (vx - L.vx) * k; L.vz += (vz - L.vz) * k; const j = 1 - Math.exp(-dt / .12); L.ax += (clamp((L.vx - ox) / dt, -9, 9) - L.ax) * j; L.az += (clamp((L.vz - oz) / dt, -9, 9) - L.az) * j;
-    const on = fn < 4 ? 1 : 0, v = Math.hypot(L.vx, L.vz), run = .13 * clamp((v - 3.8) / 3.4, 0, 1) / (v || 1), i = 1 - Math.exp(-dt / .1); let x = (L.vx * run + L.ax * .016) * on, z = (L.vz * run + L.az * .016) * on; const l = Math.hypot(x, z); if (l > .24) { x *= .24 / l; z *= .24 / l; } L.x += (x - L.x) * i; L.z += (z - L.z) * i;
+    const on = fn < 4 ? 1 : 0, v = Math.hypot(L.vx, L.vz), run = .25 * clamp((v - 3) / 4, 0, 1) / (v || 1), i = 1 - Math.exp(-dt / .1); let x = (L.vx * run + L.ax * .03) * on, z = (L.vz * run + L.az * .03) * on; const l = Math.hypot(x, z); if (l > .38) { x *= .38 / l; z *= .38 / l; } L.x += (x - L.x) * i; L.z += (z - L.z) * i;
   }
   const a = Math.hypot(L.x, L.z); return a < .004 ? null : (w) => { const h = a * w / 2, n = Math.sin(h) / a; return [L.z * n, 0, -L.x * n, Math.cos(h)]; };
 }

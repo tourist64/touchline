@@ -579,6 +579,41 @@ float ElizaController::GetFloatVelocity() {
   return lastDesiredVelocity;
 }
 
+// Touchline: nobody stands in a team mate's shoes, and off the ball a marker keeps a few metres off his man
+void ElizaController::KeepApart(Vector3 &place) {
+  if (!match->IsInPlay() || match->IsInSetPiece()) return;
+  if (team->GetDesignatedTeamPossessionPlayer() == player) return;
+  const Vector3 me = player->GetPosition();
+  const Vector3 ball = match->GetBall()->Predict(250).Get2D();
+  const Vector3 goal(team->GetDynamicSide() * pitchHalfW, 0, 0);
+  // in front of our own goal and of theirs it gets crowded, as it should
+  const float open = NormalizedClamp((goal - ball).GetLength(), 16.0f, 30.0f) * NormalizedClamp((goal + ball).GetLength(), 14.0f, 24.0f);
+  if (open <= 0.0f) return;
+  Vector3 away(0);
+  std::vector<Player*> men;
+  team->GetActivePlayers(men);
+  for (Player *mate : men) {
+    if (mate == player || mate->GetFormationEntry().role == e_PlayerRole_GK) continue;
+    // the one who is nearer to the ball stays, the other one makes room
+    const Vector3 at = mate->GetPosition() + mate->GetMovement() * 0.4f;
+    if ((at - ball).GetLength() > (me - ball).GetLength()) continue;
+    const float d = (place - at).GetLength(), room = 7.5f;
+    if (d < room) away += (place - at).GetNormalized((me - at).GetNormalized(Vector3(team->GetDynamicSide(), 0, 0))) * (room - d);
+  }
+  if (GetFadingTeamPossessionAmount() < 1.0f) {
+    men.clear();
+    match->GetTeam(1 - team->GetID())->GetActivePlayers(men);
+    for (Player *foe : men) {
+      const Vector3 at = foe->GetPosition() + foe->GetMovement() * 0.4f;
+      const float d = (place - at).GetLength(), room = 3.8f;
+      if (d < room) away += (goal - at).GetNormalized(0) * (room - d);
+    }
+  }
+  place += away.GetNormalized(0) * std::min(away.GetLength(), real(7.0f)) * open;
+  place.coords[0] = clamp(place.coords[0], -pitchHalfW, pitchHalfW);
+  place.coords[1] = clamp(place.coords[1], -pitchHalfH, pitchHalfH);
+}
+
 float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
   DO_VALIDATION;
 
@@ -601,7 +636,7 @@ float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
     CastPlayer()->mayWalk = calm > 0.6f && outOfPlace < (CastPlayer()->mayWalk ? 4.0f : 2.8f);
     if (outOfPlace < (standing ? 2.4f : 0.7f) * calm) return idleVelocity;
     adaptedDesiredVelocityFloat = std::min(adaptedDesiredVelocityFloat,
-        adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 1.6f * calm);
+        adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 1.8f * calm);
     desiredVelocityFloat = std::max(adaptedDesiredVelocityFloat, dribbleVelocity);
   }
   // don't use full overflow though

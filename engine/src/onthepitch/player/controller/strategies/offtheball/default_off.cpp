@@ -66,6 +66,7 @@ void DefaultOffenseStrategy::RequestInput(ElizaController *controller,
             0.7f));
   }
 
+  controller->KeepApart(desiredPosition);
   direction = (desiredPosition - controller->GetPlayer()->GetPosition()).GetNormalized(controller->GetPlayer()->GetDirectionVec());
   float desiredVelocity = (desiredPosition - controller->GetPlayer()->GetPosition()).GetLength() * distanceToVelocityMultiplier;
 
