@@ -50,6 +50,10 @@ class Player : public PlayerBase {
     unsigned long staggerUntil_ms = 0;  // Touchline: knocked off balance, still on the ball
     float staggerSide = 0.0f;
     unsigned long beatenUntil_ms = 0;  // Touchline: he went for the ball and missed
+    // Touchline: walking, see Steps
+    bool mayWalk = false, moves = true;
+    float pace = 1.0f, clock = 1.0f;
+    bool Steps();
 
     virtual ~Player();
 

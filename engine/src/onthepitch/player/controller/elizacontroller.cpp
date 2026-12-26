@@ -594,7 +594,11 @@ float ElizaController::GetLazyVelocity(float desiredVelocityFloat) {
     // the ball in front of our own goal is no time to stroll
     const float danger = (Vector3(team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
     if (GetFadingTeamPossessionAmount() < 1.0f) calm *= 0.35f + 0.65f * NormalizedClamp(danger, 20.0f, 45.0f);
+    // nor is an attack of ours that has got somewhere
+    const float chance = (Vector3(-team->GetDynamicSide() * pitchHalfW, 0, 0) - ball).GetLength();
+    if (GetFadingTeamPossessionAmount() >= 1.0f) calm *= 0.3f + 0.7f * NormalizedClamp(chance, 25.0f, 55.0f);
     const bool standing = CastPlayer()->GetFloatVelocity() < 1.0f;
+    CastPlayer()->mayWalk = calm > 0.6f && outOfPlace < (CastPlayer()->mayWalk ? 7.0f : 5.0f);
     if (outOfPlace < (standing ? 2.4f : 0.7f) * calm) return idleVelocity;
     adaptedDesiredVelocityFloat = std::min(adaptedDesiredVelocityFloat,
         adaptedDesiredVelocityFloat * (1.0f - calm) + outOfPlace * 0.95f * calm);
@@ -1076,7 +1080,7 @@ void ElizaController::GetOnTheBallCommands(
   const Vector3 fromGoal = player->GetPosition() - Vector3(pitchHalfW * -team->GetDynamicSide(), 0, 0);
   const bool longShot = idealShotPosFactor <= 0.1f && fromGoal.GetLength() < 28.0f && fabs(fromGoal.coords[1]) < 15.0f &&
                         CastPlayer()->GetClosestOpponentDistance() > 1.8f &&
-                        boostrandom(0.0f, 1.0f) < 0.03f + 0.12f * player->GetStat(technical_shot);
+                        boostrandom(0.0f, 1.0f) < 0.02f + 0.08f * player->GetStat(technical_shot);
   if (idealShotPosFactor > 0.1f || longShot) {
     DO_VALIDATION;
     float odds1 = _GetPassingOdds(

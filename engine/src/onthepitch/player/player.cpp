@@ -299,6 +299,23 @@ float Player::GetClosestOpponentDistance() const {
   return opp->GetPosition().GetDistance(GetPosition());
 }
 
+// Touchline: the slowest gait here is a jog at 3.5 m/s. A man with little to do walks: the same strides at half
+// the pace, on a clock of his own. True if this is a moment he moves in; the page draws what lies between two of them
+bool Player::Steps() {
+  float wanted = 1.0f;
+  if (match->IsInPlay() && !match->IsInSetPiece() && !match->GetBallRetainer() && mayWalk && !ExternalControllerActive() &&
+      GetFormationEntry().role != e_PlayerRole_GK && !hasPossession && match->GetDesignatedPossessionPlayer() != this &&
+      GetCurrentFunctionType() == e_FunctionType_Movement && GetFloatVelocity() < 4.3f &&
+      (match->GetBall()->Predict(500).Get2D() - GetPosition()).GetLength() > 15.0f)
+    wanted = 0.52f;
+  pace += clamp(wanted - pace, -0.02f, 0.05f);
+  clock += pace;
+  if (wanted == 1.0f && pace > 0.99f) clock = std::max(clock, std::min(clock + 0.02f, 2.0f));
+  moves = clock > 1.0f;
+  if (moves) clock -= 1.0f;
+  return moves;
+}
+
 void Player::Process() {
   DO_VALIDATION;
 
@@ -387,7 +404,7 @@ void Player::PreparePutBuffers() {
 void Player::FetchPutBuffers() {
   DO_VALIDATION;
 
-  PlayerBase::FetchPutBuffers();
+  if (moves) PlayerBase::FetchPutBuffers();
 }
 
 void Player::Put2D(bool mirror) {
@@ -483,6 +500,10 @@ void Player::ProcessState(EnvState *state) {
   state->process(desiredTimeToBall_ms);
   state->process(cards);
   state->process(cardEffectiveTime_ms);
+  state->process(mayWalk);
+  state->process(moves);
+  state->process(pace);
+  state->process(clock);
   if (state->Load() && !IsActive()) {
     DO_VALIDATION;
     // The player can be active, thus visible, before the load.
@@ -494,6 +515,9 @@ void Player::ProcessState(EnvState *state) {
 void Player::ResetSituation(const Vector3 &focusPos) {
   DO_VALIDATION;
   PlayerBase::ResetSituation(focusPos);
+  mayWalk = false;
+  moves = true;
+  pace = clock = 1.0f;
 
   hasPossession = false;
   hasBestPossession = false;
