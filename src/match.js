@@ -97,7 +97,8 @@ export class Match {
     for (const k of [0, 1]) if (C[9 + k] > P[9 + k]) this.goal(k);
     // where the match stands
     const now = C[12], on = C[16] > 0, play = C[14] > 0, inSet = C[15] > 0; if (on && (C[19] !== this.stopAt || !this.ordered && C[17] !== this.kindAt)) { this.stopAt = C[19]; this.kindAt = C[17]; if (!this.fresh) this.piece(C[17], C[18]); this.fresh = 0; }
-    const s = !this.goalOn && on && (inSet || !play && now >= C[20] - .005) || on && inSet ? 'set' : this.goalOn && on && !play && now < C[20] - .005 ? 'goal' : on && !play ? (now >= C[20] - .005 ? 'set' : 'dead') : 'play'; if (['half', 'full'].includes(this.state)) return; if (s !== this.state) { const from = this.state; this.state = s; this.st = 0; if (s === 'set') { this.goalOn = 0; this.ready(); } if (s === 'play' && this.sp) { this.sp.live = true; } if (from === 'goal') this.cele = null; }
+    // one step after the engine's own mark: only then is the ball on its spot
+    const s = !this.goalOn && on && (inSet || !play && now >= C[20] + .005) || on && inSet ? 'set' : this.goalOn && on && !play && now < C[20] + .005 ? 'goal' : on && !play ? (now >= C[20] + .005 ? 'set' : 'dead') : 'play'; if (['half', 'full'].includes(this.state)) return; if (s !== this.state) { const from = this.state; this.state = s; this.st = 0; if (s === 'set') { this.goalOn = 0; this.ready(); } if (s === 'play' && this.sp) { this.sp.live = true; } if (from === 'goal') this.cele = null; }
     if (s === 'set' && this.sp) { this.sp.p = this.sp.kind === 'kickoff' ? this.des || this.sp.p : this.taker() || this.sp.p; this.sp.ready = inSet; }
   }
   taker() { const k = this.sp.team; if (['free', 'corner', 'pen'].includes(this.sp.kind) && this.who?.team === k && !this.who.off) return this.who; let q = null, d = 9; for (const p of this.sides[k].pl) if (!p.off) { const e = Math.hypot(p.x - this.b.x, p.z - this.b.z); if (e < d) { d = e; q = p; } } return q; }

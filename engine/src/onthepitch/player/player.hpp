@@ -50,6 +50,8 @@ class Player : public PlayerBase {
     unsigned long staggerUntil_ms = 0;  // Touchline: knocked off balance, still on the ball
     float staggerSide = 0.0f;
     unsigned long beatenUntil_ms = 0;  // Touchline: he went for the ball and missed
+    unsigned long strideUntil_ms = 0;  // Touchline: just passed, still in his stride
+    unsigned long lostUntil_ms = 0;  // Touchline: the ball was just won off him
     // Touchline: walking, see Steps
     bool mayWalk = false, moves = true;
     float pace = 1.0f, clock = 1.0f;

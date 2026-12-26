@@ -87,6 +87,7 @@ class Match {
     bool ApplyStrike(int teamID);
     // Touchline: does this man fail to take the ball off a person's player?
     bool Beaten(Player *by);
+    void Won(Player *by);
     // Touchline: a bump that would have cost him the ball only knocks him off balance
     bool Staggers(Player *man, const Vector3 &push);
     // Touchline: a cross onto the best spot in front of goal, if somebody can get there
