@@ -2373,8 +2373,8 @@ signed int Humanoid::GetBestCheatableAnimID(const DataSet &sortedDataSet, bool u
         if (functionType == e_FunctionType_Interfere) {
           DO_VALIDATION;
           // Touchline: was 1.4 and 0.2. The ball is passed on sooner now, so a foot gets in sooner too
-          radiusFactor *= 1.6f;
-          radiusCheatOffset += 0.32f;
+          radiusFactor *= 1.9f;
+          radiusCheatOffset += 0.58f;
         }
 
         if (functionType == e_FunctionType_ShortPass) {

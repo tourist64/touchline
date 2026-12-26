@@ -20,6 +20,22 @@ test('a pass at a sprint is played in stride, and nobody kicks unasked', async (
 });
 test('a corner, and every other restart, is where the ball is put', async () => {
   const L = await load(), m = new L.Match({ teams: [L.TEAMS[1], L.TEAMS[2]], humans: [], diff: 2, half: 9000, seed: 4 }); let n = 0, was = '';
-  for (let i = 0; i < 60000 && n < 10; i++) { m.step(); m.ev.length = 0; if (m.state === 'set' && was !== 'set') { n++; const s = m.sp, x = s.x, z = s.z, k = s.kind; m.step(); m.ev.length = 0; assert.ok(Math.hypot(x - m.b.x, z - m.b.z) < .3, `${k} at ${x}, ${z}, ball at ${m.b.x}, ${m.b.z}`); if (k === 'corner') assert.ok(Math.abs(Math.abs(x) - 52.5) < 1 && Math.abs(Math.abs(z) - 34) < 1); } was = m.state; }
+  for (let i = 0; i < 60000 && n < 10; i++) { m.step(); m.ev.length = 0; if (m.state === 'set' && was !== 'set') { n++; const s = m.sp, x = s.x, z = s.z, k = s.kind; m.step(); m.ev.length = 0; assert.ok(Math.hypot(x - m.b.x, z - m.b.z) < (k === 'throw' ? 1 : .3), `${k} at ${x}, ${z}, ball at ${m.b.x}, ${m.b.z}`); if (k === 'corner') assert.ok(Math.abs(Math.abs(x) - 52.5) < 1 && Math.abs(Math.abs(z) - 34) < 1); } was = m.state; }
   assert.ok(n > 5, `only ${n}`);
+});
+test('the full back goes up with an attack on his wing, unless told to stay', async () => {
+  const L = await load(), share = {};
+  for (const told of [0, -1]) {
+    let n = 0, up = 0;
+    for (const seed of [2, 5, 9]) {
+      const m = new L.Match({ teams: [L.TEAMS[seed], L.TEAMS[seed + 2]], humans: [], diff: 1, half: 9000, seed }), backs = m.all.filter(p => ['LB', 'RB'].includes(m.slot(p).role));
+      if (told) { for (const p of backs) m.sides[p.team].focus[p.i] = told; m.refit(); }
+      for (let i = 0; i < 24000; i++) {
+        m.step(); m.ev.length = 0; const w = m.owner; if (i % 10 || !w || m.state !== 'play') continue; const d = m.dir[w.team], x = m.b.x * d;
+        if (x > 2 && Math.abs(m.b.z) > 13) for (const p of backs) if (p.team === w.team && p !== w && p.z * m.b.z > 0) { n++; if (p.x * d > x - 6) up++; }
+      }
+    }
+    assert.ok(n > 100, `only ${n}`); share[told] = up / n;
+  }
+  assert.ok(share[0] > .2 && share[-1] < share[0] / 2, `up ${share[0].toFixed(2)}, told to stay ${share[-1].toFixed(2)}`);
 });

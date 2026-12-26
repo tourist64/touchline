@@ -50,6 +50,7 @@ class Player : public PlayerBase {
     unsigned long staggerUntil_ms = 0;  // Touchline: knocked off balance, still on the ball
     float staggerSide = 0.0f;
     unsigned long beatenUntil_ms = 0;  // Touchline: he went for the ball and missed
+    unsigned long overlapUntil_ms = 0;  // Touchline: a full back who is up with the attack
     unsigned long strideUntil_ms = 0;  // Touchline: just passed, still in his stride
     unsigned long lostUntil_ms = 0;  // Touchline: the ball was just won off him
     // Touchline: walking, see Steps
