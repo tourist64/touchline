@@ -64,8 +64,12 @@ export class Match {
       const sp = this.sp; if (this.state === 'set' && sp && sp.team === h.team && h === this.humans.find(q => q.team === h.team) && ['free', 'corner', 'pen'].includes(sp.kind)) { const db = sp.db || (sp.db = Object.assign(new DeadBall(this, sp, h), this.kept)), o = (this.kept = null, db.step(I, H, x, z)); h.pow = 0; h.auto = false; h.kt = this.t; if (this.sp === sp) G.keys(h.team, h.n, 1, o.x * f, -o.z * f, o.bits, 0); if (p) { p.dirx = 0; p.dirz = 0; } continue; }
       if (this.state === 'set' && sp?.kind === 'pen' && sp.team !== h.team) { if (Math.abs(I.x) > .4) h.dive = Math.sign(I.x) * this.dir[sp.team]; else if (Math.abs(I.z) > .4) h.dive = 0; if (h.dive !== undefined) G.guess(1, h.team, -h.dive * 2.7 * f); }
       // A key keeps the meaning it had when it went down: winning the ball with J held is not also a pass.
-      const as = h.as || (h.as = {}), on = (k) => { if (!H[k]) { as[k] = 0; return 0; } if (!as[k]) as[k] = def ? 2 : 1; return as[k]; }, J = on('pass'), L = on('lob'), T = on('through'), K = on('shoot'), F = on('finesse'), O = on('low');
-      let bits = (I.sprint ? 64 : 0) | (H.switch ? 128 : 0) * (foe ? 1 : 0), style = F === 1 ? 1 : O === 1 ? 2 : 0; bits |= (J === 2 || def && H.tackle ? 32 : 0) | (L === 2 ? 16 : 0) | (J === 1 ? 1 : 0) | (T === 1 ? 2 : 0) | (L === 1 ? 4 : 0) | (K === 1 || style ? 8 : 0);
+      const as = h.as || (h.as = {}), on = (k) => { if (!H[k]) { as[k] = 0; return 0; } if (!as[k]) as[k] = def ? 2 : 1; return as[k]; }, J = on('pass'), L = on('lob'), T = on('through'), K = on('shoot'), O = on('low'), I3 = on('chip'), P4 = on('power');
+      // Shoot again before the ball is struck, and it is driven low.
+      // F held at any moment of the press curls it.
+      if (K !== 1) h.curl = 0; else if (H.finesse) h.curl = 1;
+      const down = K === 1, again = down && !h.kd && h.style === 0 && this.t - h.styleT < .45 && this.owner === p && !((this.lastShot?.t ?? -9) >= h.styleT); h.kd = down; if (again) { h.drive = 1; h.style = 2; } else if (!down) h.drive = 0;
+      let bits = (I.sprint ? 64 : 0) | (H.switch ? 128 : 0) * (foe ? 1 : 0), style = O === 1 ? 2 : P4 === 1 ? 4 : I3 === 1 ? 3 : h.curl ? 1 : 0; bits |= (J === 2 || def && H.tackle ? 32 : 0) | (L === 2 ? 16 : 0) | (J === 1 ? 1 : 0) | (T === 1 ? 2 : 0) | (L === 1 ? 4 : 0) | (K === 1 && !h.drive || style ? 8 : 0);
       // The arrows let go in the same moment as the key still count as the aim.
       if (Math.hypot(x, z) > .3) { h.ax = x; h.az = z; h.at = this.t; } else if ((bits & 15 || this.t - (h.kt || -9) < .12) && this.t - (h.at || -9) < .25) { x = h.ax; z = h.az; h.at = this.t; } if (bits & 15) h.kt = this.t;
       if (h.style && !(bits & 8) && this.t - h.styleT < 1.2) style = h.style; else if (bits & 8) { h.style = style; h.styleT = this.t; }
