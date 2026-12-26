@@ -66,6 +66,8 @@ class Ball {
     void SetRotation(real x, real y, real z, float bias = 1.0);     // radians per second for each axis
     // Touchline: where the ball would go if it was kicked like this now
     void Foresee(const Vector3 &velocity, float x, float y, float z, Vector3 *path, int n);
+    // Touchline: takes the ball round a player who turns
+    void Swing(const Vector3 &around, float angle, float keep = 1.0f);
     BallSpatialInfo CalculatePrediction();  // returns momentum in 10ms
 
     bool BallTouchesNet() { DO_VALIDATION; return ballTouchesNet; }

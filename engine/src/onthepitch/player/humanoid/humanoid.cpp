@@ -120,6 +120,101 @@ bool _PassFiddlingEnabled() {
   return true;
 }
 
+// Touchline: where the keys point now, nothing if none is held
+Vector3 Humanoid::Keys() {
+  IController *keys = CastPlayer()->ExternalController();
+  return keys->GetFloatVelocity() < 0.5f ? Vector3(0) : keys->GetDirection();
+}
+
+// Touchline: when the keys point well away from where he is going, a person's man
+// does not finish his stride first
+bool Humanoid::CutsShort() {
+  if (!CastPlayer()->ExternalControllerActive() || TouchPending() || currentAnim.frameNum < currentAnim.touchFrame + 5) return false;
+  if (CastPlayer()->ExternalController()->Aiming()) return false;
+  const Vector3 wanted = Keys();
+  const Vector3 heading = CalculateOutgoingMovement(currentAnim.positions);
+  if (heading.GetLength() < 1.0f) return false;
+  return wanted.GetLength() < 0.2f ? heading.GetLength() > 4.0f : fabs(wanted.GetAngle2D(heading)) > 0.3f * pi;
+}
+
+// Touchline: Google's players follow the animation they are in, and a new
+// direction waits for the next one. A person's man answers at once: his whole
+// run, the ball at his feet with it, bends the way the keys point. The next
+// animation then only has to do what is left of the turn.
+void Humanoid::Steer() {
+  if (!CastPlayer()->ExternalControllerActive()) { steering = braking = 0.0f; return; }
+  const Vector3 wanted = Keys();
+  const e_FunctionType type = currentAnim.functionType;
+  const Vector3 ballPos = match->GetBall()->Predict(0);
+  const bool his = CastPlayer()->HasPossession() && match->GetBallRetainer() == 0 &&
+                   match->GetLastTouchTeamID() == team->GetID() && team->GetLastTouchPlayer() == CastPlayer() &&
+                   ballPos.coords[2] < 0.6f && (ballPos.Get2D() - spatialState.position).GetLength() < 1.7f;
+  const float speed = spatialState.floatVelocity;
+  float rate = 0.0f, brake = 0.0f;
+  if (match->IsInPlay() && !match->IsInSetPiece() && speed > 0.4f && !(his && CastPlayer()->ExternalController()->Aiming()) &&
+      currentAnim.positions.size() > (unsigned int)currentAnim.anim->GetEffectiveFrameCount() &&
+      currentAnim.anim->GetVariableCache().incoming_special_state().empty() &&
+      currentAnim.anim->GetVariableCache().outgoing_special_state().empty() &&
+      ((his && (type == e_FunctionType_Movement || type == e_FunctionType_BallControl || type == e_FunctionType_Trap)) ||
+       (!his && type == e_FunctionType_Movement && match->GetDesignatedPossessionPlayer() != CastPlayer() && wanted.GetLength() > 0.2f &&
+        currentAnim.originatingCommand.desiredDirection.GetDotProduct(wanted.GetNormalized(0)) > 0.7f))) {
+    // where he will be heading when this animation is done
+    const Vector3 heading = CalculateOutgoingMovement(currentAnim.positions);
+    const Vector3 end = heading.GetLength() > 1.0f ? heading : spatialState.movement;
+    const bool stop = wanted.GetLength() < 0.2f;
+    const float off = stop ? 0.0f : float(wanted.GetAngle2D(end));
+    const float skill = CastPlayer()->GetStat(his ? technical_dribble : physical_agility);
+    // a sprinter leans into a bend, a man at a walk turns on the spot
+    const float most = (2.4f + 4.6f * (1.0f - NormalizedClamp(speed, 2.5f, 7.5f))) * (0.8f + 0.3f * skill);
+    rate = clamp(off * 9.0f, -most, most) *
+           std::max(1.0f - NormalizedClamp(fabs(off), 0.6f * pi, 0.75f * pi), 1.0f - NormalizedClamp(speed, 2.8f, 4.2f));  // slow enough: he pivots
+    // to stop, or to go back, he digs his studs in: about what they hold on grass
+    if (his && end.GetDotProduct(spatialState.movement) > 0.0f && (stop ? speed > 1.5f : fabs(off) > 0.5f * pi && speed > 2.4f))
+      brake = (9.0f + 4.0f * CastPlayer()->GetStat(physical_agility)) * (stop ? 1.0f : NormalizedClamp(fabs(off), 0.45f * pi, 0.7f * pi));
+  }
+  // off balance: slower, and pushed off his line, but still his to steer
+  const float stagger = clamp(((float)CastPlayer()->staggerUntil_ms - (float)match->GetActualTime_ms()) / 650.0f, 0.0f, 1.0f);
+  if (stagger > 0.0f && his) {
+    if (stagger > 0.55f) rate = rate * 0.4f + CastPlayer()->staggerSide * 1.5f;
+    if (speed > 2.6f) brake = std::max(brake, 7.0f * stagger);
+  }
+  braking += clamp(brake - braking, -3.0f, 1.5f);
+  if (braking > 0.1f && speed > 1.0f && currentAnim.positions.size() > (unsigned int)currentAnim.frameNum) {
+    const float keep = 1.0f - std::min(0.25f, braking * 0.01f / speed);
+    const Vector3 at = currentAnim.positions.at(currentAnim.frameNum);
+    for (unsigned int i = currentAnim.frameNum + 1; i < currentAnim.positions.size(); i++)
+      currentAnim.positions[i] = at + (currentAnim.positions[i] - at) * keep;
+    nextStartPos = spatialState.position + (nextStartPos - spatialState.position) * keep;
+    for (Vector3 *v : {&currentAnim.outgoingMovement, &spatialState.movement, &spatialState.physicsMovement,
+                       &spatialState.animMovement, &spatialState.actualMovement})
+      *v = *v * keep;
+    spatialState.floatVelocity *= keep;
+    spatialState.enumVelocity = FloatToEnumVelocity(spatialState.floatVelocity);
+    if (his) match->GetBall()->Swing(spatialState.position, 0.0f, keep);
+  }
+  steering += clamp(rate - steering, -0.7f, 0.7f);
+  if (fabs(steering) < 0.02f) return;
+  const float turn = steering * 0.01f;
+  const Vector3 here = spatialState.position;
+  startPos = here + (startPos - here).GetRotated2D(turn);
+  nextStartPos = here + (nextStartPos - here).GetRotated2D(turn);
+  previousPosition2D = here + (previousPosition2D - here).GetRotated2D(turn);
+  const Vector3 touch = currentAnim.touchPos;
+  currentAnim.touchPos = here + (touch.Get2D() - here).GetRotated2D(turn) + Vector3(0, 0, touch.coords[2]);
+  startAngle = ModulateIntoRange(-pi, pi, startAngle + turn);
+  nextStartAngle = ModulateIntoRange(-pi, pi, nextStartAngle + turn);
+  for (Vector3 &position : currentAnim.positions) position.Rotate2D(turn);
+  for (Vector3 *v : {&currentAnim.actionSmuggle, &currentAnim.actionSmuggleOffset, &currentAnim.actionSmuggleSustain,
+                     &currentAnim.actionSmuggleSustainOffset, &currentAnim.movementSmuggle, &currentAnim.movementSmuggleOffset,
+                     &currentAnim.incomingMovement, &currentAnim.outgoingMovement, &spatialState.actualMovement,
+                     &spatialState.physicsMovement, &spatialState.animMovement, &spatialState.movement,
+                     &spatialState.actionSmuggleMovement, &spatialState.movementSmuggleMovement, &spatialState.directionVec,
+                     &spatialState.bodyDirectionVec})
+    v->Rotate2D(turn);
+  spatialState.angle = ModulateIntoRange(-pi, pi, spatialState.angle + turn);
+  if (his) match->GetBall()->Swing(here, turn);
+}
+
 void Humanoid::Process() {
   DO_VALIDATION;
   auto currentMentalImage = match->GetMentalImage(mentalImageTime);
@@ -136,8 +231,17 @@ void Humanoid::Process() {
 
   CalculateSpatialState();
   spatialState.positionOffsetMovement = Vector3(0);
+  Steer();  // Touchline
 
   currentAnim.frameNum++;
+  // Touchline: once the ball is turned, a person's man comes out of a sharp turn quicker
+  if (CastPlayer()->ExternalControllerActive() && match->IsInPlay() && !match->IsInSetPiece() && interruptAnim == e_InterruptAnim_None &&
+      currentAnim.functionType == e_FunctionType_BallControl && currentAnim.frameNum > currentAnim.touchFrame + 1 &&
+      currentAnim.frameNum + 3 < currentAnim.anim->GetFrameCount() && (unsigned int)currentAnim.frameNum + 1 < currentAnim.positions.size() &&
+      spatialState.floatVelocity < 3.2f && fabs(currentAnim.anim->GetOutgoingAngle()) > 0.4f * pi) {
+    previousPosition2D += currentAnim.positions[currentAnim.frameNum + 1] - currentAnim.positions[currentAnim.frameNum];
+    currentAnim.frameNum++;
+  }
   previousAnim_frameNum++;
 
   assert(team);
@@ -226,7 +330,7 @@ void Humanoid::Process() {
           CastPlayer()->HasPossession()) ||  // passes / shot
          (currentAnim.functionType == e_FunctionType_Trap && TouchPending()) ||
          (currentAnim.functionType == e_FunctionType_BallControl &&
-          TouchPending())) &&
+          (TouchPending() || CutsShort()))) &&
         /* now done later on, else we can't requeue to pass/shot during
         trap/ballcontrol (currentAnim.functionType == e_FunctionType_Trap &&
         TouchPending() && allowTrapReQueue && currentAnim.frameNum <=
@@ -329,7 +433,7 @@ void Humanoid::Process() {
       if (interruptAnim == e_InterruptAnim_ReQueue &&
           previousAnim_functionType == currentAnim.functionType) {
         DO_VALIDATION;
-        reQueueDelayFrames = initialReQueueDelayFrames; // don't try requeueing (some types of anims, see selectanim()) too often
+        reQueueDelayFrames = CastPlayer()->ExternalControllerActive() ? 8 : initialReQueueDelayFrames; // don't try requeueing (some types of anims, see selectanim()) too often
       }
     }
   }
@@ -876,6 +980,19 @@ void Humanoid::CalculateGeomOffsets() {
   SetOffset(right_elbow, 0.0, QUATERNION_IDENTITY);
   SetOffset(body, 0.0, QUATERNION_IDENTITY);
 
+  // Touchline: he leans into a bend, and is thrown about when he is off balance
+  if (CastPlayer()->ExternalControllerActive() && match->IsInPlay()) {
+    const float stagger = clamp(((float)CastPlayer()->staggerUntil_ms - (float)match->GetActualTime_ms()) / 650.0f, 0.0f, 1.0f);
+    const float lean = clamp(steering * spatialState.floatVelocity * 0.022f, -0.4f, 0.4f) +
+                       CastPlayer()->staggerSide * 0.75f * std::sin(stagger * 2.0f * pi);
+    if (fabs(lean) > 0.03f) {
+      Quaternion roll, pitch;
+      roll.SetAngleAxis(lean, Vector3(0, 1, 0));
+      pitch.SetAngleAxis(0.25f + 0.35f * stagger, Vector3(1, 0, 0));
+      SetOffset(middle, std::min(0.75f, (float)fabs(lean) * 3.0f), roll * pitch);
+    }
+  }
+
   constexpr bool adaptLegsToTrueVelocity = true;
   constexpr float adaptLegsToTrueVelocity_influence = 0.7f;
   constexpr bool adaptBodyToBallPosition = true;
@@ -1240,7 +1357,7 @@ bool Humanoid::SelectAnim(const PlayerCommand &command,
     if (currentAnim.functionType == e_FunctionType_Movement && command.desiredFunctionType == e_FunctionType_Movement && (CastPlayer()->HasPossession()/* || team->GetTeamPossessionAmount() >= 1.0f*/ || focusDistance > 12.0f)) return false;
     if (currentAnim.functionType == e_FunctionType_Movement && command.desiredFunctionType == e_FunctionType_Movement && currentAnim.frameNum + minRemainingMovementReQueueFrames > currentAnim.anim->GetEffectiveFrameCount()) return false;
     if (currentAnim.functionType == e_FunctionType_Movement && command.desiredFunctionType == e_FunctionType_Movement && (!allowMovementReQueue || reQueueDelayFrames > 0)) return false;
-    if (currentAnim.functionType == e_FunctionType_BallControl && command.desiredFunctionType == e_FunctionType_BallControl && (!allowBallControlReQueue || currentAnim.frameNum > maxBallControlReQueueFrame || reQueueDelayFrames > 0)) return false;
+    if (currentAnim.functionType == e_FunctionType_BallControl && command.desiredFunctionType == e_FunctionType_BallControl && (!allowBallControlReQueue || (currentAnim.frameNum > (CastPlayer()->ExternalControllerActive() ? 16 : maxBallControlReQueueFrame) && !CutsShort()) || reQueueDelayFrames > 0)) return false;
     if (currentAnim.functionType == e_FunctionType_BallControl && command.desiredFunctionType == e_FunctionType_Trap) return false;
     if (currentAnim.functionType == e_FunctionType_Trap && command.desiredFunctionType == e_FunctionType_Trap && (!allowTrapReQueue || currentAnim.frameNum + minRemainingTrapReQueueFrames > currentAnim.touchFrame || reQueueDelayFrames > 0)) return false;
     if (currentAnim.functionType == e_FunctionType_Trap && command.desiredFunctionType == e_FunctionType_BallControl && (!allowTrapReQueue || currentAnim.frameNum + minRemainingTrapReQueueFrames > currentAnim.touchFrame || reQueueDelayFrames > 0)) return false;

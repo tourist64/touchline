@@ -38,6 +38,7 @@ class HumanController : public PlayerController {
     virtual void RequestCommand(PlayerCommandQueue &commandQueue);
     virtual void Process();
     virtual Vector3 GetDirection();
+    bool Aiming() const { return actionMode == 2; }  // Touchline: a kick is asked for, the keys aim it
     virtual float GetFloatVelocity();
 
     void PreProcess(Match *match, AIControlledKeyboard *hid) {
