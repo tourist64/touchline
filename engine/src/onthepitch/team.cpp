@@ -664,6 +664,15 @@ void Team::SelectNearestToBall() {
 
 void Team::UpdateSwitch() {
   DO_VALIDATION;
+  // Touchline: the corner is on its way, and the man who was moved in the box is the person's man
+  Match::Runner &runner = match->runner;
+  if (runner.kicked && runner.team == id && match->IsInPlay() && !match->IsInSetPiece()) {
+    if (runner.man && !humanGamers.empty()) {
+      SelectPlayer(runner.man);
+      KeepSelected(2300);
+    }
+    runner = Match::Runner();
+  }
   // lose turn on ball possession
 
   if (match->IsInPlay() && humanGamers.size() > 1) {

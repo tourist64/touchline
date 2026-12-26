@@ -2,7 +2,7 @@
 // good part, bend, and for penalties a ring to time. The line comes from the engine's own ball, so what is
 // drawn is where it goes; what can go wrong is the power, the timing and how good the taker is.
 import { G } from './google.js'; import { HL, HW, BR, GW, GH } from './pitch.js'; import { clamp } from './util.js';
-const DT = .01, BLIND = 330, stat = (v) => clamp(((v ?? 60) - 40) / 55, 0, 1);
+const DT = .01, BLIND = 330, WAIT = 3.5, stat = (v) => clamp(((v ?? 60) - 40) / 55, 0, 1);
 export const skill = (d, kind) => stat(kind === 'pen' ? d.pen ?? d.fin ?? d.sho : kind === 'corner' ? d.cro ?? d.pas : ((d.fka ?? d.sho) * 2 + (d.cur ?? d.pas)) / 3);
 // The flight of a ball kicked like this, in the page's axes: [x, y, z] every 20 ms.
 function fly(m, v, s) { const f = m.f, w = G.flight(v[0] * f, -v[2] * f, v[1], s[0], s[1], s[2]), out = []; for (let i = 0; i < 150; i++) out.push([w[i * 3] * f, w[i * 3 + 2], -w[i * 3 + 1] * f]); return out; }
@@ -37,6 +37,7 @@ export class DeadBall {
   // one step while the ball waits. Gives back what the engine should be told: a direction and buttons.
   step(I, H, x, z) {
     const m = this.m, T = this.to, p = this.p, S = p ? skill(p.d, this.kind) : .5, d = this.d, any = (k) => H[k], bend = H.sprint || this.key; this.t += DT;
+    if (this.man) { const r = this.run(H, x, z); if (r) return r; }
     if (this.state === 'gone') { const k = this.kick, l = Math.hypot(k.v[0], k.v[2]); this.wait += DT; return { x: k.v[0] / l, z: k.v[2] / l, bits: this.wait % .9 < .14 ? this.lofted ? 4 : 8 : 0 }; }
     if (this.kind === 'pen') { const P = 1.15 + S * .75; this.ring = Math.abs((this.t / P) % 2 - 1); } // the better the taker, the calmer the ring
     // arrows: the marker; with Space, or while a kick is being powered up, the bend
@@ -71,7 +72,17 @@ export class DeadBall {
       const bad = this.kind === 'pen' ? .16 + this.hit * 1.5 * (1.15 - S * .5) : .34 + (1 - S) * .8 + miss * 1.6; T.z += g() * bad; T.y += g() * bad * .6 + Math.sign(off) * miss * (this.kind === 'pen' ? 2.6 : 4.6); T.y = Math.max(.12, T.y); if (this.key === 'low') { T.y = Math.min(T.y, .25); } if (this.key === 'finesse') pow *= .85; pow = Math.max(pow, .12);
       this.good = this.kind === 'pen' ? this.hit < .22 && miss < .05 : miss < .03;
     } else { const bad = .5 + (1 - S) * 1.8; T.x += g() * bad; T.z += g() * bad; }
-    this.go(this.solve(T, pow), S);
+    this.kick = this.solve(T, pow); if (this.kind === 'corner' && this.pickRunner()) { this.state = 'box'; this.age = 0; this.armed = 0; return; }
+    this.go(this.kick);
+  }
+  // The second half of a corner: the kick is set, now one man in the box is yours to run until it is taken.
+  men() { const { m, d } = this, T = this.to; return m.sides[this.sp.team].pl.filter(p => !p.off && !p.gk && p !== this.p && p.x * d > HL - 24 && Math.abs(p.z) < 21).sort((a, b) => Math.hypot(a.x - T.x, a.z - T.z) - Math.hypot(b.x - T.x, b.z - T.z)); }
+  pickRunner() { const L = this.men(); if (!L.length) return null; return this.man = L.slice(0, 4).sort((a, b) => (b.d.hea ?? b.d.phy ?? 0) - (a.d.hea ?? a.d.phy ?? 0))[0]; }
+  run(H, x, z) {
+    const m = this.m, p = this.man, l = Math.hypot(x, z), kick = ['lob', 'shoot', 'finesse', 'low', 'pass', 'through'].some(k => H[k]); this.age += DT;
+    G.run(1, this.sp.team, p.e % 11, x * m.f, -z * m.f, l < .15 ? 0 : H.sprint ? 7.4 : 4.6); p.dirx = x; p.dirz = z;
+    if (this.state !== 'box') return null; if (H.switch && !this.sw) { const L = this.men(), q = L[(L.indexOf(p) + 1) % L.length]; if (q) { this.man = q; p.dirx = p.dirz = 0; } } this.sw = H.switch ? 1 : 0;
+    if (!kick) this.armed = 1; if (kick && this.armed || this.age > WAIT) this.go(this.kick); return { x: 0, z: 0, bits: 0 };
   }
   go(k) { this.kick = k; this.lofted = this.mode === 'spot'; this.state = 'gone'; this.wait = 0; send(this.m, this.sp.team, k, this.kind === 'free' && !this.lofted ? BLIND : 0); }
   change() { const L = takers(this.m, this.sp.team, this.kind).slice(0, 5), i = L.indexOf(this.p), q = L[(i + 1) % L.length]; if (!q || q === this.p) return; this.m.retake(q); }

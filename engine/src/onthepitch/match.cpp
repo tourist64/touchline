@@ -156,6 +156,7 @@ bool Match::ApplyStrike(int teamID) {
   }
   ball->SetRotation(strike.spinX, strike.spinY, strike.spinZ, 1.0f);
   ball->Touch(v);
+  if (runner.on && runner.team == teamID) runner.kicked = true;
   unsighted[1 - teamID] = GetActualTime_ms() + strike.blind_ms;
   Guess &g = guess[1 - teamID];
   if (g.on) g.until = GetActualTime_ms() + 1100;

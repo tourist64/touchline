@@ -64,6 +64,20 @@ void ElizaController::RequestCommand(PlayerCommandQueue &commandQueue) {
   bool extraHaste = false;
 
 
+  // Touchline: the man a person moves about before a corner is taken
+  if (match->runner.on && match->runner.man == player && match->IsInPlay() && match->IsInSetPiece() &&
+      team->GetController()->GetPieceTaker() != player) {
+    PlayerCommand command;
+    command.desiredFunctionType = e_FunctionType_Movement;
+    command.useDesiredMovement = true;
+    command.useDesiredLookAt = true;
+    command.desiredDirection = match->runner.speed > 0.5f ? match->runner.way : player->GetDirectionVec();
+    command.desiredVelocityFloat = match->runner.speed;
+    command.desiredLookAt = match->runner.speed > 0.5f ? player->GetPosition() + command.desiredDirection * 10.0f : match->GetBall()->Predict(0).Get2D();
+    commandQueue.push_back(command);
+    return;
+  }
+
   // celebrate good times come on!
 
   if (!match->IsInPlay() && match->IsGoalScored()) {
